@@ -1,0 +1,85 @@
+# CLAUDE.md
+
+Working notes for Claude and contributors on this repository. Claude keeps this file up to date as decisions are made. Treat it as the source of truth for scope, principles and agreed decisions.
+
+## What this is
+
+A commercial, multi-tenant **Meter Data Management System (MDMS)** for smart water meters.
+
+The operating company buys meters from manufacturers and deploys them. We are **not** the manufacturer: the MDMS must manage the full operational lifecycle of meters without assuming we can change firmware, radio hardware or manufacturer-controlled configuration.
+
+The product must never feel designed around one supplier's meters.
+
+## Status
+
+- **Phase:** Foundation / design. No application code yet.
+- **Current step:** 1 of 4. Finalize the domain model (v1.1). Waiting for the go-ahead.
+
+## Working rules
+
+- Work one step at a time. Draft, wait for approval, then proceed. Do not jump ahead.
+- Update this file whenever a decision is made or the plan changes.
+
+## Plan
+
+1. **Finalize the domain model (v1.1):** entities, relationships, business rules, lifecycle states, open decisions.
+2. **Logical database model:** keys, cardinalities, uniqueness namespaces, effective dating, tenant isolation.
+3. **Decoding definition format and ingestion contract:** proven against real sample payloads.
+4. **Phase 1 implementation:** starts only after steps 1 to 3 are approved.
+
+## Core principles
+
+| Principle | Meaning |
+|---|---|
+| Vendor independence | No manufacturer-specific logic in the codebase |
+| Multi-tenancy | Organizations have logically isolated data |
+| Protocol independence | LoRaWAN, NB-IoT, cellular etc. use common interfaces |
+| Raw data preservation | Original payloads and metadata are always retained |
+| Historical integrity | Readings and installation records are never overwritten |
+| Modular architecture | Modular monolith first, with clear module boundaries |
+| Auditability | Important changes and remote commands are traceable |
+| Security | Tenant-scoped permissions |
+| Extensibility | New manufacturers are supported without redesigning the core |
+
+**Rule:** the MDMS never uses a manufacturer's payload format as its internal data model. Everything is translated into a common representation.
+
+## Decision: configurable decoding engine (agreed 2026-12-18)
+
+- Decoding instructions are **data, not code**. Nothing supplier-specific is hardcoded.
+- Manufacturers, meter models, protocol versions and **fPort-specific decoding definitions** are registered through the administration interface. For example, supplier A defines fPort 1, 2 and 3 its own way, and supplier B has its own definitions.
+- One generic engine interprets these definitions against incoming raw payload bytes and produces normalized measurements.
+- Every result preserves the original hex payload, byte offsets and decoding evidence.
+- Definitions are version-controlled, testable against sample payloads, and reusable for historical reprocessing (Raw Message 1:N Decoded Message, each decoded result names its decoder version).
+- **Decoding and analytics are separate.** The decoder decides what the payload contains. Other modules decide what the values mean operationally.
+
+## Domain model baseline (v1.0, to be finalized in step 1)
+
+Core relationship paths:
+
+- Organization → Site → Service Point → Meter Position → Meter Installation → Meter
+- Organization → Customer → Service Agreement → Service Point
+- Customer → Service Account → Service Agreement
+- Manufacturer → Meter Model (capabilities) → Meter
+- Meter → Device Identity → Integration Registration
+- Integration → Raw Message → Decoded Message → Readings / Measurements / Events
+- Service Account → Prepaid Account → Credit Transactions
+- Meter → Command Request → Command Attempts
+
+Key rules:
+
+- A meter's internal ID is never its DevEUI. Device identities (DevEUI, IMEI, ICCID, ...) are modelled separately and effective-dated.
+- Installations, service agreements, and zone/DMA memberships are effective-dated. A meter cannot have overlapping installations.
+- A meter replacement creates a new installation. Service point history continues.
+- The physical lifecycle (Inventory → Assigned → Installed → Active → Removed → Inventory/Retired) is separate from the communication condition.
+- Meter timestamps and ingestion timestamps are stored separately.
+- Suspicious or invalid readings are kept with their validation results, never dropped.
+- Prepaid transactions are an immutable ledger. Corrections are new entries.
+- A command accepted by an integration does not prove the meter executed it.
+
+## Proposed stack (not final)
+
+Python + FastAPI, PostgreSQL (TimescaleDB if appropriate), Redis + Celery, MQTT (e.g. EMQX), React + TypeScript, OIDC auth, S3-compatible storage, Docker, OpenAPI. No Kubernetes or microservices at the start.
+
+## Phase 1 completion criterion
+
+We can purchase a meter, register it, assign it to a site, receive its readings, decode them, and view its history without losing the underlying evidence. Prepaid, billing integrations, advanced analytics and remote commands come later.
