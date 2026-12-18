@@ -1,0 +1,16 @@
+# Staged Implementation Plan (revised for model v0.3)
+
+Design scope is the whole of [relational-model.md](relational-model.md). Implementation is staged so a real payload is processed early, and each stage ends with something demonstrable. No stage starts until the model is approved (D-16).
+
+| Stage | Builds | Done when |
+|---|---|---|
+| **1a. First message end to end** | organization, party (minimal), app_user, membership, role, audit_log, tenant RLS and the ingestion router role; manufacturer, meter_model, meter_model_register, measurement_type; meter, meter_register, meter_custody; communication_device_model, communication_device, meter_communication_link, identity_namespace, device_identity; integration, integration_registration; integration_delivery, raw_message, message_dedup_key, gateway_reception, message_repeat_classification, message_resolution; decoder catalog with test suites, runs and assignments; decoded_message, meter_reading, measurement, meter_event; policy and policy_version (repeat_matching, identity_resolution) | Real sample payloads from at least two manufacturers are received, deduplicated, resolved to meters through communication links, decoded by published definitions with evidence, and visible as reading history, with no manufacturer-specific code. Validation scenario B passes. |
+| **1b. Assets and deployment** | party_role, meter_ownership, meter_delivery, meter_delivery_item, stock_location, inventory_movement, meter_status_history; site, measurement_point, meter_position, meter_installation (with certainty and corrections), installation_register_value; reading_attribution; meter_current_state, communication_device_current_state; import_file, import_record | A meter can be received from a delivery file (integrated devices linked automatically), stocked, installed, removed, reinstalled and corrected, with readings attributed to measurement points. Validation scenario A passes. |
+| **1c. Service and monthly release** | service_point, service_point_measurement, customer, service_account, service_agreement; data_quality_result; consumption_period, estimation_request, consumption_release, consumption_release_item, consumption_release_item_source, release_impact; policies (boundary_tolerance, clock_validity, estimation_limit) | A month can be calculated, estimated with approval, released immutably, and re-evaluated after reprocessing without changing the release. Validation scenario C passes. |
+| **1d. Multi-tenant operations** | meter_transfer, tenant_handover, data_access_grant, support_access_grant; zones and DMA memberships, dma_boundary_measurement; consumption_interval (analytics) | A meter can be transferred between tenants with correct evidence ownership, attribution and access. Validation scenario D passes. |
+| **Later** | network graph, alarms, prepaid, commands, tariffs | Designed when needed. |
+
+Notes:
+- Tenant isolation (RLS, composite keys, actor roles) is built in 1a, not retrofitted.
+- Tables are partition-ready from 1a (composite keys with received time); partitioning itself is switched on later (F-03).
+- Unresolved decisions U-01 and U-06 must be settled before 1a; U-05 and U-07 before 1b; U-03 and U-04 before 1c; U-02 before 1d.

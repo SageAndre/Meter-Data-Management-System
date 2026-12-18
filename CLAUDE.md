@@ -13,7 +13,7 @@ The product must never feel designed around one supplier's meters.
 ## Status
 
 - **Phase:** Foundation / design. No application code yet.
-- **Current work:** Relational model v0.2 in `docs/database/relational-model.md`, revised after review (seven corrections, Q1 to Q4 decided). Awaiting approval.
+- **Current work:** Relational model v0.3 (`docs/database/`), with decision register, validation scenarios A to D and staged plan. Awaiting approval. No SQL, migrations or feature code until approved.
 - **Next:** Finalize the domain model (v1.1) once the table review is done.
 
 ## Working rules
@@ -30,7 +30,10 @@ The product must never feel designed around one supplier's meters.
 
 ## Design documents
 
-- `docs/database/relational-model.md`: logical relational model (tables, keys, constraints, open questions).
+- `docs/database/relational-model.md`: logical relational model v0.3 (tables, diagrams, constraints vs business rules, partitioning, tenant isolation).
+- `docs/database/decision-register.md`: approved, proposed, deferred and unresolved decisions. **Keep this current.**
+- `docs/database/validation-scenarios.md`: scenarios A to D walked through the model.
+- `docs/database/implementation-stages.md`: staged implementation plan (1a to 1d).
 
 ## Core principles
 
@@ -90,7 +93,8 @@ Key rules:
 - Meter ownership and tenant custody are effective-dated, so transfers keep history.
 - Published decoder versions are immutable. Decoder selection is deterministic, and ambiguous active mappings are blocked.
 - Physical meter positions are separate from the hydraulic network model.
-- Design scope is comprehensive. Implementation is staged (1a first meter end to end, 1b deployment, 1c service and quality).
+- Design scope is comprehensive. Implementation is staged.
+- v0.3 instructions (approved): meters and communication devices separate; measurement points independent of service points; source/control/attribution/access distinct; repeat classifications separated; late messages never attributed to a newly assigned meter; monthly releases immutable with policies versioned. Full list in the decision register.
 
 ## Proposed stack (not final)
 
