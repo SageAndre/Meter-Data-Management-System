@@ -13,7 +13,8 @@ The product must never feel designed around one supplier's meters.
 ## Status
 
 - **Phase:** Foundation / design. No application code yet.
-- **Current step:** 1 of 4. Finalize the domain model (v1.1). Waiting for the go-ahead.
+- **Current work:** Relational table design drafted in `docs/database/relational-model.md` (v0.1, awaiting review). Open questions Q1 to Q4 are listed there.
+- **Next:** Finalize the domain model (v1.1) once the table review is done.
 
 ## Working rules
 
@@ -26,6 +27,10 @@ The product must never feel designed around one supplier's meters.
 2. **Logical database model:** keys, cardinalities, uniqueness namespaces, effective dating, tenant isolation.
 3. **Decoding definition format and ingestion contract:** proven against real sample payloads.
 4. **Phase 1 implementation:** starts only after steps 1 to 3 are approved.
+
+## Design documents
+
+- `docs/database/relational-model.md`: logical relational model (tables, keys, constraints, open questions).
 
 ## Core principles
 
