@@ -1,94 +1,178 @@
-# Validation Scenarios for Relational Model v0.3
+# Validation Scenarios for Relational Model v0.3.1
 
-Each scenario is walked through the tables in [relational-model.md](relational-model.md). All names, identifiers and values are illustrative. Times are UTC.
+Each scenario is walked through [relational-model.md](relational-model.md). Names, identifiers and values are illustrative. Times are UTC unless marked local; tenant time zone is Africa/Gaborone (UTC+2).
 
----
-
-## Scenario A: Physical meter lifecycle
-
-**Story:** Organization X receives a meter with an integrated LoRaWAN module, stocks it, installs it at a school, removes it, returns it to stock, and reinstalls it at a clinic.
-
-| Step | What happens | Rows written |
-|---|---|---|
-| A1. Receive | Delivery D-100 arrives from supplier party "Supplier S" with a delivery file listing serial and DevEUI. | `meter_delivery` (supplier_party_id = S). `meter_delivery_item` (outcome accepted). `meter` M1 (model WM-15, serial 000125). `meter_register` R1 (from the model's `cumulative_volume` register; composite FK guarantees it is WM-15's register). Because WM-15 has `integrated_comm_model_id`: `communication_device` C1, `device_identity` (namespace lorawan_dev_eui, value from file), `meter_communication_link` M1↔C1 (`factory_integrated`). `meter_custody` (org X, meter_number MTR-1001). `meter_ownership` (owner party = X's party). `meter_status_history` (inventory: received → in_stock). `audit_log`. |
-| A2. Stock | Put away in warehouse WH1. | `inventory_movement` (put_away, to WH1). `meter_current_state` (in_stock, WH1). |
-| A3. Install | Issued to installer, installed at the school's primary position. | `inventory_movement` (issue_to_installer). `meter_installation` I1 (M1 → position P1 at measurement point MP-SCH, valid from 2027-01-10 08:30, certainty exact). `installation_register_value` (R1 initial 0.012). Status history (installed). Projection updated. |
-| A4. Readings | Uplinks arrive via the tenant's network server. | `integration_delivery` → `raw_message` → `message_resolution` (C1 → M1, resolved) → `decoded_message` → `meter_reading` (R1). `reading_attribution` (custody X, installation I1, MP-SCH, within_installation, high). |
-| A5. Remove | Meter removed on 2027-03-02. The removal date on the job card is only known to the day. | `meter_installation` I1 closed: a new recorded version with `valid_during` upper bound 2027-03-02, `removed_certainty = day`, `corrects_id` = I1's previous version. `installation_register_value` (R1 final 214.880). `inventory_movement` (return_from_field, to WH1). Status history (removed → in_stock). |
-| A6. Reinstall | Installed at the clinic on 2027-03-20. | `meter_installation` I2 (M1 → position P7 at MP-CLN). The meter EXCLUDE passes because I1's range ended before I2 starts. Readings from now on are attributed to I2. |
-
-**Checks**
-- The meter never had two installations at once (EXCLUDE on current rows).
-- The communication link didn't change; nobody re-registered the radio.
-- School history stays with MP-SCH through I1. Clinic history starts at I2. Nothing was overwritten.
-- A reading measured on 2027-03-02 (the day-certain removal date) gets attribution confidence `medium` with basis `within_installation`. The policy may also send it for review.
+Each scenario lists: records created or updated, temporal and identity rules, database constraints, transactional rules, expected result, failure and ambiguity handling, and evidence that history is preserved.
 
 ---
 
-## Scenario B: Communication reassignment
+## Scenario A: Physical meter lifecycle with uncertain timing
 
-**Story:** Plug-in LoRaWAN module C7 (`plug_in_module`, field serviceable) is moved from meter A (MTR-2001) to meter B (MTR-2002) at T1 = 2027-04-10 09:00. Two hours later an old message from C7 arrives.
+**Story:** Organization X receives meter M1 (integrated LoRaWAN module), stocks it, installs it at a school, removes it, returns it to stock and installs it at a clinic. The removal date is known only to the day. The clinic installation date is known only to a range.
 
-| Step | What happens | Rows written |
+**Correction of v0.3's 2 March contradiction.** v0.3 stored the removal as a range ending at 2027-03-02 (an instant, midnight) labelled "day certainty", then attributed a reading taken during 2 March to the school installation with medium confidence. That was contradictory: if the range ended at midnight, the reading came after removal; if the date was only known to the day, the system could not know either way. v0.3.1 stores the whole day as the removal uncertainty interval and refuses a definitive answer inside it.
+
+### Records
+
+| Step | Records |
+|---|---|
+| A1 Receive | Registry: `meter` M1 (model WM-15, serial as printed "000125", normalized "000125"), `meter_register` R1, `communication_device` C1, `device_identity` (DevEUI), `meter_custody` (X, MTR-1001). Tenant X: `meter_delivery`, `meter_delivery_item` (accepted), `meter_communication_link` L1 (M1↔C1, factory_integrated), `meter_status_history`, `audit_log`. |
+| A2 Stock | `inventory_movement` (put_away WH1), `meter_current_state`. |
+| A3 Install | `meter_installation` I1 at MP-SCH: reported_installed "2027-01-10 08:30" (job card with time), installed_earliest = installed_latest = 2027-01-10 06:30Z. `installation_register_value` (initial). |
+| A4 Remove | New version of I1 (`corrects_id` → previous version): reported_removed "2 March" (job card, date only), removed_earliest 2027-03-01 22:00Z, removed_latest 2027-03-02 22:00Z (local midnight to midnight). `installation_register_value` (final 214.880). `inventory_movement` (return_from_field WH1). |
+| A5 Reinstall | `meter_installation` I2 at MP-CLN: reported_installed "between 18 and 20 March", installed_earliest 2027-03-17 22:00Z, installed_latest 2027-03-20 22:00Z. |
+| A6 Attribution | `reading_attribution` per reading, with `reading_attribution_candidate` rows where uncertain (table below). |
+| A7 Correction | A timestamped removal photo shows 2027-03-02 09:15 local. New I1 version: removed_earliest = removed_latest = 2027-03-02 07:15Z, report_source photo, correction_reason. Affected readings get superseding attributions. |
+
+### What the system can establish (before the photo)
+
+| Reading (measured, trusted clock ±5 min) | Outcome | Why |
 |---|---|---|
-| B1. Before | C7 linked to A since 2027-01-05. | `meter_communication_link` L1 (A↔C7, `field_fitted`). |
-| B2. Move | Technician moves C7 to B at 09:00. | L1 closed at T1 (new recorded version). L2 (B↔C7, from T1). The device EXCLUDE passes because the ranges don't overlap. Device identities stay on C7; no re-registration. |
-| B3a. Old message with gateway time | Delivered 11:00 by a network server replay. Gateway time says 08:40, trusted. | `integration_delivery`, `raw_message`, `gateway_reception` (gateway_time 08:40). `message_resolution`: event_time 08:40, basis gateway_time, quality trusted. Window 08:40 ± gateway tolerance lies wholly inside L1 → resolved to **A**. Readings are created for A's register. |
-| B3b. Old message without trustworthy time | Delivered 11:00 with no device clock and no gateway time; only received time. | `message_resolution`: event_time 11:00, basis received_time, quality uncertain. Window = 11:00 minus `max_delivery_delay` (policy, e.g. 6 h) to 11:00 = 05:00–11:00. It contains T1, so the outcome is **ambiguous**. No readings are created. The message waits for review. |
-| B4. Review | An operator sees the frame counter is lower than the last counter seen on B since T1 and decides it belongs to A. | New `message_resolution` (basis manual_decision, resolved to A) superseding the ambiguous one. Decoding then creates readings for A. `audit_log`. |
-| B5. Redelivery | The same 11:00 message is delivered again at 11:05. | `message_dedup_key` already holds it. A new `integration_delivery` with `transport_redelivery` points at the same raw message. No new resolution, no new readings. |
+| 2027-03-01 18:00Z | **definite**, I1 | Inside I1's definite span `[01-10 06:30Z, 03-01 22:00Z)` |
+| 2027-03-02 05:00Z | **uncertain**: candidates I1 (installed) and not_installed | Inside the removal uncertainty interval |
+| 2027-03-02 12:00Z | **uncertain**: candidates I1 and not_installed | Same |
+| 2027-03-10 12:00Z | **not_installed** | Outside every possible span (meter in stock) |
+| 2027-03-19 12:00Z | **uncertain**: candidates I2 and not_installed | Inside I2's installation uncertainty interval |
+| 2027-03-25 12:00Z | **definite**, I2 | Inside I2's definite span `[03-20 22:00Z, ∞)` |
 
-**Checks**
-- The old message was never attributed to B, in either case.
-- B3a needs no human. B3b is held instead of guessed.
-- Every delivery and gateway observation is kept.
+### After the photo correction (A7)
+
+| Reading | New outcome | Old attribution |
+|---|---|---|
+| 2027-03-02 05:00Z | **definite**, I1 (before 07:15Z) | superseded, still readable |
+| 2027-03-02 12:00Z | **not_installed** (after 07:15Z) | superseded, still readable |
+
+### Rules, constraints, results
+
+| Aspect | Detail |
+|---|---|
+| Temporal rules | Bounds semantics (model §5). Date-only reports become local-day intervals. A reading's interval must lie wholly in a definite span for a definite answer. |
+| Identity rules | Readings tie to M1 via C1 through link L1 (own_link, unchanged throughout). |
+| Database constraints | UNIQUE (model, normalized serial); EXCLUDE on definite spans per meter and per position (I1's definite span ends 03-01 22:00Z, I2's starts 03-20 22:00Z: no overlap); EXCLUDE on links; composite tenant FKs. |
+| Transactional rules | Installing requires the meter in stock or issued. Possible spans of I1 `[.., 03-02 22:00Z)` and I2 `[03-17 22:00Z, ..)` don't overlap, so the ordering check passes trivially. Re-attribution after correction. |
+| Expected result | No reading inside an uncertainty interval is attributed definitively. Readings outside are attributed only where their own time is trusted. |
+| Failure / ambiguity | Uncertain readings are visible as such with their candidates. Releases treat them per policy (exclude, or request an estimate). If a reading's clock were untrusted, outcome `unresolved`. |
+| Historical integrity | The original "2 March" report, the recorded time, the bounds and the later photo correction all remain. Superseded attributions remain. If the school's March consumption had been released, `release_impact` is raised; the release isn't edited. |
 
 ---
 
-## Scenario C: Monthly consumption release
+## Scenario B: Communication-device reassignment
 
-**Story:** Organization X releases January 2027 consumption for measurement point MP-SCH (service point SP-001, agreement with School A). There are missing readings and a clock anomaly. An estimate is requested and approved, the month is released, and later a decoder correction is published.
+**Story:** Plug-in module C7 moves from meter A (MTR-2001) to meter B (MTR-2002), both in tenant X, at T1 = 2027-04-10 07:00Z (exact, from the technician's app). Messages from C7 arrive later.
 
-Policies in force: `boundary_tolerance` v1 (a boundary reading must fall within ±6 h of the boundary), `clock_validity` v1 (measured time more than 48 h from received time = clock anomaly), `estimation_limit` v1 (estimate up to 7 missing days, by average daily use).
+### Records
 
-| Step | What happens | Rows written |
-|---|---|---|
-| C1. Period | January opens. | `consumption_period` 2027-01 (tenant local calendar month, Africa/Gaborone). |
-| C2. Start reading | Reading 2026-12-31 23:00 local, 1,250.000 m³. Within tolerance. | Existing `meter_reading`. |
-| C3. Clock anomaly | A message received 2027-01-15 has device time 2000-01-01. | `meter_reading` kept with `measured_at_quality = uncertain`. `data_quality_result` (rule clock_validity, policy v1, fail). Excluded from calculations, never deleted. |
-| C4. Missing end | No messages from 29 to 31 January, so there is no end reading within tolerance of the boundary. | Calculation finds no valid end. |
-| C5. Request estimate | Analyst requests an estimate: 3 missing days, average daily use 2.4 m³ from the last valid reading on 28 Jan (1,318.100 m³). Proposed end value 1,325.300 m³. | `estimation_request` (reason missing_reading, method average_daily_use, proposed_value 1,325.300, policy estimation_limit v1, status requested). |
-| C6. Approve | A supervisor (a different user) approves it. | `estimation_request` status approved, decided_by, decided_at. `meter_reading` (source estimated, value 1,325.300, measured_at 2027-01-31 24:00 local, estimation_request_id set). `audit_log`. |
-| C7. Release | January is released. | `consumption_release` R1 (release_number 1, policy versions listed, engine version). `consumption_release_item` (MP-SCH, R1 register, SP-001, agreement, start 1,250.000, end 1,325.300, volume 75.300 m³, method mixed). `consumption_release_item_source` rows pinning the exact start and estimated end reading rows. Period status released. |
-| C8. Decoder correction | Decoder v1.0.1 is published, fixing a fPort 2 scaling error that affected readings from 20 to 28 January. Historical messages are reprocessed. | New `decoded_message` rows (`is_current` moves to v1.0.1). New `meter_reading` rows; old ones get `superseded_by`. **R1 and its items don't change**: they hold values and pin the old reading rows. |
-| C9. Impact | The release engine re-evaluates January: the corrected 28 Jan reading changes the estimate basis, and the volume would be 74.900 m³. | `release_impact` (cause decoder_reprocessing, new_volume 74.900, difference −0.400, status open). Nothing changes until someone decides. |
-| C10. Decision | Billing lead accepts the correction. | `release_impact` accepted_for_correction. New `estimation_request` for the end value using the corrected basis, approved. `consumption_release` R2 (release_number 2, supersedes R1); R1 status superseded. R1 remains readable exactly as released. |
+| Step | Records |
+|---|---|
+| B1 Before | Tenant X: link L1 (A↔C7, field_fitted, from 2027-01-05). |
+| B2 Move | New version of L1 closing it at T1; new link L2 (B↔C7, from T1). Registry identities stay on C7. |
+| B3a Late message, trusted gateway time | Delivered 09:00Z by network server replay. `integration_delivery` d1, `raw_message` r1, `gateway_reception` (gateway_time 06:40Z). `message_resolution`: event interval 06:40Z ± 1 s, basis gateway_time → wholly inside L1 → **resolved to A** (own_link L1). Decoding and readings for A. |
+| B3b Late message, received time only | Delivered 09:00Z, no device or gateway time. `message_resolution`: interval [03:00Z, 09:00Z] (`max_delivery_delay` 6 h, policy) contains T1 → **ambiguous**. Decoding runs only with assignments not needing the meter model; otherwise `pending_resolution`. No readings. |
+| B4 Investigation | Frame counter 3,118 is below every counter seen from C7 since T1 (first after T1 was 3,140). Operator records a manual resolution to A citing that evidence. New `message_resolution` (manual, superseding). Readings for A. |
 
-**Checks**
-- The anomalous reading was kept and flagged, never used or deleted.
-- The estimate was a recorded decision with requester and approver.
-- The decoder correction did not silently change the released result. R1 is unchanged, the difference was surfaced, and R2 was an explicit new release.
-- The tolerance, clock and estimation rules came from policy versions recorded on the release, not from constraints.
+### Rules, constraints, results
+
+| Aspect | Detail |
+|---|---|
+| Temporal rules | Event-time interval from the best time basis; ambiguity if a link change falls inside. |
+| Identity rules | Resolution uses links valid during the event interval, never the current link. |
+| Database constraints | EXCLUDE on links per device and per meter channel (L1 ends at T1, L2 starts at T1). Composite FKs from resolution to link. |
+| Transactional rules | Resolution steps (model §7 step 2). Manual resolution requires permission and a recorded reason. |
+| Expected result | The late message is attributed to A (B3a automatically, B3b after investigation), never to B by default. |
+| Failure / ambiguity | B3b stays ambiguous until someone decides; evidence is kept and visible in an investigation queue. |
+| Historical integrity | L1 is closed, not edited or reopened. Every delivery, gateway observation and superseded resolution remains. |
+
+---
+
+## Scenario C: Consumption release and correction
+
+**Story:** Tenant X releases January 2027 for MP-SCH (register R1). Readings are missing for 29 to 31 January and one message has a clock anomaly. An estimate is authorized, calculated and approved; the month is released; a later decoder correction changes the interpretation of some source evidence.
+
+Policies: `boundary_tolerance` v1 (±6 h), `clock_validity` v1 (device time > 48 h from received time = anomaly), `estimation_limit` v1 (up to 7 days, average daily use over the previous 14 days).
+
+### Records
+
+| Step | Records |
+|---|---|
+| C1 Period | `consumption_period` 2027-01 (local calendar month). |
+| C2 Start | Electronic `meter_reading` 2026-12-31 21:00Z (23:00 local), 1,250.000 m³. Within tolerance of the boundary 2026-12-31 22:00Z. |
+| C3 Clock anomaly | Raw message received 2027-01-15 with device time 2000-01-01. `meter_reading` with measured_at_basis device_clock, quality untrusted; `data_quality_result` (clock_validity v1, fail). Not used. |
+| C4 Missing end | No readings after 2027-01-28 06:00Z (1,318.100 m³). No end within tolerance. |
+| C5 Request | `estimation_request` (reason missing_reading, status requested) → supervisor authorizes (status authorized). |
+| C6 Calculate | `consumption_estimate` E1: estimate_period [2027-01-28 06:00Z, 2027-01-31 22:00Z), estimated_volume 8.840 m³ (3.68 days × 2.40 m³/day), method average_daily_use, policy estimation_limit v1, status calculated. `consumption_estimate_input`: baseline readings, plus the anomalous reading as `excluded_anomaly`. Request status calculated. |
+| C7 Approve | A different user approves. E1 status approved; request approved. No `meter_reading` is created. |
+| C8 Release | `consumption_release` R1. `consumption_release_item`: start 1,250.000 (actual), actual volume to 28 Jan 68.100, estimated 8.840, total 76.940 m³, basis mixed. `consumption_release_item_source`: start reading, 28 Jan reading, E1. Policy and engine versions on R1. |
+| C9 Decoder correction | Decoder v1.0.1 published (fPort 2 scaling fix) with a passing run of the frozen suite. Messages 20 to 28 January reprocessed: new `decoded_message` rows (is_current moves), new readings; old readings get `superseded_by`. The 28 Jan reading becomes 1,317.700 m³. |
+| C10 Impact | Re-evaluation: actual volume 67.700, and the estimate basis changes. `release_impact` (cause decoder_reprocessing, difference shown, status open). R1 and E1 unchanged. |
+| C11 Controlled correction | Billing lead accepts. New estimation request → new estimate E2 (calculated from corrected readings, approved) → `consumption_release` R2 superseding R1. R1 status superseded, readable exactly as released. |
+
+### Rules, constraints, results
+
+| Aspect | Detail |
+|---|---|
+| Temporal rules | Boundaries in tenant local time; readings judged by measured interval and quality; estimates cover a period and have no measured time. |
+| Identity rules | Readings tie to M1 and R1; release items to MP-SCH, SP-001 and the agreement in force. |
+| Database constraints | Reading electronic xor manual; release source reading xor estimate; immutability triggers on approved estimates, releases and items; one current decoding per raw message. |
+| Transactional rules | Request → authorize → calculate → approve, with separate approver (U-03 assumption). Release snapshots values. Impact detection after reprocessing. |
+| Expected result | The released 76.940 m³ remains reproducible from R1's pinned sources and recorded versions. The correction appears only as R2 after a decision. |
+| Failure / ambiguity | If the gap exceeded 7 days, the estimation policy refuses the calculation and the request stays open. A rejected estimate leaves the item unreleasable until handled. |
+| Historical integrity | The anomalous reading, superseded readings, both decodings, E1, E2, R1 and R2 all remain. No observation was fabricated. |
 
 ---
 
 ## Scenario D: Tenant transfer
 
-**Story:** Meter M5 (custody Organization A, meter number A-0505, installed at A's measurement point MP-A9) is transferred to Organization B effective T = 2027-06-01 00:00. B takes the communication device onto its own network server. On 2027-06-02 a message measured on 2027-05-29 arrives through B's integration.
+**Story:** Meter M5 transfers from Organization A to Organization B. The effective time is agreed as 2027-06-01 local, known to the day. B moves the communication device C5 to its own network server. Late messages arrive through B.
 
-Transfer terms: `late_message_policy = handover_to_previous`, `history_sharing = none`.
+### Records
 
-| Step | What happens | Rows written |
-|---|---|---|
-| D1. Transfer | Transfer is recorded and executed. | `meter_transfer` (A → B, effective T, terms). A's `meter_custody` closed at T; B's opened from T (meter_number B-7731). `meter_ownership` changes only if the legal owner changes. A's installation closed (removed for transfer), and B creates its own installation later. A's `integration_registration` for the DevEUI closed at T; B's opened from T. `audit_log` in both tenants. No existing rows re-labelled. No `data_access_grant` created (history_sharing none). |
-| D2. Late message arrives | Device-buffered message, device clock trusted, measured 2027-05-29 14:00, delivered 2027-06-02 via B's integration. | In tenant **B**: `integration_delivery`, `raw_message`, `gateway_reception`. **Source organization = B** (B's integration received it). |
-| D3. Resolve | Event time 2027-05-29 14:00 (device_clock, trusted). Link C ↔ M5 covers that time. | B: `message_resolution` resolved to M5. B: `decoded_message`, `meter_reading` (**data controller = B**). B: `reading_attribution` with custody_id = **A's custody**, basis `other_custodian_period`, installation NULL. B's reports exclude it because it isn't in B's custody. |
-| D4. Handover | Terms say hand over. | Platform: `tenant_handover` (A ← B, source raw message, transfer). In tenant **A**: an `integration_delivery` on A's `tenant_handover` integration, carrying the exact payload and naming B and the source message. A: `raw_message`, `message_resolution` (resolved to M5 at 2027-05-29 14:00, within A's link history), `decoded_message`, `meter_reading`, `reading_attribution` (custody A, installation at MP-A9, within_installation). |
-| D5. Access checks | Who can see what. | B can't read A's history before T (no grant). A can't read B's data after T. A sees its handover copy; B sees its received original. Both can read the `meter_transfer`, the custody rows and the `tenant_handover` record. Neither tenant's RLS exposes the other's readings. |
-| D6. Release impact | A had already released May. | A: `release_impact` (cause late_message) on A's May release item for MP-A9. A decides whether to issue a superseding release. |
+| Step | Records |
+|---|---|
+| D1 Draft and seal | Bridge: `meter_transfer` v1: from A, to B, effective_reported "1 June 2027", effective_earliest 2027-05-31 22:00Z, effective_latest 2027-06-01 22:00Z, late_message_policy handover_to_previous, history_sharing none. Content: M5 registry identity and normalized serial; C5 and DevEUI; A's links for C5 over the last 12 months as values with source ids; A's registration (integration id, external ref, closing time); firmware periods. Both approvals; content_sha256; signature; status sealed. |
+| D2 Execute | Registry: A's `meter_custody` closed at effective_earliest; B's opened at effective_latest. Registry custody periods don't overlap; the transfer day itself is covered by the envelope's uncertainty. Tenant A: its link and installation closed; its `integration_registration` closed. Tenant B: new link (from effective_latest), new registration. `audit_log` in both. No grant created. |
+| D3 Late message 1 | Through B, device clock trusted, measured 2027-05-29 12:00Z. Tenant B: delivery, raw message, gateway receptions (source organization B). Resolution step 3: interval wholly before effective_earliest and covered by the envelope → resolved to M5, basis handover_envelope. B: decoded message, reading (controller B), attribution outcome `other_custodian_period`, custody A, no installation. Excluded from B's own consumption. |
+| D4 Handover | Policy handover_to_previous → bridge: `data_access_grant` (B → A, purpose late_message_handover, data_period up to effective_earliest, access_mode copy, record_scope raw_evidence) and `evidence_share` (source B's raw message, content hash). Tenant A: delivery on A's `tenant_handover` integration (original received_at kept, evidence_share_id set), raw message, own_link resolution to M5, decoded message, reading, definite attribution to A's installation. A: `release_impact` if May was released. |
+| D5 Late message 2 | Through B, received time only, 2027-06-01 08:00Z. Interval [02:00Z, 08:00Z] lies inside the envelope's effective uncertainty → **unresolved**. Kept in B for investigation. Nothing handed over. |
+| D6 Access | A can't read B's evidence after the transfer; B can't read A's evidence before it. Each reads the envelope. B sees registry rows for M5 now; A no longer does. A dispute later would need a `view` grant with purpose billing_dispute. |
 
-**Checks**
-- Evidence ownership: B owns what it received. A owns its explicit copy, with provenance back to B.
-- Attribution: the measurement is attributed to A's custody period and A's installation, not to B.
-- Access: the transfer granted no unrestricted history to either side. All cross-tenant movement went through recorded transfer terms and a handover record.
-- If the device clock had been untrusted and the uncertainty window had crossed T, D3 would have produced `ambiguous`, and nothing would be handed over until review.
+### Rules, constraints, results
+
+| Aspect | Detail |
+|---|---|
+| Temporal rules | Effective time is an interval; messages inside it can't be assigned to either custodian without more evidence. |
+| Identity rules | M5 keeps one registry identity throughout. B resolves pre-transfer messages from the sealed envelope, never from A's rows. |
+| Database constraints | Composite tenant FKs everywhere except bridge tables; FK from `evidence_share` to the source raw message; EXCLUDE on registry custody; immutability of the sealed envelope; RLS with grants. |
+| Transactional rules | Both approvals before sealing; registration closing; handover per terms; purpose-bound reads audited. |
+| Expected result | Asset identity is consistent; each tenant's evidence keeps its source; attribution names A's period; neither tenant gains unrestricted history through custody. |
+| Failure / ambiguity | Messages inside the effective uncertainty or outside envelope coverage stay unresolved. If the envelope needs correcting, v2 supersedes v1; v1 stays. |
+| Historical integrity | A's closed registration and links are untouched. B's original and A's copy both exist, linked by the evidence share and hash. |
+
+---
+
+## Scenario E: Cross-integration duplicate transmissions
+
+**Story:** Tenant X receives uplinks from device C9 (meter M9) through two integrations: its own ChirpStack server (I-CS) and a roaming feed from a partner network (I-RM). Both sometimes forward the same radio transmission. The `transmission_correlation` policy for C9's profile is v2.
+
+### Records
+
+| Step | Records |
+|---|---|
+| E1 Same transmission, two servers | d1 via I-CS at 10:00:01.2Z and d2 via I-RM at 10:00:03.9Z. Raw messages r1, r2: same DevEUI, frame counter 1,201, same payload hash. `gateway_reception`: r1 heard by GW-1, GW-2; r2 by GW-2 with the same fine timestamp. |
+| E1 correlation | `physical_transmission` T1 (counter 1,201, epoch 3). `transmission_observation`: r1 confirmed, representative; r2 confirmed (rule: same counter and epoch, same payload, shared gateway with identical fine timestamp). Both decoded. Readings only from r1. |
+| E2 Transport redelivery | d3 via I-CS, same transport message id as d1. `integration_delivery` d3 with `redelivery_of_delivery_id` = d1; raw message r3; observation r3 confirmed in T1 (rule: transport redelivery). No readings. |
+| E3 Probable, no gateway overlap | r4 via I-RM, counter 1,202, same payload as r5 via I-CS 40 s earlier; gateways differ; fine timestamps absent. Rule gives `probable`. Policy v2 for this profile doesn't let probable suppress → readings from both. `measurement_repeat` on the duplicate reading (same register, same measured time, same value): probable. Register-based consumption is unaffected (same value at same time adds nothing). |
+| E4 Uncertain, vendor API without counters | r6 via a vendor API integration with no counter or gateway data, payload equal to r1, 3 minutes later. Correlation `uncertain`. No suppression. Its reading is classified `uncertain` repeat. If its values were interval volumes, they would be held from release calculations until reviewed. |
+| E5 Counter reset, legitimate reading | Weeks later C9 resets; counter 12 in epoch 4, payload identical to a counter-12 message in epoch 3 (zero consumption, same register value). The rule considers it, rejects it (different epoch, outside window): observation `rejected` with rationale. Readings created normally. |
+| E6 Hourly identical payloads | Consecutive counters 1,300, 1,301 with identical payloads (no consumption overnight). Different counters in the same epoch → no candidate correlation. Readings created for each. |
+
+### Rules, constraints, results
+
+| Aspect | Detail |
+|---|---|
+| Temporal rules | Correlation windows and counter epochs come from the profile policy; `received_at` per delivery is kept. |
+| Identity rules | All messages resolve to C9 → M9 via own links; correlation happens after resolution within one tenant. |
+| Database constraints | Every delivery and raw message has its own key; one representative per transmission; immutable evidence; no DELETE. |
+| Transactional rules | Profile-configured rules; per-device advisory lock; suppression only for confirmed (or probable where allowed). |
+| Expected result | One set of readings per physical transmission where established; legitimate repeats of identical content are never suppressed. |
+| Failure / ambiguity | Uncertain correlations and repeats are visible for review and never silently suppress or double count. A wrong correlation is fixed by a superseding observation, and readings follow. |
+| Historical integrity | d1, d2, d3, all raw messages, all gateway receptions and every correlation decision with its evidence remain. |

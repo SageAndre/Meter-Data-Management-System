@@ -13,7 +13,8 @@ The product must never feel designed around one supplier's meters.
 ## Status
 
 - **Phase:** Foundation / design. No application code yet.
-- **Current work:** Relational model v0.3 (`docs/database/`), with decision register, validation scenarios A to D and staged plan. Awaiting approval. No SQL, migrations or feature code until approved.
+- **Current work:** Relational model v0.3.1 (`docs/database/`), a targeted correction of the accepted v0.3 baseline, with decision register, scenarios A to E and Stage 1a acceptance criteria. Awaiting logical approval.
+- **Approval scope:** logical approval of v0.3.1 authorizes only the Stage 1a physical database specification. No SQL migrations, implementation or deployment.
 - **Next:** Finalize the domain model (v1.1) once the table review is done.
 
 ## Working rules
@@ -30,10 +31,10 @@ The product must never feel designed around one supplier's meters.
 
 ## Design documents
 
-- `docs/database/relational-model.md`: logical relational model v0.3 (tables, diagrams, constraints vs business rules, partitioning, tenant isolation).
+- `docs/database/relational-model.md`: logical relational model v0.3.1 (tables, diagrams, temporal uncertainty, tenant integrity, handover envelope, correlation, decoder selection, constraints vs business rules).
 - `docs/database/decision-register.md`: approved, proposed, deferred and unresolved decisions. **Keep this current.**
-- `docs/database/validation-scenarios.md`: scenarios A to D walked through the model.
-- `docs/database/implementation-stages.md`: staged implementation plan (1a to 1d).
+- `docs/database/validation-scenarios.md`: scenarios A to E walked through the model.
+- `docs/database/implementation-stages.md`: stages 1a to 1d, Stage 1a acceptance criteria and dependencies.
 
 ## Core principles
 
@@ -95,6 +96,17 @@ Key rules:
 - Physical meter positions are separate from the hydraulic network model.
 - Design scope is comprehensive. Implementation is staged.
 - v0.3 instructions (approved): meters and communication devices separate; measurement points independent of service points; source/control/attribution/access distinct; repeat classifications separated; late messages never attributed to a newly assigned meter; monthly releases immutable with policies versioned. Full list in the decision register.
+
+## Decisions: v0.3.1 corrections (approved brief, 2026-12-18)
+
+- Uncertain installation/removal times use earliest/latest bounds; readings inside uncertainty never get definitive attribution; reported dates are kept as reported.
+- Composite tenant FKs kept; asset registry facts separate from tenant evidence; custody (past or present) is not access permission; cross-tenant evidence moves only explicitly, with source provenance.
+- Handover uses an immutable, verifiable envelope; closed registrations and historical links are never rewritten; unresolvable messages stay unresolved.
+- Delivery identity, transmission correlation and repeated measurement are separate; correlations are confirmed/probable/uncertain/rejected with evidence; no universal dedup rule.
+- Observations and estimates are separate; no artificial observation for an estimate; `received_at` only for received evidence.
+- Decoder selection considers meter model, comm model, protocol/version, selector, firmware and tenant override; equal-specificity conflicts are ambiguous.
+- Stage 1a registers assets without procurement or stock.
+- A proposal in the design is not a business rule until approved. See the decision register.
 
 ## Proposed stack (not final)
 

@@ -1,67 +1,102 @@
 # Decision Register
 
-Status meanings: **Approved** = agreed by the product owner. **Proposed** = in the current draft, awaiting approval. **Deferred** = consciously postponed, with the stage when it returns. **Unresolved** = needs a decision before the stage named.
+Status meanings:
+- **Approved:** stated or accepted by the product owner. Only these are business rules.
+- **Proposed:** in the current draft, awaiting approval. Not a business rule yet.
+- **Deferred:** consciously postponed, with the point where it returns.
+- **Rejected:** considered and replaced; kept so the reasoning isn't lost.
+- **Unresolved:** needs evidence or a stakeholder decision, named below.
 
-Last updated: 2026-12-18 (relational model v0.3).
+Last updated: 2026-12-18 (relational model v0.3.1).
 
 ## Approved
 
 | ID | Decision | Source |
 |---|---|---|
-| D-01 | Decoding instructions are data, not code. Manufacturers, models, protocol versions and fPort definitions are registered through administration. | Foundation, 2026-12-18 |
+| D-01 | Decoding instructions are data, not code. Manufacturers, models, protocol versions and fPort definitions are registered through administration. | Foundation |
 | D-02 | Decoding results keep original hex, byte offsets and evidence. Definitions are versioned, testable and reusable for reprocessing. | Foundation |
 | D-03 | Decoding is separate from analytics. | Foundation |
 | D-04 | Modular monolith first. Python, PostgreSQL. | Foundation |
-| D-05 | Shared platform catalog with optional organization-specific entries. | v0.1 review, Q1 |
-| D-06 | Identity uniqueness depends on identity type and namespace. Messages are resolved within their integration context. | v0.1 review, Q2 |
-| D-07 | The meter is the source identity of a reading. Installation attribution is recorded separately with provenance. | v0.1 review, Q3 |
-| D-08 | Start with plain PostgreSQL. Partitioning or TimescaleDB is chosen later from real volume and query needs. | v0.1 review, Q4 |
-| D-09 | Effective-dated ownership and custody. Published decoder versions immutable. Deterministic decoder selection. Positions separate from the hydraulic network. Staged implementation. | v0.2 review |
-| D-10 | Physical meters and communication devices are separate, linked by effective-dated associations. | v0.3 instructions, M1 |
-| D-11 | Measurement points exist independently of service points and meter positions. | v0.3 instructions, M2 |
-| D-12 | Source organization, data control, measurement attribution and historical access are distinct. Transfers don't reassign data or grant unrestricted history. | v0.3 instructions, M3 |
-| D-13 | Transport redelivery, device retransmission, repeated measurement and uncertain repeat are separate classifications. Every message and gateway observation is kept. The 60-second rule applies only to applicable profiles. | v0.3 instructions, M4 |
-| D-14 | Late messages are never silently attributed to a newly assigned meter. | v0.3 instructions, M5 |
-| D-15 | Monthly periods, immutable releases, release items and estimation requests. Calculation rules are versioned policies. | v0.3 instructions, M6 |
-| D-16 | No SQL, migrations or feature code until the model is approved. | v0.3 instructions |
+| D-05 | Shared platform catalog with optional organization-specific entries. | v0.1 review |
+| D-06 | Identity uniqueness depends on identity type and namespace. | v0.1 review |
+| D-07 | The meter is the source identity of a reading; installation attribution is separate, with provenance. | v0.1 review |
+| D-08 | Start with plain PostgreSQL; partitioning or TimescaleDB chosen later from real volume. | v0.1 review |
+| D-09 | Effective-dated ownership and custody; immutable published decoder versions; deterministic decoder selection; positions separate from the hydraulic network; staged implementation. | v0.2 review |
+| D-10 | Physical meters and communication devices are separate, with effective-dated associations. | v0.3 brief |
+| D-11 | Measurement points independent of service points and meter positions. | v0.3 brief |
+| D-12 | Source organization, data control, measurement attribution and historical access are distinct. | v0.3 brief |
+| D-13 | Every delivery and gateway observation is kept. The 60-second rule applies only to applicable profiles. | v0.3 brief |
+| D-14 | Late messages are never silently attributed to a newly assigned meter. | v0.3 brief |
+| D-15 | Monthly periods, immutable releases, release items, estimation requests; calculation rules as versioned policies. | v0.3 brief |
+| D-16 | v0.3 is the accepted baseline; v0.3.1 is a targeted correction, not a redesign. | v0.3.1 brief |
+| D-17 | Uncertain installation and removal times use explicit earliest and latest bounds. Readings inside uncertainty get no definitive attribution. Reported dates are never converted to precise times. | v0.3.1 brief §1 |
+| D-18 | Composite tenant FKs are kept. Registry facts are distinguished from tenant evidence. Custody, past or present, is not access permission. Cross-tenant references are explicit and keep source provenance. | v0.3.1 brief §2 |
+| D-19 | Handover uses an immutable, verifiable envelope. Closed registrations and historical associations are never rewritten. Unresolvable messages stay unresolved. | v0.3.1 brief §3 |
+| D-20 | Delivery identity, transmission correlation and repeated measurement are separate. Correlations are confirmed, probable, uncertain or rejected, with evidence. No universal deduplication rule. | v0.3.1 brief §4 |
+| D-21 | Observations and estimates are separate. No artificial observation for an estimate. `received_at` only for received evidence. | v0.3.1 brief §5 |
+| D-22 | Decoder selection considers meter model, communication model, protocol and version, selector, firmware, tenant override. Equal-specificity conflicts are ambiguous. | v0.3.1 brief §6 |
+| D-23 | Stage 1a registers assets without procurement, warehouse, stock or reservation functionality. | v0.3.1 brief §7 |
+| D-24 | Logical approval authorizes only the Stage 1a physical database specification. No migrations, implementation or deployment. | v0.3.1 brief |
 
-## Proposed (in v0.3, awaiting approval)
+## Proposed (awaiting approval)
 
-| ID | Decision | Where |
+| ID | Proposal | Where |
 |---|---|---|
-| P-01 | Device identities belong to the communication device, not the meter. | Model §4E |
-| P-02 | Receiving a meter whose model has an integrated communication module creates and links the device automatically. | Model §4E |
-| P-03 | Physical integration (integrated, plug-in, external) and field serviceability are separate attributes of the communication device model. | Model §4E |
-| P-04 | One raw message per distinct transmission; every delivery kept in `integration_delivery`; global dedup via `message_dedup_key`. | Model §4G, §7 |
-| P-05 | Resolution uses the best event time (device clock → gateway time → network time → received time) and returns `ambiguous` when a link change falls inside the uncertainty window. | Model §4G |
-| P-06 | Decoder assignments keyed on communication device model + protocol version, with optional meter-model qualifier. Seven-level precedence, tenant before platform. | Model §4H |
-| P-07 | Test suites are frozen and versioned. Publication needs a passing run of the latest frozen suite. | Model §4H |
-| P-08 | Derived records live with the source organization (the receiving tenant). Cross-tenant visibility only through `data_access_grant`. | Model §5 |
-| P-09 | A meter transfer is a record with terms: late-message policy and history sharing. Late messages for the previous custodian's period are passed on by explicit `tenant_handover` copy, never by cross-tenant reference. | Model §5 |
-| P-10 | Partition-ready tables are partitioned by received time, never measured time. PK (id, received_at). | Model §7 |
-| P-11 | Corrections use a recorded-time range and `corrects_id`, not edits. | Model §2 |
-| P-12 | Releases store values (snapshots) and pin source readings. Later changes raise `release_impact`; corrections are superseding releases. | Model §4J |
-| P-13 | Projections (`meter_current_state`, `communication_device_current_state`) are rebuildable and never the source of truth. | Model §4K |
-| P-14 | Platform staff have no tenant access by default; only via approved, time-boxed support grants. | Model §8 |
-| P-15 | Revised staged plan (1a to 1d). | implementation-stages.md |
+| P-01 | Device identities belong to the communication device. | Model §4C |
+| P-02 | Receiving a meter whose model has an integrated module creates and links the device automatically (Stage 1b; in 1a, registration does the same). | Model §4C, stages |
+| P-03 | Physical integration and field serviceability are separate attributes of the communication model. | Model §4C |
+| P-06 | Decoder precedence: tenant before platform, meter-specific first, then highest specificity, ties ambiguous. | Model §10 |
+| P-07 | Frozen, versioned test suites; publication needs a passing run of the latest frozen suite. | Model §4F |
+| P-11 | Corrections use `recorded_during` + `corrects_id`. | Model §2 |
+| P-12 | Releases snapshot values and pin sources; changes raise `release_impact`; corrections are superseding releases. | Model §4H |
+| P-13 | Rebuildable projections, never the source of truth. | Model §4J |
+| P-14 | Platform staff need an approved, time-boxed support grant to see tenant data. | Model §4A |
+| P-16 | Bound semantics: definite span `[installed_latest, removed_earliest)`, possible span `[installed_earliest, removed_latest)`; EXCLUDE on definite spans; candidate rows for uncertain attribution. | Model §5 |
+| P-17 | Registry visibility: current custodian sees registry rows; each tenant sees its own custody periods; transfer counterparties see each other only on the envelope. | Model §6 |
+| P-18 | Grant access modes `copy` (via `evidence_share`) and `view` (RLS with purpose and data period). | Model §6 |
+| P-19 | `meter_transfer` is the handover envelope (merged, not a separate table), sealed with content hash and platform signature. | Model §7 |
+| P-20 | `raw_message` per delivery uplink; correlation via `physical_transmission` + `transmission_observation`; per-device advisory lock. | Model §8 |
+| P-21 | Uncertain correlations never suppress readings; interval values from uncertain repeats are held from release calculations. | Model §8 |
+| P-22 | `consumption_estimate` is a volume over a period, not a boundary register value. | Model §4H |
+| P-23 | Derived tables partitioned by `recorded_at`; evidence tables by `received_at`. | Model §11 |
+| P-24 | Firmware history (`communication_device_firmware`) for reproducible decoder selection. | Model §4C |
+| P-25 | Stage plan 1a to 1d with the 1a acceptance criteria. | implementation-stages.md |
 
 ## Deferred
 
 | ID | Topic | Returns at |
 |---|---|---|
-| F-01 | Hydraulic network graph (`network_node`, `network_connection`) | After stage 1d |
+| F-01 | Hydraulic network graph | After stage 1d |
 | F-02 | Alarms, prepaid, commands, tariffs | Later phases |
-| F-03 | Native partitioning vs TimescaleDB choice | When measured ingestion volume is known |
-| F-04 | Multiple communication channels per meter in practice (schema allows `secondary`) | When a real dual-radio meter appears |
+| F-03 | Native partitioning vs TimescaleDB | When measured ingestion volume is known |
+| F-04 | Multiple communication channels per meter in practice | When a real dual-radio meter appears |
+| F-05 | Cross-tenant transmission correlation (two tenants' network servers hearing one device) | Only if a real deployment needs it |
 
-## Unresolved (need a decision)
+## Rejected
 
-| ID | Question | Needed before | Current assumption |
+| ID | Was | Replaced by | Why |
 |---|---|---|---|
-| U-01 | Exact definition of the agreed 60-second rule. | Stage 1a | Same device, identical payload, received within 60 s → device retransmission, only where the profile enables it. Needs confirming against the source review. |
-| U-02 | Default late-message policy for transfers: hand over to previous custodian, or retain with receiver? | Stage 1d | Hand over (copy with provenance). New custodian gets no history grant unless the terms say so. |
-| U-03 | Who may approve estimates, and must the approver differ from the requester? | Stage 1c | Separate approver role; requester can't approve own request. |
-| U-04 | Monthly period boundaries: tenant local midnight on the 1st, or a configurable read day? | Stage 1c | Tenant local calendar month, configurable per tenant later. |
-| U-05 | Do rejected delivery items get a meter record? | Stage 1b | Yes, so the rejection is traceable to a serial; they never enter stock. |
-| U-06 | Default `max_delivery_delay` for received-time-only resolution. | Stage 1a | Policy parameter. Starting value to be set from sample data. |
-| U-07 | Whether `meter_number` is assigned at receiving or at first custody. | Stage 1b | At custody creation, which happens at receiving for our own purchases. |
+| R-01 | v0.3 P-04: one `raw_message` per transmission with a dedup key at ingestion | D-20, P-20 | A definitive transmission identity can't always be known at ingestion. |
+| R-02 | v0.3: `message_dedup_key` global uniqueness table | Correlation after ingestion | Nothing needs rejecting at ingestion once every delivery is kept. |
+| R-03 | v0.3: `meter_communication_link` readable by every past custodian | D-18, envelope snapshot | Made asset history too widely visible. |
+| R-04 | v0.3: estimates stored as `meter_reading` with `source = estimated` | D-21, `consumption_estimate` | An estimate is not an observation. |
+| R-05 | v0.3 P-06: decoder assignment keyed only on communication model | D-22 | The communication model doesn't necessarily determine the payload format. |
+| R-06 | v0.3: readings partitioned by `received_at` | P-23 | Manual readings are never received. |
+| R-07 | v0.3: `tenant_handover` table | `evidence_share` under a grant | One controlled mechanism for every cross-tenant evidence movement. |
+| R-08 | v0.3: `valid_during` + "certainty" label on installations | D-17, P-16 | A label can't stop false certainty; bounds can. |
+| R-09 | v0.1: partitioning by measured time | Received or recorded time | Device clocks can be wrong. |
+
+## Unresolved
+
+| ID | Question | Needed before | Evidence or decision needed | Working assumption |
+|---|---|---|---|---|
+| U-01 | Exact definition of the agreed 60-second rule: which profiles, which fields must match, and does it give `confirmed` or `probable`? | Stage 1a | The source review document, plus sample payloads showing real retransmissions per vendor | Same device, identical payload, ≤ 60 s apart → `probable` device retransmission, only for enabled profiles |
+| U-02 | Default late-message policy in transfers | Stage 1d | Commercial decision; contract templates with customers | `handover_to_previous`, `history_sharing = none` |
+| U-03 | Who may authorize and approve estimates; must they differ from the requester? | Stage 1c | Customer billing governance and regulator rules | Separate roles; requester can't approve |
+| U-04 | Monthly period boundary: calendar month or configurable read day | Stage 1c | Customers' billing cycles | Tenant local calendar month |
+| U-05 | Do rejected delivery items get a registry meter? | Stage 1b | Procurement process | Yes, so the rejection traces to a serial |
+| U-06 | Starting `max_delivery_delay` per integration type | Stage 1a | Measured delivery delays from sample data and network server replay behaviour | Policy parameter, set from samples |
+| U-07 | Is legal ownership required at registration, or only custody? | Stage 1a | Business decision on what a customer must provide when meters are registered | Custody required; ownership recorded when known |
+| U-08 | Which serial normalization rules apply per manufacturer | Stage 1a | Serial formats from the sample meters' labels and delivery files | Trim and upper-case; keep leading zeros |
+| U-09 | May `probable` correlations suppress readings for some profiles? | Stage 1a | Vendor behaviour in sample payloads | Only where a profile policy says so |
+| U-10 | Is a platform signature on sealed envelopes needed, or is a content hash enough? | Stage 1d | Legal or contractual requirement for evidence | Hash plus signature |

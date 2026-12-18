@@ -1,54 +1,42 @@
-# Relational Model v0.3 (draft for review)
+# Relational Model v0.3.1 (draft for logical approval)
 
-Status: **draft v0.3**. Logical design only: no SQL, no migrations. Column lists show the important columns; every table also has the standard columns in section 2.
+Status: **draft v0.3.1**. This is a targeted correction of the accepted v0.3 baseline. Logical design only: no SQL, no migrations. Column lists show the important columns; every table also has the standard columns in section 2.
 
 Companion documents:
-- [decision-register.md](decision-register.md): approved, proposed, deferred and unresolved decisions
-- [validation-scenarios.md](validation-scenarios.md): scenarios A to D walked through this model
-- [implementation-stages.md](implementation-stages.md): revised staged implementation plan
+- [decision-register.md](decision-register.md): approved, proposed, deferred, rejected and unresolved decisions
+- [validation-scenarios.md](validation-scenarios.md): scenarios A to E
+- [implementation-stages.md](implementation-stages.md): stages, Stage 1a acceptance criteria and dependencies
 
-## 1. What changed from v0.2
+## 1. What changed from v0.3
 
-v0.3 keeps v0.2's foundations: composite tenant keys and RLS, effective dating with exclusion constraints, immutable published decoder versions, raw evidence kept separate from interpretation, and the meter as the source identity of a reading. Changes are focused corrections.
-
-| # | Requirement | v0.3 change |
+| # | Correction | v0.3.1 change |
 |---|---|---|
-| M1 | Meters vs communication devices | New `communication_device_model`, `communication_device` and effective-dated `meter_communication_link`. Device identities (DevEUI, IMEI...) move from the meter to the communication device. Integrated devices are created and linked automatically when a delivery is received. |
-| M2 | Measurement point | New `measurement_point`, independent of `service_point`. `meter_position` now belongs to a measurement point. `service_point_measurement` links them over time when there is a commercial relationship. |
-| M3 | Source, control, attribution, access | Four separate concepts: source organization (on evidence), data controller (the tenant that holds the derived records), measurement attribution (`reading_attribution` names custody and installation), historical access (`data_access_grant`). Transfers create no implicit access. Late messages for a previous custodian's period go to them through an explicit `tenant_handover`. |
-| M4 | Repeats and redelivery | Every delivery is kept (`integration_delivery`), every gateway observation is kept (`gateway_reception`), and one `raw_message` exists per distinct device transmission. `message_repeat_classification` separates device retransmission, repeated measurement and uncertain repeat. Transport redelivery is recorded on the delivery. The 60-second rule is a versioned policy applied only where enabled. |
-| M5 | Historical identity resolution | `message_resolution` resolves a message at its best-quality event time through effective-dated links. Inside the uncertainty window of a link change the outcome is `ambiguous`, never "current meter". |
-| M6 | Monthly consumption | New `consumption_period`, `estimation_request`, `consumption_release`, `consumption_release_item`, `consumption_release_item_source`, `release_impact`. Tolerances and limits live in versioned `policy` / `policy_version`, not in constraints. |
-| M7 | Partitioning | Section 7 settles partition keys, composite primary keys, deduplication and foreign keys before any SQL. |
-| M8 | Decoder assignment | Assignments are keyed on the communication device model and protocol version, with explicit scope (platform or tenant) and a computed non-null scope key. Fixed precedence; tenant definitions are usable only by their tenant. |
-| I1 | Structured parties | New `party` and `party_role`. Manufacturer, supplier, asset owner and tenant are all parties. No free-text supplier or owner names. |
-| I2 | Model and register consistency | Composite foreign keys force a meter's registers to belong to the meter's model. |
-| I3 | Reproducible test suites | New `decoder_test_suite`, `decoder_test_suite_case`, `decoder_test_result`. Frozen suites; runs record suite, decoder version and engine version. |
-| I4 | File-import provenance | New `import_file` and `import_record`. Each imported record becomes a delivery that points back to its file and line. |
-| I5 | Receiving vs stock | `meter_delivery` and `meter_delivery_item` record receiving and acceptance. `inventory_movement` records physical stock movement only. |
-| I6 | Uncertain dates and corrections | Installations carry date certainty and a recorded-time range. Corrections add a new version instead of editing. |
-| I7 | Tenant isolation | Section 8 defines rules for users, workers and platform administrators, plus `support_access_grant`. |
-| I8 | Current-status projections | `meter_current_state` and `communication_device_current_state` are rebuildable projections, never the source of truth. |
-| I9 | Integration vs serviceability | `communication_device_model` records physical integration (integrated, plug-in module, external) separately from field serviceability. |
+| C1 | Temporal uncertainty | Installations record `installed_earliest/latest` and `removed_earliest/latest` with defined semantics, the date as originally reported, and correction versions. A reading inside an uncertainty interval gets no definitive attribution (`reading_attribution.outcome = uncertain` with candidates). Section 5. |
+| C2 | Tenant integrity | Tables are classified as **asset registry** (platform-owned, narrow visibility) or **tenant evidence** (tenant-owned, composite FKs). `meter_communication_link` is tenant evidence again; v0.3's "past custodians can read link history" is withdrawn. Cross-tenant access uses purpose- and period-bound `data_access_grant`; cross-tenant evidence moves only through `evidence_share` with source provenance. Section 6. |
+| C3 | Handover identity | `meter_transfer` becomes a sealed, versioned, hash-verified handover envelope carrying identities, association history, registrations, times with certainty, parties and authorization. Late messages resolve against own links or the envelope, never by reopening registrations. Section 7. |
+| C4 | Delivery vs transmission | `raw_message` is now per delivery (no ingestion-time transmission identity). New `physical_transmission` and `transmission_observation` carry confirmed, probable, uncertain or rejected correlations with evidence. `message_dedup_key` and `message_repeat_classification` are removed; repeated measurements move to `measurement_repeat`. Section 8. |
+| C5 | Observations vs estimates | `meter_reading` holds actual observations only (electronic or manual). New `manual_reading_submission` and `consumption_estimate` (+ inputs). Release sources reference a reading or an estimate. `received_at` is only for externally received evidence; `recorded_at` everywhere. Section 9. |
+| C6 | Decoder selection | Assignment criteria: meter model, communication model, application protocol and version, selector (fPort), firmware or payload-format version, tenant override. Specificity-based precedence; equal-specificity conflicts produce `ambiguous_decoder`. Firmware history kept for reproducible selection. Section 10. |
+| C7 | Stage 1a bootstrap | Controlled registration without procurement or stock: registration provenance on the meter, normalized serials, custody as minimum context. See implementation-stages.md. |
 
 ## 2. Conventions
 
 | Convention | Rule |
 |---|---|
-| Primary keys | UUIDv7 `id`. High-volume partitioned tables use `(id, partition_key)` (section 7). |
-| Tenant boundary | Tenant-owned tables have `organization_id NOT NULL`. References between tenant rows use composite keys `(organization_id, x_id)`. |
-| Catalog rows | Shared catalog tables use `organization_id NULL` for platform entries and a value for a tenant's private entries. |
-| Effective dating | `valid_during tstzrange` with `EXCLUDE USING gist` against overlaps. |
-| Corrections | Tables that can be corrected carry `recorded_during tstzrange`. A correction closes the old row's recorded range and inserts a new row with `corrects_id` and `correction_reason`. Exclusion constraints apply only to currently recorded rows. |
-| Time | `timestamptz` in UTC. Each time column has a stated meaning. Where accuracy varies, a `*_basis` or `*_quality` column records it. |
-| No hard deletes | No DELETE grant on history or evidence tables for application roles. |
-| Standard columns | `created_at`, `created_by`, `updated_at`, `updated_by`. |
-| Code lists | Small lookup tables, so new values need no schema change. |
-| Policies | Thresholds, windows, tolerances and limits are `policy_version` parameters, never CHECK constraints. Every calculation records the policy versions it used. |
+| Primary keys | UUIDv7 `id`. Partition-ready tables use `(id, partition_key)` (section 11). |
+| Tenant evidence | `organization_id NOT NULL`; references between tenant rows use composite keys `(organization_id, x_id)`. |
+| Asset registry | Platform-owned physical identity facts. No `organization_id`. Read only through the visibility rules in section 6. |
+| Catalog rows | `organization_id NULL` = shared platform entry; set = tenant-private entry. |
+| Effective dating | `valid_during tstzrange` with `EXCLUDE USING gist` against overlaps, where times are certain. Uncertain times use bounds (section 5). |
+| Corrections | `recorded_during tstzrange`, `corrects_id`, `correction_reason`. The old version stays; constraints apply to current versions only. |
+| Time columns | `received_at`: when the MDMS received external evidence; only on received evidence and rows copied from it. `recorded_at`: when a row was entered into the MDMS; on every row. `measured_at` (+ bounds): when the source says the measurement happened. Never fabricate one from another. |
+| No hard deletes | No DELETE grant on history, registry or evidence tables for application roles. |
+| Standard columns | `recorded_at`, `recorded_by`, `updated_at`, `updated_by`. |
+| Policies | Windows, tolerances, limits and matching rules are `policy_version` parameters, never CHECK constraints. Calculations record the versions they used. |
 
 ## 3. Relationship diagrams
 
-### 3.1 Parties, assets and communications
+### 3.1 Registry, assets and communications
 
 ```mermaid
 erDiagram
@@ -58,23 +46,20 @@ erDiagram
     MANUFACTURER ||--o{ METER_MODEL : makes
     MANUFACTURER ||--o{ COMMUNICATION_DEVICE_MODEL : makes
     METER_MODEL ||--o{ METER_MODEL_REGISTER : defines
-    METER_MODEL ||--o{ METER : "instance of"
+    METER_MODEL ||--o{ METER : "instance of (registry)"
     METER ||--o{ METER_REGISTER : has
-    METER_MODEL_REGISTER ||--o{ METER_REGISTER : "template for"
-    COMMUNICATION_DEVICE_MODEL ||--o{ COMMUNICATION_DEVICE : "instance of"
-    COMMUNICATION_DEVICE ||--o{ DEVICE_IDENTITY : "identified by"
-    METER ||--o{ METER_COMMUNICATION_LINK : "linked over time"
-    COMMUNICATION_DEVICE ||--o{ METER_COMMUNICATION_LINK : "linked over time"
-    METER ||--o{ METER_OWNERSHIP : "owned over time"
-    PARTY ||--o{ METER_OWNERSHIP : owns
-    METER ||--o{ METER_CUSTODY : "custody over time"
+    COMMUNICATION_DEVICE_MODEL ||--o{ COMMUNICATION_DEVICE : "instance of (registry)"
+    COMMUNICATION_DEVICE ||--o{ DEVICE_IDENTITY : "identified by (registry)"
+    COMMUNICATION_DEVICE ||--o{ COMMUNICATION_DEVICE_FIRMWARE : "firmware over time"
     ORGANIZATION ||--o{ METER_CUSTODY : holds
-    METER_DELIVERY ||--o{ METER_DELIVERY_ITEM : contains
-    METER ||--o| METER_DELIVERY_ITEM : "received as"
-    METER ||--o{ INVENTORY_MOVEMENT : moves
+    METER ||--o{ METER_CUSTODY : "custody over time"
+    METER ||--o{ METER_OWNERSHIP : "owned over time"
+    METER ||--o{ METER_COMMUNICATION_LINK : "tenant-recorded link"
+    COMMUNICATION_DEVICE ||--o{ METER_COMMUNICATION_LINK : "tenant-recorded link"
+    METER ||--o{ METER_TRANSFER : "handover envelope"
 ```
 
-### 3.2 Measurement, deployment and commercial
+### 3.2 Deployment, measurement and commercial
 
 ```mermaid
 erDiagram
@@ -88,276 +73,317 @@ erDiagram
     CUSTOMER ||--o{ SERVICE_ACCOUNT : holds
     SERVICE_ACCOUNT ||--o{ SERVICE_AGREEMENT : covers
     SERVICE_POINT ||--o{ SERVICE_AGREEMENT : "over time"
-    DMA ||--o{ DMA_BOUNDARY_MEASUREMENT : bounded
-    MEASUREMENT_POINT ||--o{ DMA_BOUNDARY_MEASUREMENT : "counts as"
 ```
 
-### 3.3 Data pipeline, decoding and release
+### 3.3 Evidence, correlation, decoding and readings
 
 ```mermaid
 erDiagram
     INTEGRATION ||--o{ INTEGRATION_DELIVERY : receives
     IMPORT_FILE ||--o{ IMPORT_RECORD : contains
     IMPORT_RECORD ||--o| INTEGRATION_DELIVERY : "delivered as"
-    RAW_MESSAGE ||--o{ INTEGRATION_DELIVERY : "delivered by"
+    EVIDENCE_SHARE ||--o| INTEGRATION_DELIVERY : "copy delivered as"
+    INTEGRATION_DELIVERY ||--o{ RAW_MESSAGE : contains
     RAW_MESSAGE ||--o{ GATEWAY_RECEPTION : "heard by"
-    RAW_MESSAGE ||--o{ MESSAGE_REPEAT_CLASSIFICATION : classified
+    PHYSICAL_TRANSMISSION ||--o{ TRANSMISSION_OBSERVATION : "observed as"
+    RAW_MESSAGE ||--o{ TRANSMISSION_OBSERVATION : correlates
     RAW_MESSAGE ||--o{ MESSAGE_RESOLUTION : "resolved by"
-    METER_COMMUNICATION_LINK ||--o{ MESSAGE_RESOLUTION : via
+    METER_COMMUNICATION_LINK ||--o{ MESSAGE_RESOLUTION : "own link"
+    METER_TRANSFER ||--o{ MESSAGE_RESOLUTION : "handover envelope"
     RAW_MESSAGE ||--o{ DECODED_MESSAGE : "decoded as"
     DECODER_VERSION ||--o{ DECODED_MESSAGE : produced
-    DECODER_DEFINITION ||--o{ DECODER_VERSION : versions
-    DECODER_VERSION ||--o{ DECODER_FRAME : frames
     DECODER_VERSION ||--o{ DECODER_ASSIGNMENT : "assigned via"
-    DECODER_TEST_SUITE ||--o{ DECODER_TEST_RUN : "run as"
-    DECODER_VERSION ||--o{ DECODER_TEST_RUN : tested
-    DECODED_MESSAGE ||--o{ METER_READING : yields
+    DECODED_MESSAGE ||--o{ METER_READING : "electronic observation"
+    MANUAL_READING_SUBMISSION ||--o| METER_READING : "approved observation"
     METER_REGISTER ||--o{ METER_READING : "read from"
+    METER_READING ||--o{ MEASUREMENT_REPEAT : classified
     METER_READING ||--o{ READING_ATTRIBUTION : attributed
+    READING_ATTRIBUTION ||--o{ READING_ATTRIBUTION_CANDIDATE : "possible installations"
+```
+
+### 3.4 Estimation and release
+
+```mermaid
+erDiagram
+    CONSUMPTION_PERIOD ||--o{ ESTIMATION_REQUEST : "requested for"
+    ESTIMATION_REQUEST ||--o| CONSUMPTION_ESTIMATE : authorizes
+    CONSUMPTION_ESTIMATE ||--o{ CONSUMPTION_ESTIMATE_INPUT : "calculated from"
+    METER_READING ||--o{ CONSUMPTION_ESTIMATE_INPUT : "input to"
     CONSUMPTION_PERIOD ||--o{ CONSUMPTION_RELEASE : released
     CONSUMPTION_RELEASE ||--o{ CONSUMPTION_RELEASE_ITEM : contains
     CONSUMPTION_RELEASE_ITEM ||--o{ CONSUMPTION_RELEASE_ITEM_SOURCE : "based on"
-    METER_READING ||--o{ CONSUMPTION_RELEASE_ITEM_SOURCE : "used by"
-    ESTIMATION_REQUEST ||--o| METER_READING : "approved as"
+    METER_READING ||--o{ CONSUMPTION_RELEASE_ITEM_SOURCE : "actual source"
+    CONSUMPTION_ESTIMATE ||--o{ CONSUMPTION_RELEASE_ITEM_SOURCE : "estimated source"
+    CONSUMPTION_RELEASE_ITEM ||--o{ RELEASE_IMPACT : "affected by"
     POLICY ||--o{ POLICY_VERSION : versions
 ```
 
 ## 4. Tables
 
-Tables unchanged from v0.2 are listed briefly. New or changed tables state the business need they serve.
+`Class` column: **R** = asset registry (platform-owned), **T** = tenant evidence, **C** = catalog (shared or tenant-private), **B** = bridge (explicit cross-tenant record, section 6). Tables unchanged from v0.3 are listed briefly.
 
 ### A. Organization, access and parties
 
-| Table | Key columns | Constraints and notes |
+| Table | Class | Key columns | Notes |
+|---|---|---|---|
+| party, party_role | C | as v0.3 | |
+| organization | — | as v0.3 | |
+| app_user, membership, role, permission, role_permission, membership_role | T | as v0.3 | |
+| support_access_grant | B | as v0.3 | |
+| audit_log | T | as v0.3 | |
+
+### B. Sites, measurement points, service points, customers
+
+site, zone, dma, measurement_point, meter_position, service_point, service_point_measurement, service_point_zone, service_point_dma, dma_boundary_measurement, customer, service_account, service_agreement: **T**, as v0.3. network_node, network_connection: deferred.
+
+### C. Catalog and registry
+
+| Table | Class | Key columns | Notes |
+|---|---|---|---|
+| manufacturer, capability, meter_model_capability, meter_model_register | C | as v0.3 | |
+| meter_model | C | as v0.3, plus serial_format_pattern, serial_normalization_rule | **Changed (C7):** how serials of this model are normalized for duplicate detection (e.g. trim, upper-case, keep leading zeros). |
+| meter | **R** | id, model_id, manufacturer_serial_as_printed, manufacturer_serial_normalized, registered_via (manual, registration_file, delivery), registration_reference, registered_by_organization_id, registered_at | **Changed (C2, C7):** a registry fact: one physical meter. UNIQUE (model_id, manufacturer_serial_normalized). The registering organization is provenance, not ownership. |
+| meter_register | R | as v0.3 (composite FKs to meter and model register) | |
+| communication_device_model | C | as v0.3, plus application_protocols (list) | |
+| communication_device | **R** | id, comm_model_id, manufacturer_serial_normalized NULL, registered_at | One physical radio module. |
+| communication_device_firmware **(new)** | R | id, communication_device_id, firmware_version, payload_format_version NULL, valid_during, basis (factory, reported_by_device, field_update), recorded_at | **Need (C6):** decoder selection depends on firmware or payload-format version at the event time, not today's. Without history, reprocessing would choose the wrong decoder. EXCLUDE overlap per device. |
+| identity_namespace | C | as v0.3 | |
+| device_identity | **R** | as v0.3 (belongs to communication device) | Factory or registry identifiers (DevEUI, IMEI). EXCLUDE per namespace and scope. |
+| meter_custody | **R** | as v0.3 | Which tenant operates the meter over time. |
+| meter_ownership | R | as v0.3 | Legal owner (a party) over time. |
+
+### D. Tenant deployment evidence
+
+| Table | Class | Key columns | Notes |
+|---|---|---|---|
+| meter_communication_link | **T** | id, organization_id, meter_id, communication_device_id, channel, link_basis, valid_during, recorded_during, corrects_id | **Changed (C2):** tenant evidence of what the tenant observed or did. Readable only by the recording tenant (plus grants). Its periods must fall within that tenant's custody. EXCLUDE per device and per meter channel, current versions only, **within the tenant**. Cross-tenant non-overlap of the physical device is checked against the registry at transfer time (section 7). |
+| meter_installation | T | id, organization_id, meter_id, meter_position_id, installed_earliest, installed_latest, removed_earliest NULL, removed_latest NULL, reported_installed (text), reported_removed (text), report_source (job_card, photo, customer, system), definite_span (computed), possible_span (computed), recorded_during, corrects_id, correction_reason | **Changed (C1):** see section 5. |
+| installation_register_value | T | as v0.3 | |
+| meter_delivery, meter_delivery_item, stock_location, inventory_movement, meter_status_history | T | as v0.3 | Stage 1b. |
+
+### E. Ingestion evidence and correlation
+
+| Table | Class | Key columns | Notes |
+|---|---|---|---|
+| import_file, import_record | T | as v0.3 | Stage 1a (registration files and payload files). |
+| integration, integration_registration | T | as v0.3 | A closed registration is never reopened. |
+| integration_delivery | T | id, received_at, organization_id, integration_id, transport_message_id NULL, envelope (exactly as received), envelope_sha256, import_record_id NULL, evidence_share_id NULL, redelivery_of_delivery_id NULL, redelivery_of_received_at NULL | **Changed (C4):** the immutable unit of receipt. Every delivery is kept. `redelivery_of_delivery_id` is set only when the same integration repeats the same transport message id (a deterministic fact); otherwise it stays NULL. |
+| raw_message | T | id, received_at, organization_id, delivery_id, ordinal, integration_id, external_device_ref, fport, payload (bytea), payload_sha256, frame_counter NULL, device_time NULL, network_time NULL | **Changed (C4):** one per uplink **within a delivery**. No transmission identity is assigned at ingestion. UNIQUE (delivery_id, received_at, ordinal). |
+| gateway_reception | T | as v0.3 | Independent observations per raw message. |
+| physical_transmission **(new)** | T | id, organization_id, communication_device_id NULL, frame_counter NULL, counter_epoch NULL, earliest_gateway_time NULL, status (open, settled), established_at | **Need (C4):** a hypothesis that several raw messages are one radio transmission. It exists only when a correlation rule proposes one. |
+| transmission_observation **(new)** | T | id, organization_id, physical_transmission_id, raw_message_id, raw_message_received_at, correlation_status (confirmed, probable, uncertain, rejected), rule_code, policy_version_id, evidence (jsonb: matched fields, gateway overlap, time delta, counter epoch), is_representative, decided_by (rule or user), recorded_at, superseded_by NULL | **Need (C4):** records each member, its status and why. Superseded, never edited. Partial unique index: one representative per transmission among current rows. |
+| message_resolution | T | id, organization_id, raw_message_id, raw_message_received_at, resolution_basis (own_link, handover_envelope, manual), link_id NULL, meter_transfer_id NULL, meter_id NULL, event_time, event_time_earliest, event_time_latest, event_time_basis, outcome (resolved, ambiguous, unresolved, outside_custody), policy_version_id, recorded_at, superseded_by NULL | **Changed (C3):** resolves against the tenant's own links or a sealed handover envelope, never against another tenant's rows. |
+
+### F. Decoding catalog
+
+| Table | Class | Key columns | Notes |
+|---|---|---|---|
+| measurement_type, decoder_definition, decoder_version, decoder_frame, decoder_frame_output, decoder_test_case, decoder_test_suite, decoder_test_suite_case, decoder_test_run, decoder_test_result | C | as v0.3 | Published versions and frozen suites immutable. |
+| decoder_assignment | C | id, scope (platform, tenant), organization_id NULL, meter_id NULL, meter_model_key, comm_model_key, application_protocol_key, protocol_version_key, selector_key, firmware_key, decoder_version_id, valid_during, specificity (computed), scope_key (computed, NOT NULL) | **Changed (C6):** see section 10. Every `*_key` is a value or `'*'`, never NULL. EXCLUDE (scope_key, valid_during &&) blocks exact duplicates. |
+| decoded_message | T | as v0.3, plus outcome values `ambiguous_decoder`, `pending_resolution`; `selection_candidates` (jsonb) when ambiguous | |
+
+### G. Observations and attribution
+
+| Table | Class | Key columns | Notes |
+|---|---|---|---|
+| meter_reading | T | id, recorded_at, organization_id, meter_id, meter_register_id, observation_kind (electronic, manual), decoded_message_id NULL, decoded_received_at NULL, manual_submission_id NULL, measured_at, measured_earliest, measured_latest, measured_at_basis, received_at NULL, value, unit, quality_status, superseded_by NULL | **Changed (C5):** actual observations only. CHECK: electronic ⇒ decoded_message_id set and manual_submission_id NULL; manual ⇒ the reverse. `received_at` is copied from the raw message for electronic readings and NULL for manual ones. Partitioned by `recorded_at`. No estimated readings. |
+| manual_reading_submission **(new)** | T | id, recorded_at, organization_id, meter_id, meter_register_id, submitted_value, observed_at_reported (text), observed_earliest, observed_latest, channel (field_app, office, customer_portal, phone), submitted_by, evidence_uri, evidence_sha256, review_status (submitted, approved, rejected), reviewed_by, reviewed_at, review_note | **Need (C5):** manual evidence has a submitter, entry time, supporting evidence and a review. It is never "received" by an integration. Approval creates one `meter_reading` (manual). Rejected submissions stay. |
+| measurement, meter_event | T | as v0.3, partitioned by `recorded_at` | |
+| measurement_repeat **(new, replaces message_repeat_classification)** | T | id, organization_id, meter_reading_id, reading_recorded_at, repeat_of_reading_id, repeat_of_recorded_at, status (confirmed, probable, uncertain, rejected), rule_code, policy_version_id, evidence, recorded_at, superseded_by NULL | **Need (C4):** a different transmission can carry a measurement already held (overlapping profiles, a manual read of the same value). Classified at the reading level, separate from transmission correlation. |
+| reading_attribution | T | id, organization_id, meter_reading_id, reading_recorded_at, custody_id, outcome (definite, uncertain, not_installed, other_custodian_period, unresolved), installation_id NULL, measurement_point_id NULL, basis, policy_version_id, recorded_at, superseded_by NULL | **Changed (C1):** `installation_id` only when `definite`. |
+| reading_attribution_candidate **(new)** | T | attribution_id, installation_id NULL, possibility (installed, not_installed) | **Need (C1):** an uncertain attribution must say which outcomes remain possible, with real FKs, instead of choosing one. |
+| consumption_interval, consumption_interval_source, data_quality_result | T | as v0.3 | |
+
+### H. Estimation and release
+
+| Table | Class | Key columns | Notes |
+|---|---|---|---|
+| policy, policy_version, consumption_period | C / T | as v0.3 | |
+| estimation_request | T | id, organization_id, consumption_period_id, measurement_point_id, meter_register_id, reason, requested_by, requested_at, status (requested, authorized, calculated, approved, rejected, withdrawn), authorized_by, authorized_at, decided_by, decided_at, decision_note | **Changed (C5):** workflow and authorization only. It no longer holds values or creates readings. |
+| consumption_estimate **(new)** | T | id, recorded_at, organization_id, estimation_request_id, measurement_point_id, meter_register_id, estimate_period (tstzrange), estimated_volume, unit, method, policy_version_id, engine_version, calculated_at, status (calculated, approved, rejected, superseded) | **Need (C5):** the calculated substitute for missing or unreliable evidence. It is a volume over a period, not a register observation. Immutable once approved. |
+| consumption_estimate_input **(new)** | T | estimate_id, meter_reading_id, reading_recorded_at, role (baseline_start, baseline_end, excluded_anomaly) | Exact readings the estimate was calculated from, including excluded ones and why. |
+| consumption_release | T | as v0.3 | Immutable except status to `superseded`. |
+| consumption_release_item | T | as v0.3, with basis (actual, manual, estimated, mixed) | Values snapshotted. |
+| consumption_release_item_source | T | release_item_id, meter_reading_id NULL, reading_recorded_at NULL, consumption_estimate_id NULL, role (start, end, estimate) | **Changed (C5):** exactly one of reading or estimate (CHECK). |
+| release_impact | T | as v0.3 | |
+
+### I. Cross-tenant bridge
+
+| Table | Class | Key columns | Notes |
+|---|---|---|---|
+| meter_transfer | **B** | see section 7 | Sealed handover envelope. |
+| data_access_grant | **B** | id, grantor_organization_id, grantee_organization_id, meter_id, data_period (tstzrange), purpose (late_message_handover, operational_continuity, billing_dispute, regulatory, support), access_mode (view, copy), record_scope (readings, events, raw_evidence, installations), valid_during, basis, meter_transfer_id NULL, approved_by_grantor | **Changed (C2):** bound to purpose, data period and record scope. |
+| evidence_share **(new, replaces tenant_handover)** | **B** | id, data_access_grant_id, source_organization_id, source_raw_message_id, source_received_at, target_organization_id, content_sha256, shared_at, shared_by | **Need (C2):** each concrete movement of evidence across a tenant boundary, with source provenance and a hash to verify the copy. FK (source_organization_id, source_raw_message_id, source_received_at) → raw_message keeps the source side tenant-consistent. The target's copy references (target_organization_id, id). |
+
+### J. Projections
+
+meter_current_state, communication_device_current_state: as v0.3 (tenant-scoped, rebuildable).
+
+## 5. Temporal uncertainty (C1)
+
+**Semantics of bounds:** the true installation instant lies in `[installed_earliest, installed_latest]`. The true removal instant lies in `[removed_earliest, removed_latest]`. Equal bounds mean the time is known exactly. NULL removal bounds mean not removed.
+
+| Derived span | Definition | Meaning |
 |---|---|---|
-| party **(new)** | id, organization_id NULL, party_kind (company, public_body, person), legal_name, registration_number | **Need:** manufacturers, suppliers, asset owners and tenants are all real-world parties. One structure replaces free-text names. NULL organization_id = platform-known party (e.g. a manufacturer). |
-| party_role **(new)** | party_id, role (manufacturer, supplier, asset_owner, network_operator, installer), valid_during | **Need:** one party can be both manufacturer and supplier, or become a supplier later. |
-| organization | id, party_id, name, organization_type, status | Changed: a tenant is a party, so a tenant can own assets as a party. UNIQUE (party_id). |
-| app_user, membership, role, permission, role_permission, membership_role | as v0.2 | |
-| support_access_grant **(new)** | id, organization_id, platform_user_id, reason, scope, valid_during, approved_by | **Need:** platform staff must not see tenant data by default (section 8). A time-boxed grant approved by the tenant is the only way in. |
-| audit_log | as v0.2 | Append-only. Records actor kind (user, worker, platform_admin). |
+| definite_span | `[installed_latest, removed_earliest)` | The meter was certainly installed here. Empty if the bounds overlap. |
+| possible_span | `[installed_earliest, removed_latest)` | The meter may have been installed here. |
+| uncertainty intervals | `[installed_earliest, installed_latest)` and `[removed_earliest, removed_latest)` | Installed or not is unknown. |
 
-### B. Sites, measurement points and service points
+**Reported vs recorded:** `reported_installed` / `reported_removed` keep the value exactly as reported (e.g. "2 March", "week of 15 March"). Bounds are derived from it in the tenant's time zone (a date becomes local midnight to next local midnight). `recorded_at` is when it was entered. Nothing converts a reported date into a precise time.
 
-| Table | Key columns | Constraints and notes |
+**Attribution rule:** a reading's own time is an interval `[measured_earliest, measured_latest]` from its time basis and quality.
+- Wholly inside one installation's `definite_span` → `definite`, with that installation.
+- Wholly outside every `possible_span` of the meter → `not_installed`.
+- Anything else (touching an uncertainty interval) → `uncertain`, with a candidate row for each installation it could belong to and a `not_installed` candidate where that is possible.
+- Unknown or untrusted reading time → `unresolved`.
+
+**Corrections:** better evidence (a timestamped photo, a signed job card) creates a new installation version with narrower bounds and `corrects_id`. Affected readings get new attribution rows that supersede the old ones. Released consumption is not changed; `release_impact` is raised.
+
+**Constraints:** EXCLUDE (meter_id, definite_span &&) and EXCLUDE (meter_position_id, definite_span &&) on current versions. Possible spans may overlap only in a consistent order (previous `removed_earliest` ≤ next `installed_latest`); that is a transactional check, because uncertainty can legitimately overlap.
+
+## 6. Tenant integrity and historical visibility (C2)
+
+| Class | Examples | Owned by | Who can read |
+|---|---|---|---|
+| Asset registry | meter, meter_register, communication_device, communication_device_firmware, device_identity, meter_custody, meter_ownership | Platform | A tenant reads registry rows of meters and devices **currently** in its custody. It reads its **own** custody rows, past and present. It doesn't read other tenants' custody periods, except the counterparty and effective time shown on a transfer it is party to. The ingestion router reads identities through a lookup function, not table access. |
+| Catalog | models, decoder definitions, policies | Platform or tenant | Shared rows: all tenants. Private rows: owning tenant. |
+| Tenant evidence | links, installations, deliveries, raw messages, readings, releases | One tenant | Owning tenant; others only through a grant. |
+| Bridge | meter_transfer, data_access_grant, evidence_share, support_access_grant | Platform, naming both parties | Each named party reads the row. Neither gains access to the other's evidence from it. |
+
+**Historical custody is not permission.** Having held a meter doesn't let a tenant read that meter's later evidence, and current custody doesn't let a tenant read earlier evidence. Both need a grant.
+
+**Grants** carry purpose, data period, record scope, access mode and validity. Two access modes:
+- `copy`: evidence is copied into the grantee's tenant through `evidence_share` and an integration delivery on the grantee's `tenant_handover` integration. The copy keeps the original `received_at`, gets its own `recorded_at`, and carries `evidence_share_id`. The grantee then works on it entirely within its own tenant, with normal composite keys.
+- `view`: read-only access to grantor rows, for disputes, regulators and support. No copies, no derived records in the grantee's tenant.
+
+**Enforcement:**
+- **RLS** (database): a row is visible when `organization_id = current_setting('app.org')`, or when a `view` grant exists with grantee = current org, grantor = row org, matching meter and record scope, row `measured_at` inside `data_period`, `purpose = current_setting('app.purpose')`, and now inside `valid_during`.
+- **Application:** sets `app.org` from the authenticated membership and `app.purpose` from the endpoint (e.g. the dispute screen sets `billing_dispute`). It checks role permissions to use a purpose. It writes every cross-tenant read to `audit_log`.
+- Composite tenant FKs are never relaxed. The only cross-tenant FKs are on bridge tables, which name both organizations explicitly.
+
+## 7. Handover envelope and late-message resolution (C3)
+
+`meter_transfer` is the handover envelope. Drafts can be edited; a sealed envelope is immutable. A correction is a new version with `supersedes_id`.
+
+| Column group | Content |
+|---|---|
+| Header | id, version, supersedes_id NULL, status (draft, sealed, superseded), meter_id, from_organization_id, to_organization_id |
+| Effective time | effective_earliest, effective_latest, effective_reported (text), certainty |
+| Terms | late_message_policy (handover_to_previous, retain_with_receiver), history_sharing (none, summary, full) |
+| Authorization | approved_by_from, approved_at_from, approved_by_to, approved_at_to, agreement_reference, evidence_uris (with sha256) |
+| Content (jsonb, canonical) | physical meter (registry id, model, normalized serial); communication devices and identities; association history (each relevant link as values: device, period, basis, recorded version, source link id); registrations (source integration id, external refs, network server kind, valid period with its closing time); firmware periods |
+| Verification | content_sha256 over the canonical content, sealed_at, platform signature |
+
+The association history is a snapshot of values made at sealing, with source ids as provenance. The receiving tenant can use it to resolve messages without reading the transferring tenant's rows.
+
+**Late-message resolution** (in whichever tenant received the message):
+1. Compute the event-time interval from the best time basis (device clock if trusted, else earliest gateway time, else network time, else received time widened by `max_delivery_delay`).
+2. If the interval lies wholly within the tenant's own custody: resolve against its own links (`own_link`). A link change inside the interval → `ambiguous`.
+3. If it lies wholly outside the tenant's custody and wholly inside the period a sealed envelope covers: resolve against the envelope's association history (`handover_envelope`). The outcome is `resolved` to the meter in the envelope, with attribution `other_custodian_period`.
+4. If it crosses `[effective_earliest, effective_latest]`, or no sealed envelope covers it, or the envelope's history doesn't cover the device at that time → `unresolved`, kept for investigation.
+5. Never reopen a closed registration, extend a link, or edit an envelope to make a message fit.
+6. With `handover_to_previous`, a resolved message for the previous custodian's period creates a `copy` grant use and an `evidence_share` to the previous custodian.
+
+## 8. Delivery identity, transmission correlation and repeats (C4)
+
+| Level | What it is | Where | Certainty |
+|---|---|---|---|
+| 1. Delivery identity | One receipt from one integration | `integration_delivery` | Always certain. Redelivery is recorded only for the same integration plus the same transport message id. |
+| 2. Transmission correlation | Several raw messages believed to be one radio transmission | `physical_transmission`, `transmission_observation` | confirmed, probable, uncertain, rejected |
+| 3. Repeated measurement | Several readings carrying the same measurement | `measurement_repeat` | confirmed, probable, uncertain, rejected |
+
+**Correlation rules** are versioned per protocol profile in the `transmission_correlation` policy. Examples of evidence: same device identity, same frame counter within the same counter epoch, same payload hash, overlapping gateways with the same fine timestamp, time delta. The 60-second rule (U-01) is one configurable rule, enabled only for the profiles that use it.
+
+- **Frame-counter resets:** a counter that drops back near zero starts a new `counter_epoch` for the device. Matches only happen within one epoch and inside the policy time window, so the same counter value weeks apart is never correlated.
+- **Multiple network servers:** messages from different integrations of the same tenant are correlated by the rules above, never merged at delivery level.
+- **Never discard:** every delivery, raw message and gateway reception is kept, whatever the correlation.
+- **Downstream suppression:** every raw message is decoded. Readings are created only from the representative of a `confirmed` transmission (or `probable`, where the profile's policy allows) and from uncorrelated messages. Readings already created before a correlation was confirmed are excluded downstream via `measurement_repeat`, not deleted.
+- **Not suppressed:** `uncertain` correlations never suppress. Register readings are naturally safe (the same register value at the same time adds no consumption). Interval values from uncertain repeats are flagged and held from release calculations until resolved.
+
+## 9. Observations, estimates and timestamps (C5)
+
+| Record | What it is | Times |
 |---|---|---|
-| site, zone, dma | as v0.2 | |
-| measurement_point **(new)** | id, organization_id, site_id NULL, code, purpose (customer_consumption, bulk_supply, dma_boundary, network_monitoring, check, irrigation), location, status | **Need:** water is measured at places that have no customer or account (bulk inlets, DMA boundaries, monitoring points). Consumption, quality and releases attach here. UNIQUE (organization_id, code). |
-| meter_position | id, organization_id, measurement_point_id, position_role (primary, check, parallel), status | Changed: belongs to a measurement point. Still the physical slot only. |
-| service_point | id, organization_id, site_id, reference_number, service_type, status | Unchanged meaning: the commercial supply point. Can exist without metering. |
-| service_point_measurement **(new)** | id, organization_id, service_point_id, measurement_point_id, role (billing, sub_meter, check), valid_during | **Need:** links the commercial supply point to where it is measured, over time. EXCLUDE overlapping `billing` links per service point. |
-| service_point_zone, service_point_dma | as v0.2 | |
-| dma_boundary_measurement | id, organization_id, dma_id, measurement_point_id, direction, valid_during | Changed: references the measurement point instead of the meter position. |
-| network_node, network_connection | as v0.2 | Designed, not built (deferred). |
+| meter_reading (electronic) | Register observation decoded from received evidence | measured_at (+ bounds, basis), received_at (from raw message), recorded_at |
+| manual_reading_submission | Submitted manual evidence under review | observed_at_reported, observed bounds, recorded_at (entry). No received_at. |
+| meter_reading (manual) | Approved manual observation | measured_at = observed bounds' best value, with the bounds, recorded_at (approval). No received_at. |
+| consumption_estimate | Calculated substitute volume over a period | estimate_period, calculated_at, recorded_at. No measured_at, no received_at. |
+| estimation_request | Authorization and workflow | requested_at, authorized_at, decided_at |
+| consumption_release_item | Official released value with basis | release's released_at |
 
-### C. Customer and service
+No estimate is stored as a reading. A release item's `basis` says whether it rests on actual, manual, estimated or mixed evidence, and its sources point at the exact readings or estimates.
 
-customer, service_account, service_agreement: as v0.2. Agreements reference the service point; consumption reaches them through `service_point_measurement`.
+## 10. Decoder selection (C6)
 
-### D. Asset catalog and physical meters
+Identity resolution and payload interpretation are separate steps. Resolution decides which meter and device sent a message. Selection then builds its inputs from the message and from history at the event time:
 
-| Table | Key columns | Constraints and notes |
+| Input | Source |
+|---|---|
+| Meter model | Resolved meter (registry) |
+| Communication model | Resolved device (registry) |
+| Application protocol and version | Communication model or meter model declarations |
+| Selector | fPort plus optional discriminator |
+| Firmware / payload-format version | `communication_device_firmware` valid at event time, or a version carried in the payload |
+| Tenant | Receiving tenant |
+
+**Precedence:**
+1. Tenant scope beats platform scope.
+2. Within a scope, an assignment for this specific meter beats any other.
+3. Otherwise the highest `specificity` wins (the number of non-`'*'` criteria among meter model, communication model, application protocol, protocol version, selector and firmware).
+4. Two or more matches with equal precedence → `ambiguous_decoder`. Nothing is decoded; the candidates are stored for an administrator to resolve by adding a more specific assignment or retiring one.
+
+If a needed input is unknown (for example the meter model, because resolution is `ambiguous`), assignments that require it can't match. If only such assignments exist, the outcome is `pending_resolution`.
+
+**Guardrails:** published versions are immutable, with frozen test suites and reproducible runs (as v0.3). Assignment creation warns when it would create an equal-precedence overlap. Reprocessing with a new version creates new decoded messages and readings. Released consumption is untouched; differences raise `release_impact`.
+
+## 11. Partitioning, uniqueness and foreign keys
+
+| Table | Partition key | Primary key |
 |---|---|---|
-| manufacturer | id, party_id, organization_id NULL, status | Changed: a catalog profile of a party with the manufacturer role. |
-| meter_model | id, organization_id NULL, manufacturer_id, model_code, integrated_comm_model_id NULL | Changed: `integrated_comm_model_id` names the communication module built into this model, so receiving can create and link it automatically. UNIQUE (manufacturer_id, model_code). UNIQUE (id, ...) for composite FKs. |
-| meter_model_register | id, meter_model_id, register_code, measurement_type_id, unit, digits, decimals, rollover_value, flow_direction | UNIQUE (meter_model_id, register_code). UNIQUE (id, meter_model_id) for the composite FK below. |
-| capability, meter_model_capability, meter_capability_override | as v0.2 | |
-| meter | id, model_id, manufacturer_serial | Physical asset only. `model_id` cannot change after creation (a wrong model is corrected by a recorded correction, which re-creates registers). UNIQUE (model_id, manufacturer_serial). UNIQUE (id, model_id). Status moved to history and projection. |
-| meter_register | id, meter_id, meter_model_id, meter_model_register_id, multiplier, valid_during | Changed: FK (meter_id, meter_model_id) → meter (id, model_id) **and** FK (meter_model_register_id, meter_model_id) → meter_model_register (id, meter_model_id). A register can only come from the meter's own model. |
-| meter_ownership | id, meter_id, owner_party_id, valid_during, transfer_reference | Changed: owner is a party. EXCLUDE overlap per meter. |
-| meter_custody | id, organization_id, meter_id, meter_number, valid_during, transfer_id NULL | As v0.2. EXCLUDE overlap per meter; EXCLUDE (organization_id, meter_number) overlap. |
-| meter_status_history | as v0.2 | Physical lifecycle only. |
+| integration_delivery, raw_message, gateway_reception | received_at | (id, received_at) |
+| decoded_message | raw message's received_at | (id, received_at) |
+| meter_reading, measurement, meter_event, manual_reading_submission, consumption_estimate | recorded_at | (id, recorded_at) |
 
-### D2. Receiving and stock
+- Received time and recorded time are always set by the MDMS, unlike device time. v0.3's "readings by received time" is replaced by `recorded_at`, because manual readings and estimates are never received.
+- Child rows carry the parent's partition key for foreign keys (`raw_message_received_at`, `reading_recorded_at`).
+- v0.3's `message_dedup_key` is removed. Nothing has to be globally unique at ingestion, because every delivery is kept and correlation happens afterwards. Correlation for one device is serialized with a per-device advisory lock so that concurrent deliveries can't both be chosen as representative.
+- Exclusion constraints stay on non-partitioned tables only.
+- Start on plain PostgreSQL with partition-ready keys (D-08).
 
-| Table | Key columns | Constraints and notes |
-|---|---|---|
-| meter_delivery | id, organization_id, supplier_party_id, purchase_reference, delivered_at, received_by | Changed: supplier is a party. A receiving event, not a stock movement. |
-| meter_delivery_item **(new)** | id, organization_id, delivery_id, meter_id, outcome (accepted, rejected, returned_to_supplier), inspection_note | **Need:** acceptance and rejection are commercial facts about a delivery, separate from where a meter physically is. UNIQUE (meter_id): a meter is received once. |
-| stock_location | as v0.2 | |
-| inventory_movement | id, organization_id, meter_id, movement_type (put_away, transfer, issue_to_installer, return_from_field, write_off), from_location_id NULL, to_location_id NULL, occurred_at, related_installation_id NULL | Changed: physical moves only. Acceptance creates the first `put_away` movement in the same transaction. |
+## 12. Database constraints versus transactional rules
 
-### E. Communication devices and identities
-
-| Table | Key columns | Constraints and notes |
-|---|---|---|
-| communication_device_model **(new)** | id, organization_id NULL, manufacturer_id, model_code, technology (lorawan, nb_iot, lte_m, wmbus...), physical_integration (integrated, plug_in_module, external), field_serviceable (bool), identity_namespaces | **Need:** the radio, not the meter, sends payloads and carries the DevEUI or IMEI. `physical_integration` says how it is attached. `field_serviceable` says whether it can be replaced or repaired independently of the meter. An integrated module may still be serviceable, and an external one may not be. |
-| communication_device **(new)** | id, comm_model_id, manufacturer_serial NULL, firmware_version | **Need:** a module can move between meters, fail, or be replaced while the meter stays. |
-| meter_communication_link **(new)** | id, recorded_by_organization_id, meter_id, communication_device_id, channel (primary, secondary), link_basis (factory_integrated, field_fitted, external_attached), valid_during, valid_from_certainty, recorded_during, corrects_id NULL | **Need:** the effective-dated fact of which device reported for which meter. EXCLUDE (communication_device_id, valid_during &&) and EXCLUDE (meter_id, channel, valid_during &&), current rows only. An asset-registry fact, not tenant data: readable by every tenant that has or had custody of the meter, so a tenant can resolve a late message against link history from before its own custody. |
-| identity_namespace | as v0.2 | Now attached to communication device models. |
-| device_identity | id, communication_device_id, namespace_id, scope_ref_id, identity_value, valid_during | Changed: belongs to the communication device. EXCLUDE (namespace_id, scope_ref_id, identity_value, valid_during &&). |
-| integration, integration_registration | as v0.2, plus integration_type `tenant_handover` | `integration_registration` references `device_identity`. A `tenant_handover` integration has no external endpoint; it receives handover copies only. |
-
-**Routine workflow:** receiving a meter whose model has an integrated communication model creates the meter, the communication device, its identities (from the delivery file) and a `factory_integrated` link in one transaction. Nobody registers devices meter by meter. Field-fitted and external devices are linked when installed.
-
-### F. Installation
-
-| Table | Key columns | Constraints and notes |
-|---|---|---|
-| meter_installation | id, organization_id, meter_id, meter_position_id, valid_during, installed_certainty (exact, day, estimated, unknown), removed_certainty, evidence_source, recorded_during, corrects_id NULL, correction_reason | Changed: date certainty and correction versioning. EXCLUDE per meter and per position, current rows only. |
-| installation_register_value | as v0.2 | |
-
-### G. Ingestion evidence
-
-| Table | Key columns | Constraints and notes |
-|---|---|---|
-| import_file **(new)** | id, organization_id, integration_id, file_name, sha256, byte_size, storage_uri, format, uploaded_by, uploaded_at, parser_policy_version_id | **Need:** imported data must be traceable to the exact file. The file itself is kept in object storage. UNIQUE (integration_id, sha256) prevents silent double import. |
-| import_record **(new)** | id, organization_id, import_file_id, record_number, raw_record, outcome (accepted, rejected, duplicate), error | **Need:** every line of a file is accounted for, including rejected ones. UNIQUE (import_file_id, record_number). |
-| integration_delivery **(new)** | id, received_at, organization_id, integration_id, transport_message_id, envelope (jsonb or bytea, exactly as received), import_record_id NULL, raw_message_id, raw_message_received_at, delivery_class (first, transport_redelivery) | **Need:** keep every delivery exactly as received, including redeliveries from the network server or broker. Partitioned. |
-| raw_message | id, received_at, organization_id, integration_id, external_device_ref, fport, payload (bytea), frame_counter NULL, transmitted_at NULL, network_time NULL, payload_sha256 | Changed: one row per distinct device transmission. `received_at` = first delivery. Source organization = `organization_id` (the integration owner). Partitioned. |
-| message_dedup_key **(new)** | integration_id, dedup_key, raw_message_id, raw_message_received_at | **Need:** a global uniqueness guarantee that partitioned tables cannot give (section 7). PK (integration_id, dedup_key). The key is the transport message id where the integration provides one, else device ref + frame counter + payload hash. |
-| gateway_reception **(new)** | id, raw_message_id, raw_message_received_at, organization_id, gateway_ref, gateway_time NULL, rssi, snr, channel, delivery_id | **Need:** each gateway that heard the uplink is an observation in its own right, used for radio health and for time quality. Partitioned. |
-| message_repeat_classification **(new)** | id, organization_id, raw_message_id, raw_message_received_at, related_raw_message_id, classification (device_retransmission, repeated_measurement, uncertain_repeat, distinct), policy_version_id, basis (jsonb), classified_at, superseded_by NULL | **Need:** "same content again" has different meanings that change consumption. See rules below. |
-| message_resolution **(new)** | id, organization_id, raw_message_id, raw_message_received_at, communication_device_id NULL, link_id NULL, meter_id NULL, event_time, event_time_basis (device_clock, gateway_time, network_time, received_time), event_time_quality (trusted, probable, uncertain), outcome (resolved, ambiguous, unresolved), policy_version_id, resolved_at, superseded_by NULL | **Need:** which meter produced a message is decided from history, not from today's links. Replaces v0.2's `raw_message.resolved_meter_id`. |
-
-**Repeat classification rules**
-- **Transport redelivery:** the same delivery arrives again (same transport message id, or same dedup key). It is stored as an `integration_delivery` with `delivery_class = transport_redelivery` pointing at the existing raw message. No new raw message.
-- **Device retransmission:** the device sent the same uplink again (for example a confirmed-uplink retry with the same frame counter, or a profile-defined repeat). A separate raw message, classified `device_retransmission`, produces no new readings.
-- **Repeated measurement:** a different transmission carries a measurement already held (for example overlapping interval profiles). Readings are linked as repeats instead of duplicated.
-- **Uncertain repeat:** the evidence can't decide. Kept and flagged for review; it doesn't count twice.
-- **60-second rule:** for profiles where the `repeat_matching` policy is enabled, the same device, identical payload and a received-time gap of 60 seconds or less (the policy parameter) is classified `device_retransmission`. Outside the window, or in profiles where it is not enabled, identical content is `uncertain_repeat` unless another rule decides. The policy is attached per decoder definition or protocol profile.
-
-**Resolution rules**
-- The event time is the best available: device clock if its quality is trusted, else earliest gateway time, else network time, else received time.
-- The uncertainty window is the event time widened by the `identity_resolution` policy for that basis (e.g. received_time only → `max_delivery_delay`).
-- If the device has exactly one link covering the whole window, the outcome is `resolved` to that link's meter. If a link change falls inside the window, the outcome is `ambiguous` and the message is held for review. It is never assigned to the newer meter by default.
-- Re-resolution, such as after a link correction, adds a row and supersedes the old one.
-
-### H. Decoding catalog
-
-| Table | Key columns | Constraints and notes |
-|---|---|---|
-| measurement_type, decoder_definition, decoder_version, decoder_frame, decoder_frame_output | as v0.2 | `decoder_definition.organization_id NULL` = shared, set = tenant-private. Published versions are immutable. |
-| decoder_test_case | id, decoder_definition_id, selector, payload_hex, expected_output, source_note, status (draft, frozen) | Changed: frozen cases cannot change. A correction is a new case. |
-| decoder_test_suite **(new)** | id, decoder_definition_id, suite_version, status (draft, frozen), frozen_at | **Need:** "tested" must mean a known, reproducible set of cases. UNIQUE (decoder_definition_id, suite_version). |
-| decoder_test_suite_case **(new)** | suite_id, test_case_id | PK both. Only frozen cases join a frozen suite. |
-| decoder_test_run | id, decoder_version_id, suite_id, engine_version, run_at, outcome (passed, failed) | Changed: names the suite and engine version. |
-| decoder_test_result **(new)** | run_id, test_case_id, passed, actual_output, difference | Per case result. |
-| decoder_assignment | id, scope (platform, tenant), organization_id NULL, comm_model_id, protocol_version_key, meter_model_key, meter_id NULL, decoder_version_id, valid_during, scope_key (computed, NOT NULL) | Redesigned (M8). `protocol_version_key` and `meter_model_key` use `'*'` for "any", never NULL. `scope_key` = scope + organization + comm model + protocol key + meter model key + meter. EXCLUDE (scope_key, valid_during &&). |
-
-**Assignment rules**
-- A platform assignment can reference only shared definitions. A tenant assignment can reference shared definitions or that tenant's own definitions. A tenant definition is never visible to, or assignable by, another tenant.
-- The referenced version must be `published`, with a passing run of the definition's latest frozen suite.
-- **Precedence** (first match wins): tenant + meter → tenant + exact protocol + exact meter model → tenant + exact protocol → tenant + any protocol → platform + exact protocol + exact meter model → platform + exact protocol → platform + any protocol.
-- `decoded_message.selection_basis` records which precedence level matched.
-
-### I. Meter data
-
-| Table | Key columns | Constraints and notes |
-|---|---|---|
-| decoded_message | id, received_at, organization_id, raw_message_id, decoder_version_id, selection_basis, decoded_at, outcome, output, evidence, is_current | As v0.2. Partitioned by the raw message's received_at. |
-| meter_reading | id, received_at, organization_id, meter_id, meter_register_id, decoded_message_id NULL, estimation_request_id NULL, measured_at, measured_at_basis, measured_at_quality, value, unit, source (reported, manual, estimated), quality_status, superseded_by NULL, repeat_of_reading_id NULL | Changed: time quality, estimation link, repeat link. Rows are never updated except `superseded_by`. Partitioned by received_at. |
-| reading_attribution | id, organization_id, meter_reading_id, reading_received_at, custody_id, installation_id NULL, measurement_point_id NULL, basis (within_installation, late_upload_after_removal, other_custodian_period, clock_suspect, manual_decision), confidence, attributed_at, superseded_by NULL | Changed: names the custody period (M3) and measurement point. `installation_id` is only set for the tenant's own installations. |
-| measurement, meter_event | as v0.2, plus received_at partition key | |
-| consumption_interval, consumption_interval_source | as v0.2 | Analytics intervals. Not used for releases. |
-| data_quality_result | as v0.2 | Records `policy_version_id`. |
-
-### J. Monthly consumption and release
-
-| Table | Key columns | Constraints and notes |
-|---|---|---|
-| policy **(new)** | id, organization_id NULL, policy_type (boundary_tolerance, estimation_limit, repeat_matching, identity_resolution, clock_validity...), code | **Need:** operational rules change over time and differ per tenant or profile. |
-| policy_version **(new)** | id, policy_id, version, parameters (jsonb, schema-validated), valid_during, status (draft, active, retired) | Immutable once active. Every calculation records the version it used. EXCLUDE overlapping active versions per policy. |
-| consumption_period **(new)** | id, organization_id, label (e.g. 2027-01), period (tstzrange, built from the tenant's local calendar), time_zone, status (open, closing, released) | **Need:** a monthly window that consumption is reported against. UNIQUE (organization_id, label). |
-| estimation_request **(new)** | id, organization_id, consumption_period_id, measurement_point_id, meter_register_id, reason (missing_reading, clock_anomaly, meter_fault), method, proposed_value, proposed_at_time, policy_version_id, status (requested, approved, rejected, withdrawn), requested_by, decided_by, decided_at, decision_note | **Need:** estimates are decisions with an approver, not silent calculations. Approval creates one `meter_reading` with `source = estimated`. |
-| consumption_release **(new)** | id, organization_id, consumption_period_id, release_number, status (released, superseded), released_at, released_by, supersedes_release_id NULL, engine_version, policy_versions (jsonb list of ids) | **Need:** the immutable record of what was officially released. UNIQUE (consumption_period_id, release_number). No updates except `status` to `superseded` when a later release supersedes it. |
-| consumption_release_item **(new)** | id, organization_id, release_id, measurement_point_id, meter_register_id, service_point_id NULL, service_agreement_id NULL, start_value, end_value, volume, unit, method (actual, estimated, mixed), quality_class | **Need:** the released numbers themselves, stored as values, so later reprocessing can't change them. Immutable. |
-| consumption_release_item_source **(new)** | release_item_id, meter_reading_id, reading_received_at, role (start, end, estimate) | Pins the exact reading rows used. |
-| release_impact **(new)** | id, organization_id, release_item_id, cause (decoder_reprocessing, attribution_change, installation_correction, late_message), detected_at, new_volume, difference, status (open, accepted_for_correction, dismissed), decided_by | **Need:** when later evidence would change a released number, someone has to see and decide. A correction is a new release that supersedes, never an edit. |
-
-### K. Current-status projections
-
-| Table | Key columns | Notes |
-|---|---|---|
-| meter_current_state **(new)** | meter_id (PK), organization_id, inventory_status, operational_status, current_installation_id, current_comm_device_id, stock_location_id, last_reading_at, communication_condition, projected_from_event_at | **Need:** fast "where is it now and is it reporting" queries without scanning history. |
-| communication_device_current_state **(new)** | communication_device_id (PK), organization_id, current_meter_id, service_status, last_message_at, last_gateway_ref | Same need, for devices. |
-
-Projections are written in the same transaction as the history row that changes them (except `communication_condition`, `last_*`, which the analytics worker updates). They can be truncated and rebuilt from history at any time. Reports about the past always read history, never projections.
-
-### L. Later phases (listed only)
-
-alarm, tariff, prepaid_account, credit_transaction, payment, command_request, command_attempt.
-
-## 5. Data ownership, attribution and access (M3)
-
-| Concept | Meaning | Where it lives |
-|---|---|---|
-| Source organization | The tenant whose integration received the evidence | `raw_message.organization_id`, `integration_delivery.organization_id` |
-| Data controller | The tenant that holds the derived records (decoded messages, readings) | The derived rows' `organization_id`, always equal to the source organization |
-| Measurement attribution | Which custody period, installation and measurement point a reading belongs to | `reading_attribution.custody_id`, `installation_id`, `measurement_point_id` |
-| Historical access | Who else may read records for a meter and a data period | `data_access_grant` |
-
-| Table | Key columns | Notes |
-|---|---|---|
-| meter_transfer **(new)** | id, meter_id, from_organization_id, to_organization_id, effective_at, agreement_reference, late_message_policy (handover_to_previous, retain_with_receiver), history_sharing (none, summary, full) | **Need:** a transfer is a business event with terms. It closes and opens custody and records what each side may see. Visible to both parties. |
-| tenant_handover **(new)** | id, meter_transfer_id, from_organization_id, to_organization_id, source_raw_message_id, source_received_at, target_delivery_id, handed_over_at | **Need:** a late message that belongs to the previous custodian's period is passed to them explicitly, with provenance, instead of being re-labelled or shared by a silent cross-tenant reference. Visible to both parties. |
-| data_access_grant **(new)** | id, grantor_organization_id, grantee_organization_id, meter_id, data_period (tstzrange), access_level (read_summary, read_full), valid_during, basis (transfer, contract, regulator), meter_transfer_id NULL, approved_by | **Need:** cross-tenant visibility only through explicit, time-boxed, audited grants. |
-
-Rules:
-- A transfer never re-labels existing rows. Each tenant keeps its own evidence and derived records.
-- `meter_custody`, `meter_transfer` and `meter_communication_link` rows are readable by both parties to the transfer, so either side can see whose period a timestamp falls in and which meter a device served. These are physical and custody facts, not measurement data. All other rows follow tenant RLS.
-- RLS lets a tenant read a row when it is the row's `organization_id`, or when an active `data_access_grant` covers the meter and the row's measured period.
-- A late message is always stored by the receiving tenant (source organization). If resolution puts its event time inside the previous custodian's period, the receiver's `reading_attribution` records that custody with basis `other_custodian_period` and no installation. The receiver's own reports exclude it.
-- With `handover_to_previous` (proposed default), the platform creates a `tenant_handover` and delivers a copy to the previous custodian through its `tenant_handover` integration. The previous custodian decodes and attributes it to its own installation, entirely within its tenant. The copy names the source tenant and message, so the evidence chain stays complete.
-- With `retain_with_receiver`, nothing is copied. The previous custodian sees it only if the transfer terms created a grant.
-- `history_sharing` decides whether the new custodian gets a grant over the previous period. The default is `none`.
-
-## 6. Database constraints versus transactional business rules
-
-### 6.1 Enforced by the database
+### 12.1 Database
 
 | Rule | Mechanism |
 |---|---|
-| Tenant references can't cross tenants | Composite FKs `(organization_id, id)` |
-| Tenant reads isolated | RLS on `organization_id` plus grant predicate |
-| A register belongs to the meter's model | Composite FKs on `meter_register` |
-| A meter is in one place at a time; one meter per position | EXCLUDE on current `meter_installation` rows |
-| A device links to one meter at a time; one device per meter channel | EXCLUDE on current `meter_communication_link` rows |
-| Custody and ownership don't overlap; meter numbers unique per tenant at a time | EXCLUDE on `meter_custody`, `meter_ownership` |
-| Identities unique within namespace and scope | EXCLUDE on `device_identity`, `integration_registration` |
-| No ambiguous decoder assignment | EXCLUDE on `decoder_assignment.scope_key` |
-| A meter is received once; a file imported once per integration | UNIQUE on `meter_delivery_item.meter_id`, `import_file (integration_id, sha256)` |
-| A transmission is stored once | PK on `message_dedup_key` |
-| One current decoding per raw message | Partial unique index on `decoded_message (raw_message_id) WHERE is_current` |
-| Evidence and history are never deleted | No DELETE grant for application roles |
-| Published versions, frozen suites, active policies, releases and release items are immutable | Trigger that rejects UPDATE except the allowed status transition |
+| Tenant references stay within a tenant | Composite FKs; only bridge tables name two organizations |
+| Tenant reads isolated; view grants bound to purpose and period | RLS (section 6) |
+| One physical meter per model and normalized serial | UNIQUE on meter |
+| Registers belong to the meter's model | Composite FKs on meter_register |
+| Identities unique within namespace and scope | EXCLUDE on device_identity, integration_registration |
+| No overlapping custody, ownership, firmware periods | EXCLUDE |
+| Certain installation periods don't overlap per meter or position | EXCLUDE on definite_span |
+| Links don't overlap per device or meter channel within a tenant | EXCLUDE on current link versions |
+| Reading is electronic xor manual; release source is reading xor estimate | CHECK |
+| One representative per transmission | Partial unique index on current observations |
+| One current decoding per raw message | Partial unique index |
+| No exact duplicate decoder assignment | EXCLUDE on scope_key |
+| Sealed envelopes, published decoders, frozen suites, active policies, approved estimates, releases and items immutable | Trigger rejecting UPDATE except allowed status transitions |
+| Evidence and history never deleted | No DELETE grant |
 
-### 6.2 Enforced in transactions (application services)
+### 12.2 Transactional / application
 
-| Rule | Why not a constraint |
+| Rule | Reason |
 |---|---|
-| Receiving an integrated meter creates device, identities and link | Multi-table workflow |
-| Acceptance creates the first stock movement | Workflow |
-| Installation needs the meter in stock, issued, or in a removal transaction; removal returns it to a location | State-machine across tables |
-| An integrated, non-serviceable device link ends only when the meter is retired or replaced | Depends on model attributes and lifecycle |
-| A decoder version can be published only with a passing run of the latest frozen suite | Depends on other rows' history |
-| Assignment scope rules (platform → shared only; tenant → shared or own) | Cross-catalog check (could become a trigger) |
-| Repeat classification, the 60-second rule, identity resolution | Policy-driven, versioned |
-| Boundary tolerance, estimation limits, clock validity | Versioned policies |
-| Estimate approval by an authorized role; estimates create readings | Workflow with permissions |
-| Release snapshots values; release impact detection | Workflow |
-| Transfers close/open custody and create grants per the transfer terms; late-message handover | Workflow |
-| Corrections close the old recorded range and insert the new row; downstream re-attribution | Workflow |
-| Projections updated with the history change | Same transaction, rebuildable |
-
-## 7. Partitioning, uniqueness and foreign keys (M7)
-
-1. **Which tables:** only high-volume evidence and data tables are partition-ready: `integration_delivery`, `raw_message`, `gateway_reception`, `decoded_message`, `meter_reading`, `measurement`, `meter_event`. Everything else is a normal table.
-2. **Partition key is received time, not measured time.** Device clocks can be wrong by years. Partitioning by measured time would scatter bad rows into odd partitions and fail for missing partitions. Received time is set by us and always valid. Queries by measured time use indexes on `(meter_register_id, measured_at)`.
-3. **Composite primary keys:** PostgreSQL requires a partitioned table's primary key and unique constraints to include the partition key. These tables use PK `(id, received_at)`.
-4. **Foreign keys to partitioned tables** must reference the full key. Child rows therefore carry the parent's partition key (`raw_message_received_at`, `reading_received_at`). This is why those columns appear above.
-5. **Global uniqueness** (deduplication) can't be enforced inside a partitioned table. `message_dedup_key` is a normal table whose PK gives the guarantee. The insert into it and the raw message happen in one transaction.
-6. **Exclusion constraints** are only used on non-partitioned tables, so no partitioning limit applies to them.
-7. **Day one:** Q4 stands (start with plain PostgreSQL). Keys are partition-ready from the start, so turning on native partitioning or TimescaleDB later changes no foreign keys.
-8. **RLS** works on partitioned tables; policies are defined on the parent.
-
-## 8. Tenant isolation for users, workers and administrators (I7)
-
-| Actor | Rule |
-|---|---|
-| Users | Act in one organization per request through a membership. The API sets the tenant context; RLS applies. Permissions come from membership roles. |
-| Tenant workers (decoding, attribution, quality, releases) | Run per job with one tenant context set. Same RLS as users. No bypass. |
-| Ingestion router | A dedicated database role that can insert deliveries, raw messages, dedup keys and gateway receptions, and read integrations, registrations and identities. It sets the tenant from the receiving integration. It can't read readings or customers. |
-| Platform catalog administrators | Edit shared catalog rows (`organization_id NULL`). No access to tenant rows. |
-| Platform support staff | No tenant access by default. Access only through an approved, time-boxed `support_access_grant`, audited. |
-| Migrations and operations | Run as the owner role outside the application. Never used by the API or workers. |
+| Serial normalization and duplicate warning before registration | Model-specific rule data |
+| Link periods within the tenant's custody; physical device not linked in two tenants at once (checked against registry at link and transfer time) | Crosses registry and tenant tables |
+| Uncertain installation ordering consistent | Uncertainty can overlap legitimately |
+| Attribution outcome from interval logic; re-attribution after corrections | Policy and interval reasoning |
+| Late-message resolution steps 1 to 6; evidence share on handover | Workflow across bridge tables |
+| Envelope content assembled, hashed and signed at sealing; both approvals required | Workflow |
+| Correlation rules, counter epochs, suppression decisions | Policy-driven per profile |
+| Manual submission review; estimate authorization → calculation → approval with separate approver (U-03) | Workflow with permissions |
+| Decoder precedence and ambiguity; assignment overlap warning | Evaluation over candidates |
+| Release snapshots, impact detection, superseding releases | Workflow |
+| Purpose selection and audit of cross-tenant reads | Application context |
+| Projections updated with history; rebuildable | Same transaction |
