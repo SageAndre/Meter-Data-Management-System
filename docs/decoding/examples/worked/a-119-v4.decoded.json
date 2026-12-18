@@ -1,0 +1,409 @@
+{
+  "schema": "mdms.decoded-output/1.0",
+  "raw_message": {
+    "ref": {
+      "sample_file": "9cd9cb00000237d1-raw-history.json",
+      "record_id": "6764a26e16fa845bc20b2000"
+    },
+    "fport": 119,
+    "payload_hex": "048700000002be6467693700006e080000db0d976405ad8b2453504d43323530303031343533363132191064074047464267",
+    "payload_length": 50,
+    "received_at": "2024-12-19T22:47:09.891627Z"
+  },
+  "decoder": {
+    "definition_key": "family-a.lorawan.app",
+    "version": "0.1.0-example",
+    "content_sha256": "9954105ec8ae8885f649e575c5b9868cae614c899622adc47d941b4d15dc1ba4"
+  },
+  "engine_version": "spec-check-harness (not the MDMS engine)",
+  "selection": {
+    "assignment_basis": null,
+    "frame_id": "a.119.v4",
+    "discriminators": {
+      "protocol_version": 4
+    }
+  },
+  "outcome": "ok",
+  "fields": [
+    {
+      "name": "protocol_version",
+      "presence": "present",
+      "byte_range": [
+        0,
+        1
+      ],
+      "bit_range": null,
+      "raw_hex": "04",
+      "unit": null,
+      "verification": "verified",
+      "warnings": [],
+      "value": 4,
+      "raw_value": 4
+    },
+    {
+      "name": "ops_flags",
+      "presence": "present",
+      "byte_range": [
+        1,
+        2
+      ],
+      "bit_range": null,
+      "raw_hex": "87",
+      "unit": null,
+      "verification": "verified",
+      "warnings": [],
+      "value": 135,
+      "raw_value": 135
+    },
+    {
+      "name": "reserved_2_4",
+      "presence": "present",
+      "byte_range": [
+        2,
+        5
+      ],
+      "bit_range": null,
+      "raw_hex": "000000",
+      "unit": null,
+      "verification": "unverified",
+      "warnings": [
+        "meaning_or_layout_unverified"
+      ],
+      "value": "000000",
+      "raw_value": "000000"
+    },
+    {
+      "name": "device_time",
+      "presence": "present",
+      "byte_range": [
+        5,
+        9
+      ],
+      "bit_range": null,
+      "raw_hex": "02be6467",
+      "unit": null,
+      "verification": "inferred",
+      "warnings": [],
+      "value": "2024-12-20T00:44:50",
+      "raw_value": 1734655490
+    },
+    {
+      "name": "totaliser",
+      "presence": "present",
+      "byte_range": [
+        9,
+        13
+      ],
+      "bit_range": null,
+      "raw_hex": "69370000",
+      "unit": null,
+      "verification": "verified",
+      "warnings": [],
+      "value": 14185,
+      "raw_value": 14185
+    },
+    {
+      "name": "leak_totaliser",
+      "presence": "present",
+      "byte_range": [
+        13,
+        17
+      ],
+      "bit_range": null,
+      "raw_hex": "6e080000",
+      "unit": null,
+      "verification": "verified",
+      "warnings": [],
+      "value": 2158,
+      "raw_value": 2158
+    },
+    {
+      "name": "hw_serial_low",
+      "presence": "present",
+      "byte_range": [
+        17,
+        21
+      ],
+      "bit_range": null,
+      "raw_hex": "db0d9764",
+      "unit": null,
+      "verification": "verified",
+      "warnings": [],
+      "value": 1687621083,
+      "raw_value": 1687621083
+    },
+    {
+      "name": "hw_serial_high",
+      "presence": "present",
+      "byte_range": [
+        21,
+        25
+      ],
+      "bit_range": null,
+      "raw_hex": "05ad8b24",
+      "unit": null,
+      "verification": "verified",
+      "warnings": [],
+      "value": 613133573,
+      "raw_value": 613133573
+    },
+    {
+      "name": "device_serial",
+      "presence": "present",
+      "byte_range": [
+        25,
+        41
+      ],
+      "bit_range": null,
+      "raw_hex": "53504d43323530303031343533363132",
+      "unit": null,
+      "verification": "inferred",
+      "warnings": [],
+      "value": "SPMC250001453612",
+      "raw_value": "53504d43323530303031343533363132"
+    },
+    {
+      "name": "hw_feature",
+      "presence": "present",
+      "byte_range": [
+        41,
+        42
+      ],
+      "bit_range": null,
+      "raw_hex": "19",
+      "unit": null,
+      "verification": "verified",
+      "warnings": [],
+      "value": 25,
+      "raw_value": 25
+    },
+    {
+      "name": "sw_feature",
+      "presence": "present",
+      "byte_range": [
+        42,
+        43
+      ],
+      "bit_range": null,
+      "raw_hex": "10",
+      "unit": null,
+      "verification": "verified",
+      "warnings": [],
+      "value": 16,
+      "raw_value": 16
+    },
+    {
+      "name": "battery_percent",
+      "presence": "present",
+      "byte_range": [
+        43,
+        44
+      ],
+      "bit_range": null,
+      "raw_hex": "64",
+      "unit": "%",
+      "verification": "verified",
+      "warnings": [],
+      "value": 100,
+      "raw_value": 100
+    },
+    {
+      "name": "sw_version",
+      "presence": "present",
+      "byte_range": [
+        44,
+        45
+      ],
+      "bit_range": null,
+      "raw_hex": "07",
+      "unit": null,
+      "verification": "verified",
+      "warnings": [],
+      "value": 7,
+      "raw_value": 7
+    },
+    {
+      "name": "restart_reason_code",
+      "presence": "present",
+      "byte_range": [
+        45,
+        46
+      ],
+      "bit_range": null,
+      "raw_hex": "40",
+      "unit": null,
+      "verification": "inferred",
+      "warnings": [],
+      "value": {
+        "code": 64,
+        "label": "software_reset"
+      },
+      "raw_value": 64
+    },
+    {
+      "name": "compile_time",
+      "presence": "present",
+      "byte_range": [
+        46,
+        50
+      ],
+      "bit_range": null,
+      "raw_hex": "47464267",
+      "unit": null,
+      "verification": "verified",
+      "warnings": [],
+      "value": "2024-11-23T21:16:55",
+      "raw_value": 1732396615
+    }
+  ],
+  "timestamps": [
+    {
+      "field": "device_time",
+      "encoding": "epoch_seconds",
+      "raw_hex": "02be6467",
+      "raw_value": 1734655490,
+      "parsed_wall_clock": "2024-12-20T00:44:50",
+      "semantics": "wall_clock",
+      "clock_source": "meter",
+      "normalization": {
+        "convention": {
+          "kind": "fixed_offset",
+          "value": "+02:00",
+          "source": "meter_model_default",
+          "status": "proposed"
+        },
+        "utc_candidate": "2024-12-19T22:44:50Z",
+        "conversion_status": "converted",
+        "reference_time": "2024-12-19T22:47:09.891627Z",
+        "deviation_seconds": -139.892,
+        "quality_flags": [],
+        "policy_version": "clock_validity/v1 (example: |deviation| > 48 h)"
+      }
+    },
+    {
+      "field": "compile_time",
+      "encoding": "epoch_seconds",
+      "raw_hex": "47464267",
+      "raw_value": 1732396615,
+      "parsed_wall_clock": "2024-11-23T21:16:55",
+      "semantics": "unknown",
+      "clock_source": "meter",
+      "normalization": {
+        "convention": {
+          "kind": "unknown",
+          "source": "definition semantics unknown"
+        },
+        "utc_candidate": null,
+        "conversion_status": "convention_unknown",
+        "reference_time": "2024-12-19T22:47:09.891627+00:00",
+        "deviation_seconds": null,
+        "quality_flags": [
+          "clock_convention_unknown"
+        ],
+        "policy_version": null
+      }
+    }
+  ],
+  "observations": [
+    {
+      "kind": "register_reading",
+      "measurement_type": "cumulative_volume",
+      "register_code": "forward",
+      "value": 14185,
+      "unit": null,
+      "unit_verification": "unverified",
+      "source_field": "totaliser",
+      "time": {
+        "basis": "timestamp_field",
+        "verification": "inferred",
+        "timestamp_field": "device_time",
+        "derivation": null,
+        "utc_candidate": "2024-12-19T22:44:50Z"
+      },
+      "interval": null,
+      "verification": "verified",
+      "warnings": [
+        "unit_unverified"
+      ]
+    },
+    {
+      "kind": "register_reading",
+      "measurement_type": "cumulative_leak_volume",
+      "register_code": "leak",
+      "value": 2158,
+      "unit": null,
+      "unit_verification": "unverified",
+      "source_field": "leak_totaliser",
+      "time": {
+        "basis": "timestamp_field",
+        "verification": "inferred",
+        "timestamp_field": "device_time",
+        "derivation": null,
+        "utc_candidate": "2024-12-19T22:44:50Z"
+      },
+      "interval": null,
+      "verification": "verified",
+      "warnings": [
+        "unit_unverified"
+      ]
+    },
+    {
+      "kind": "measurement",
+      "measurement_type": "battery_percent",
+      "register_code": null,
+      "value": 100,
+      "unit": "%",
+      "unit_verification": "verified",
+      "source_field": "battery_percent",
+      "time": {
+        "basis": "timestamp_field",
+        "verification": "inferred",
+        "timestamp_field": "device_time",
+        "derivation": null,
+        "utc_candidate": "2024-12-19T22:44:50Z"
+      },
+      "interval": null,
+      "verification": "verified",
+      "warnings": []
+    },
+    {
+      "kind": "device_attribute",
+      "measurement_type": "reported_serial",
+      "register_code": null,
+      "value": "SPMC250001453612",
+      "unit": null,
+      "unit_verification": null,
+      "source_field": "device_serial",
+      "time": null,
+      "interval": null,
+      "verification": "inferred",
+      "warnings": []
+    },
+    {
+      "kind": "device_attribute",
+      "measurement_type": "firmware_version",
+      "register_code": null,
+      "value": 7,
+      "unit": null,
+      "unit_verification": null,
+      "source_field": "sw_version",
+      "time": null,
+      "interval": null,
+      "verification": "verified",
+      "warnings": []
+    }
+  ],
+  "unmapped_fields": [
+    "protocol_version",
+    "ops_flags",
+    "reserved_2_4",
+    "device_time",
+    "hw_serial_low",
+    "hw_serial_high",
+    "hw_feature",
+    "sw_feature",
+    "restart_reason_code",
+    "compile_time"
+  ],
+  "warnings": []
+}

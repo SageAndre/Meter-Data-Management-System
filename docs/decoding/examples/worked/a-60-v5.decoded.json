@@ -1,0 +1,507 @@
+{
+  "schema": "mdms.decoded-output/1.0",
+  "raw_message": {
+    "ref": {
+      "sample_file": "9cd9cb00000237d1-raw-history.json",
+      "record_id": "676034f9f15e71141bacaa36"
+    },
+    "fport": 60,
+    "payload_hex": "05875807409750606779170000600300002103ffc44b9d0400641f",
+    "payload_length": 27,
+    "received_at": "2024-12-16T14:11:04.763757Z"
+  },
+  "decoder": {
+    "definition_key": "family-a.lorawan.app",
+    "version": "0.1.0-example",
+    "content_sha256": "9954105ec8ae8885f649e575c5b9868cae614c899622adc47d941b4d15dc1ba4"
+  },
+  "engine_version": "spec-check-harness (not the MDMS engine)",
+  "selection": {
+    "assignment_basis": null,
+    "frame_id": "a.60-61.v5",
+    "discriminators": {
+      "protocol_version": 5
+    }
+  },
+  "outcome": "ok",
+  "fields": [
+    {
+      "name": "protocol_version",
+      "presence": "present",
+      "byte_range": [
+        0,
+        1
+      ],
+      "bit_range": null,
+      "raw_hex": "05",
+      "unit": null,
+      "verification": "verified",
+      "warnings": [],
+      "value": 5,
+      "raw_value": 5
+    },
+    {
+      "name": "ops_flags",
+      "presence": "present",
+      "byte_range": [
+        1,
+        2
+      ],
+      "bit_range": null,
+      "raw_hex": "87",
+      "unit": null,
+      "verification": "verified",
+      "warnings": [],
+      "value": 135,
+      "raw_value": 135
+    },
+    {
+      "name": "credit_remaining",
+      "presence": "present",
+      "byte_range": [
+        2,
+        5
+      ],
+      "bit_range": [
+        [
+          0,
+          18
+        ],
+        [
+          18,
+          2
+        ]
+      ],
+      "raw_hex": "580740",
+      "unit": null,
+      "verification": "verified",
+      "warnings": [],
+      "value": "1880",
+      "raw_value": {
+        "mantissa": 1880,
+        "exponent": 0
+      }
+    },
+    {
+      "name": "credit_sign",
+      "presence": "present",
+      "byte_range": [
+        2,
+        5
+      ],
+      "bit_range": [
+        20,
+        1
+      ],
+      "raw_hex": "580740",
+      "unit": null,
+      "verification": "verified",
+      "warnings": [],
+      "value": 0,
+      "raw_value": 0
+    },
+    {
+      "name": "mode",
+      "presence": "present",
+      "byte_range": [
+        2,
+        5
+      ],
+      "bit_range": [
+        21,
+        3
+      ],
+      "raw_hex": "580740",
+      "unit": null,
+      "verification": "verified",
+      "warnings": [],
+      "value": {
+        "code": 2,
+        "label": "volumetric_prepaid_sts"
+      },
+      "raw_value": 2
+    },
+    {
+      "name": "device_time",
+      "presence": "present",
+      "byte_range": [
+        5,
+        9
+      ],
+      "bit_range": null,
+      "raw_hex": "97506067",
+      "unit": null,
+      "verification": "inferred",
+      "warnings": [],
+      "value": "2024-12-16T16:08:55",
+      "raw_value": 1734365335
+    },
+    {
+      "name": "midnight_totaliser",
+      "presence": "present",
+      "byte_range": [
+        9,
+        13
+      ],
+      "bit_range": null,
+      "raw_hex": "79170000",
+      "unit": null,
+      "verification": "verified",
+      "warnings": [],
+      "value": 6009,
+      "raw_value": 6009
+    },
+    {
+      "name": "midnight_leak_totaliser",
+      "presence": "present",
+      "byte_range": [
+        13,
+        17
+      ],
+      "bit_range": null,
+      "raw_hex": "60030000",
+      "unit": null,
+      "verification": "verified",
+      "warnings": [],
+      "value": 864,
+      "raw_value": 864
+    },
+    {
+      "name": "leak_flow_0",
+      "presence": "present",
+      "byte_range": [
+        17,
+        18
+      ],
+      "bit_range": [
+        [
+          0,
+          6
+        ],
+        [
+          6,
+          2
+        ]
+      ],
+      "raw_hex": "21",
+      "unit": null,
+      "verification": "verified",
+      "warnings": [],
+      "value": "33",
+      "raw_value": {
+        "mantissa": 33,
+        "exponent": 0
+      }
+    },
+    {
+      "name": "leak_flow_1",
+      "presence": "present",
+      "byte_range": [
+        18,
+        19
+      ],
+      "bit_range": [
+        [
+          0,
+          6
+        ],
+        [
+          6,
+          2
+        ]
+      ],
+      "raw_hex": "03",
+      "unit": null,
+      "verification": "verified",
+      "warnings": [],
+      "value": "3",
+      "raw_value": {
+        "mantissa": 3,
+        "exponent": 0
+      }
+    },
+    {
+      "name": "daily_delta_a",
+      "presence": "present",
+      "byte_range": [
+        19,
+        25
+      ],
+      "bit_range": [
+        [
+          0,
+          10
+        ],
+        [
+          10,
+          2
+        ]
+      ],
+      "raw_hex": "ffc44b9d0400",
+      "unit": null,
+      "verification": "verified",
+      "warnings": [],
+      "value": "2550",
+      "raw_value": {
+        "mantissa": 255,
+        "exponent": 1
+      }
+    },
+    {
+      "name": "daily_delta_b",
+      "presence": "present",
+      "byte_range": [
+        19,
+        25
+      ],
+      "bit_range": [
+        [
+          12,
+          10
+        ],
+        [
+          22,
+          2
+        ]
+      ],
+      "raw_hex": "ffc44b9d0400",
+      "unit": null,
+      "verification": "unverified",
+      "warnings": [
+        "meaning_or_layout_unverified"
+      ],
+      "value": "1880",
+      "raw_value": {
+        "mantissa": 188,
+        "exponent": 1
+      }
+    },
+    {
+      "name": "daily_delta_c",
+      "presence": "present",
+      "byte_range": [
+        19,
+        25
+      ],
+      "bit_range": [
+        [
+          24,
+          10
+        ],
+        [
+          34,
+          2
+        ]
+      ],
+      "raw_hex": "ffc44b9d0400",
+      "unit": null,
+      "verification": "verified",
+      "warnings": [],
+      "value": "1570",
+      "raw_value": {
+        "mantissa": 157,
+        "exponent": 1
+      }
+    },
+    {
+      "name": "daily_delta_d",
+      "presence": "present",
+      "byte_range": [
+        19,
+        25
+      ],
+      "bit_range": [
+        [
+          36,
+          10
+        ],
+        [
+          46,
+          2
+        ]
+      ],
+      "raw_hex": "ffc44b9d0400",
+      "unit": null,
+      "verification": "unverified",
+      "warnings": [
+        "meaning_or_layout_unverified"
+      ],
+      "value": "0",
+      "raw_value": {
+        "mantissa": 0,
+        "exponent": 0
+      }
+    },
+    {
+      "name": "battery_percent",
+      "presence": "present",
+      "byte_range": [
+        25,
+        26
+      ],
+      "bit_range": null,
+      "raw_hex": "64",
+      "unit": "%",
+      "verification": "verified",
+      "warnings": [],
+      "value": 100,
+      "raw_value": 100
+    },
+    {
+      "name": "temperature",
+      "presence": "present",
+      "byte_range": [
+        26,
+        27
+      ],
+      "bit_range": null,
+      "raw_hex": "1f",
+      "unit": "Cel",
+      "verification": "inferred",
+      "warnings": [],
+      "value": 31,
+      "raw_value": 31
+    }
+  ],
+  "timestamps": [
+    {
+      "field": "device_time",
+      "encoding": "epoch_seconds",
+      "raw_hex": "97506067",
+      "raw_value": 1734365335,
+      "parsed_wall_clock": "2024-12-16T16:08:55",
+      "semantics": "wall_clock",
+      "clock_source": "meter",
+      "normalization": {
+        "convention": {
+          "kind": "fixed_offset",
+          "value": "+02:00",
+          "source": "meter_model_default",
+          "status": "proposed"
+        },
+        "utc_candidate": "2024-12-16T14:08:55Z",
+        "conversion_status": "converted",
+        "reference_time": "2024-12-16T14:11:04.763757Z",
+        "deviation_seconds": -129.764,
+        "quality_flags": [],
+        "policy_version": "clock_validity/v1 (example: |deviation| > 48 h)"
+      }
+    }
+  ],
+  "observations": [
+    {
+      "kind": "register_reading",
+      "measurement_type": "cumulative_volume",
+      "register_code": "forward",
+      "value": 6009,
+      "unit": null,
+      "unit_verification": "unverified",
+      "source_field": "midnight_totaliser",
+      "time": {
+        "basis": "derived_from_timestamp",
+        "verification": "unverified",
+        "timestamp_field": "device_time",
+        "derivation": "start_of_local_day",
+        "utc_candidate": "2024-12-16T14:08:55Z"
+      },
+      "interval": null,
+      "verification": "verified",
+      "warnings": [
+        "unit_unverified",
+        "time_semantics_unverified"
+      ]
+    },
+    {
+      "kind": "register_reading",
+      "measurement_type": "cumulative_leak_volume",
+      "register_code": "leak",
+      "value": 864,
+      "unit": null,
+      "unit_verification": "unverified",
+      "source_field": "midnight_leak_totaliser",
+      "time": {
+        "basis": "derived_from_timestamp",
+        "verification": "unverified",
+        "timestamp_field": "device_time",
+        "derivation": "start_of_local_day",
+        "utc_candidate": "2024-12-16T14:08:55Z"
+      },
+      "interval": null,
+      "verification": "verified",
+      "warnings": [
+        "unit_unverified",
+        "time_semantics_unverified"
+      ]
+    },
+    {
+      "kind": "measurement",
+      "measurement_type": "prepaid_credit_remaining",
+      "register_code": null,
+      "value": "1880",
+      "unit": null,
+      "unit_verification": "unverified",
+      "source_field": "credit_remaining",
+      "time": {
+        "basis": "timestamp_field",
+        "verification": "inferred",
+        "timestamp_field": "device_time",
+        "derivation": null,
+        "utc_candidate": "2024-12-16T14:08:55Z"
+      },
+      "interval": null,
+      "verification": "verified",
+      "warnings": [
+        "unit_unverified"
+      ]
+    },
+    {
+      "kind": "device_state",
+      "measurement_type": "metering_mode",
+      "register_code": null,
+      "value": {
+        "code": 2,
+        "label": "volumetric_prepaid_sts"
+      },
+      "unit": null,
+      "unit_verification": null,
+      "source_field": "mode",
+      "time": null,
+      "interval": null,
+      "verification": "verified",
+      "warnings": []
+    },
+    {
+      "kind": "measurement",
+      "measurement_type": "battery_percent",
+      "register_code": null,
+      "value": 100,
+      "unit": "%",
+      "unit_verification": "verified",
+      "source_field": "battery_percent",
+      "time": {
+        "basis": "timestamp_field",
+        "verification": "inferred",
+        "timestamp_field": "device_time",
+        "derivation": null,
+        "utc_candidate": "2024-12-16T14:08:55Z"
+      },
+      "interval": null,
+      "verification": "verified",
+      "warnings": []
+    }
+  ],
+  "unmapped_fields": [
+    "protocol_version",
+    "ops_flags",
+    "credit_sign",
+    "device_time",
+    "leak_flow_0",
+    "leak_flow_1",
+    "daily_delta_a",
+    "daily_delta_b",
+    "daily_delta_c",
+    "daily_delta_d",
+    "temperature"
+  ],
+  "warnings": []
+}

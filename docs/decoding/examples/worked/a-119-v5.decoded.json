@@ -1,0 +1,495 @@
+{
+  "schema": "mdms.decoded-output/1.0",
+  "raw_message": {
+    "ref": {
+      "sample_file": "9cd9cb00000237d1-raw-history.json",
+      "record_id": "692afd582c4c5a5e1bff6bea"
+    },
+    "fport": 119,
+    "payload_hex": "0518152b69db0d976405ad8b2419110d02403217cc6848354ff8349557590003b8a722",
+    "payload_length": 35,
+    "received_at": "2025-11-29T14:04:08.065449Z"
+  },
+  "decoder": {
+    "definition_key": "family-a.lorawan.app",
+    "version": "0.1.0-example",
+    "content_sha256": "9954105ec8ae8885f649e575c5b9868cae614c899622adc47d941b4d15dc1ba4"
+  },
+  "engine_version": "spec-check-harness (not the MDMS engine)",
+  "selection": {
+    "assignment_basis": null,
+    "frame_id": "a.119.v5",
+    "discriminators": {
+      "protocol_version": 5
+    }
+  },
+  "outcome": "ok",
+  "fields": [
+    {
+      "name": "protocol_version",
+      "presence": "present",
+      "byte_range": [
+        0,
+        1
+      ],
+      "bit_range": null,
+      "raw_hex": "05",
+      "unit": null,
+      "verification": "verified",
+      "warnings": [],
+      "value": 5,
+      "raw_value": 5
+    },
+    {
+      "name": "device_time",
+      "presence": "present",
+      "byte_range": [
+        1,
+        5
+      ],
+      "bit_range": null,
+      "raw_hex": "18152b69",
+      "unit": null,
+      "verification": "inferred",
+      "warnings": [],
+      "value": "2025-11-29T15:45:28",
+      "raw_value": 1764431128
+    },
+    {
+      "name": "cpu_hw_address",
+      "presence": "present",
+      "byte_range": [
+        5,
+        13
+      ],
+      "bit_range": null,
+      "raw_hex": "db0d976405ad8b24",
+      "unit": null,
+      "verification": "verified",
+      "warnings": [],
+      "value": "db0d976405ad8b24",
+      "raw_value": "db0d976405ad8b24"
+    },
+    {
+      "name": "firmware_hw_version",
+      "presence": "present",
+      "byte_range": [
+        13,
+        14
+      ],
+      "bit_range": null,
+      "raw_hex": "19",
+      "unit": null,
+      "verification": "verified",
+      "warnings": [],
+      "value": 25,
+      "raw_value": 25
+    },
+    {
+      "name": "firmware_version",
+      "presence": "present",
+      "byte_range": [
+        14,
+        15
+      ],
+      "bit_range": null,
+      "raw_hex": "11",
+      "unit": null,
+      "verification": "verified",
+      "warnings": [],
+      "value": 17,
+      "raw_value": 17
+    },
+    {
+      "name": "firmware_revision",
+      "presence": "present",
+      "byte_range": [
+        15,
+        16
+      ],
+      "bit_range": null,
+      "raw_hex": "0d",
+      "unit": null,
+      "verification": "verified",
+      "warnings": [],
+      "value": 13,
+      "raw_value": 13
+    },
+    {
+      "name": "firmware_subversion",
+      "presence": "present",
+      "byte_range": [
+        16,
+        17
+      ],
+      "bit_range": null,
+      "raw_hex": "02",
+      "unit": null,
+      "verification": "verified",
+      "warnings": [],
+      "value": 2,
+      "raw_value": 2
+    },
+    {
+      "name": "restart_reason_code",
+      "presence": "present",
+      "byte_range": [
+        17,
+        18
+      ],
+      "bit_range": null,
+      "raw_hex": "40",
+      "unit": null,
+      "verification": "verified",
+      "warnings": [],
+      "value": {
+        "code": 64,
+        "label": "software_reset"
+      },
+      "raw_value": 64
+    },
+    {
+      "name": "compile_time",
+      "presence": "present",
+      "byte_range": [
+        18,
+        22
+      ],
+      "bit_range": null,
+      "raw_hex": "3217cc68",
+      "unit": null,
+      "verification": "verified",
+      "warnings": [],
+      "value": "2025-09-18T14:29:06",
+      "raw_value": 1758205746
+    },
+    {
+      "name": "valve_switched_count",
+      "presence": "present",
+      "byte_range": [
+        22,
+        23
+      ],
+      "bit_range": [
+        [
+          0,
+          6
+        ],
+        [
+          6,
+          2
+        ]
+      ],
+      "raw_hex": "48",
+      "unit": null,
+      "verification": "verified",
+      "warnings": [],
+      "value": "80",
+      "raw_value": {
+        "mantissa": 8,
+        "exponent": 1
+      }
+    },
+    {
+      "name": "valve_opens_count",
+      "presence": "present",
+      "byte_range": [
+        23,
+        24
+      ],
+      "bit_range": [
+        [
+          0,
+          6
+        ],
+        [
+          6,
+          2
+        ]
+      ],
+      "raw_hex": "35",
+      "unit": null,
+      "verification": "verified",
+      "warnings": [],
+      "value": "53",
+      "raw_value": {
+        "mantissa": 53,
+        "exponent": 0
+      }
+    },
+    {
+      "name": "touch_wakeups_count",
+      "presence": "present",
+      "byte_range": [
+        24,
+        25
+      ],
+      "bit_range": [
+        [
+          0,
+          6
+        ],
+        [
+          6,
+          2
+        ]
+      ],
+      "raw_hex": "4f",
+      "unit": null,
+      "verification": "verified",
+      "warnings": [],
+      "value": "150",
+      "raw_value": {
+        "mantissa": 15,
+        "exponent": 1
+      }
+    },
+    {
+      "name": "packed_counters_25_27",
+      "presence": "present",
+      "byte_range": [
+        25,
+        28
+      ],
+      "bit_range": null,
+      "raw_hex": "f83495",
+      "unit": null,
+      "verification": "unverified",
+      "warnings": [
+        "meaning_or_layout_unverified"
+      ],
+      "value": "f83495",
+      "raw_value": "f83495"
+    },
+    {
+      "name": "iot_uplinks",
+      "presence": "present",
+      "byte_range": [
+        28,
+        29
+      ],
+      "bit_range": null,
+      "raw_hex": "57",
+      "unit": null,
+      "verification": "inferred",
+      "warnings": [],
+      "value": 87,
+      "raw_value": 87
+    },
+    {
+      "name": "packed_counters_29_30",
+      "presence": "present",
+      "byte_range": [
+        29,
+        31
+      ],
+      "bit_range": null,
+      "raw_hex": "5900",
+      "unit": null,
+      "verification": "unverified",
+      "warnings": [
+        "meaning_or_layout_unverified"
+      ],
+      "value": "5900",
+      "raw_value": "5900"
+    },
+    {
+      "name": "reprogram_count",
+      "presence": "present",
+      "byte_range": [
+        31,
+        32
+      ],
+      "bit_range": null,
+      "raw_hex": "03",
+      "unit": null,
+      "verification": "verified",
+      "warnings": [],
+      "value": 3,
+      "raw_value": 3
+    },
+    {
+      "name": "battery_mv",
+      "presence": "present",
+      "byte_range": [
+        32,
+        33
+      ],
+      "bit_range": null,
+      "raw_hex": "b8",
+      "unit": "mV",
+      "verification": "verified",
+      "warnings": [],
+      "value": "7360",
+      "raw_value": 184,
+      "transform": {
+        "scale": "40"
+      }
+    },
+    {
+      "name": "battery_underload_mv",
+      "presence": "present",
+      "byte_range": [
+        33,
+        34
+      ],
+      "bit_range": null,
+      "raw_hex": "a7",
+      "unit": "mV",
+      "verification": "verified",
+      "warnings": [],
+      "value": "6680",
+      "raw_value": 167,
+      "transform": {
+        "scale": "40"
+      }
+    },
+    {
+      "name": "meter_temperature",
+      "presence": "present",
+      "byte_range": [
+        34,
+        35
+      ],
+      "bit_range": null,
+      "raw_hex": "22",
+      "unit": "Cel",
+      "verification": "verified",
+      "warnings": [],
+      "value": 34,
+      "raw_value": 34
+    }
+  ],
+  "timestamps": [
+    {
+      "field": "device_time",
+      "encoding": "epoch_seconds",
+      "raw_hex": "18152b69",
+      "raw_value": 1764431128,
+      "parsed_wall_clock": "2025-11-29T15:45:28",
+      "semantics": "wall_clock",
+      "clock_source": "meter",
+      "normalization": {
+        "convention": {
+          "kind": "fixed_offset",
+          "value": "+02:00",
+          "source": "meter_model_default",
+          "status": "proposed"
+        },
+        "utc_candidate": "2025-11-29T13:45:28Z",
+        "conversion_status": "converted",
+        "reference_time": "2025-11-29T14:04:08.065449Z",
+        "deviation_seconds": -1120.065,
+        "quality_flags": [],
+        "policy_version": "clock_validity/v1 (example: |deviation| > 48 h)"
+      }
+    },
+    {
+      "field": "compile_time",
+      "encoding": "epoch_seconds",
+      "raw_hex": "3217cc68",
+      "raw_value": 1758205746,
+      "parsed_wall_clock": "2025-09-18T14:29:06",
+      "semantics": "unknown",
+      "clock_source": "meter",
+      "normalization": {
+        "convention": {
+          "kind": "unknown",
+          "source": "definition semantics unknown"
+        },
+        "utc_candidate": null,
+        "conversion_status": "convention_unknown",
+        "reference_time": "2025-11-29T14:04:08.065449+00:00",
+        "deviation_seconds": null,
+        "quality_flags": [
+          "clock_convention_unknown"
+        ],
+        "policy_version": null
+      }
+    }
+  ],
+  "observations": [
+    {
+      "kind": "measurement",
+      "measurement_type": "battery_voltage",
+      "register_code": null,
+      "value": "7360",
+      "unit": "mV",
+      "unit_verification": "verified",
+      "source_field": "battery_mv",
+      "time": {
+        "basis": "timestamp_field",
+        "verification": "inferred",
+        "timestamp_field": "device_time",
+        "derivation": null,
+        "utc_candidate": "2025-11-29T13:45:28Z"
+      },
+      "interval": null,
+      "verification": "verified",
+      "warnings": []
+    },
+    {
+      "kind": "measurement",
+      "measurement_type": "device_temperature",
+      "register_code": null,
+      "value": 34,
+      "unit": "Cel",
+      "unit_verification": "verified",
+      "source_field": "meter_temperature",
+      "time": {
+        "basis": "timestamp_field",
+        "verification": "inferred",
+        "timestamp_field": "device_time",
+        "derivation": null,
+        "utc_candidate": "2025-11-29T13:45:28Z"
+      },
+      "interval": null,
+      "verification": "verified",
+      "warnings": []
+    },
+    {
+      "kind": "counter",
+      "measurement_type": "valve_open_count",
+      "register_code": null,
+      "value": "53",
+      "unit": null,
+      "unit_verification": null,
+      "source_field": "valve_opens_count",
+      "time": null,
+      "interval": null,
+      "verification": "verified",
+      "warnings": []
+    },
+    {
+      "kind": "device_attribute",
+      "measurement_type": "firmware_version",
+      "register_code": null,
+      "value": 17,
+      "unit": null,
+      "unit_verification": null,
+      "source_field": "firmware_version",
+      "time": null,
+      "interval": null,
+      "verification": "verified",
+      "warnings": []
+    }
+  ],
+  "unmapped_fields": [
+    "protocol_version",
+    "device_time",
+    "cpu_hw_address",
+    "firmware_hw_version",
+    "firmware_revision",
+    "firmware_subversion",
+    "restart_reason_code",
+    "compile_time",
+    "valve_switched_count",
+    "touch_wakeups_count",
+    "packed_counters_25_27",
+    "iot_uplinks",
+    "packed_counters_29_30",
+    "reprogram_count",
+    "battery_underload_mv"
+  ],
+  "warnings": []
+}

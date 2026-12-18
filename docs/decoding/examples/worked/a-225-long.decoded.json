@@ -1,0 +1,82 @@
+{
+  "schema": "mdms.decoded-output/1.0",
+  "raw_message": {
+    "ref": {
+      "sample_file": "9cd9cb00000237d1-raw-history.json",
+      "record_id": "6abe721343cb367a1e1bf1df"
+    },
+    "fport": 225,
+    "payload_hex": "00000000071a00000000",
+    "payload_length": 10,
+    "received_at": "2026-10-01T14:45:39.106000Z"
+  },
+  "decoder": {
+    "definition_key": "family-a.lorawan.app",
+    "version": "0.1.0-example",
+    "content_sha256": "9954105ec8ae8885f649e575c5b9868cae614c899622adc47d941b4d15dc1ba4"
+  },
+  "engine_version": "spec-check-harness (not the MDMS engine)",
+  "selection": {
+    "assignment_basis": null,
+    "frame_id": "a.225.long",
+    "discriminators": {}
+  },
+  "outcome": "ok",
+  "fields": [
+    {
+      "name": "alarm_flags",
+      "presence": "present",
+      "byte_range": [
+        0,
+        4
+      ],
+      "bit_range": null,
+      "raw_hex": "00000000",
+      "unit": null,
+      "verification": "inferred",
+      "warnings": [],
+      "value": 0,
+      "raw_value": 0
+    },
+    {
+      "name": "trailer_protocol",
+      "presence": "present",
+      "byte_range": [
+        4,
+        5
+      ],
+      "bit_range": null,
+      "raw_hex": "07",
+      "unit": null,
+      "verification": "inferred",
+      "warnings": [],
+      "value": 7,
+      "raw_value": 7
+    },
+    {
+      "name": "unverified_5",
+      "presence": "present",
+      "byte_range": [
+        5,
+        6
+      ],
+      "bit_range": null,
+      "raw_hex": "1a",
+      "unit": null,
+      "verification": "unverified",
+      "warnings": [
+        "meaning_or_layout_unverified"
+      ],
+      "value": 26,
+      "raw_value": 26
+    }
+  ],
+  "timestamps": [],
+  "observations": [],
+  "unmapped_fields": [
+    "alarm_flags",
+    "trailer_protocol",
+    "unverified_5"
+  ],
+  "warnings": []
+}

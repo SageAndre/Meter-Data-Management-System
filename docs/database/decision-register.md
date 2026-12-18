@@ -68,6 +68,12 @@ Last updated: 2026-12-18 (v0.3.1 approved; sample payload analysis).
 | P-29 | U-09 answer: probable correlations don't suppress readings for the sample profiles. | analysis F10 |
 | P-30 | Device clock convention recorded per communication device model, with per-device override. | analysis F6 |
 | P-31 | Integration types per network-server envelope format (`chirpstack_v3`, `chirpstack_v4`). | analysis F1 |
+| DF-P1 | Frames, fields and output mappings live in the immutable decoder version JSON; `decoder_frame` / `decoder_frame_output` are not separate tables in Stage 1a. **Amends approved v0.3.1 table list.** | decoding spec §2 |
+| DF-P2 | Decoding operation catalogue, modifiers and execution limits. | decoding spec §4 |
+| DF-P3 | Decoder selection: equal-weight specificity over six criteria; tenant override above platform; meter-specific above model; ties are `ambiguous_decoder` / `ambiguous_frame`. | decoding spec §3 |
+| DF-P4 | Decoder lifecycle Draft → Tested → Approved → Active → Superseded/Retired; content frozen at Tested; second-person approval. | decoding spec §8 |
+| DF-P5 | Only verified and inferred fields are asserted in test vectors; unverified fields can't feed register readings. | decoding spec §9 |
+| DF-P6 | Decimal values serialized as strings in decoded output. | decoding spec §5 |
 
 ## Deferred
 
@@ -108,3 +114,10 @@ Last updated: 2026-12-18 (v0.3.1 approved; sample payload analysis).
 | U-09 | May `probable` correlations suppress readings for some profiles? | Stage 1a | Vendor behaviour in sample payloads | Only where a profile policy says so |
 | U-10 | Is a platform signature on sealed envelopes needed, or is a content hash enough? | Stage 1d | Legal or contractual requirement for evidence | Hash plus signature |
 | U-11 | Is code per network-server envelope format (ChirpStack v3, v4, TTS) acceptable, given decoding of meter payloads stays data-driven? | Stage 1a | Product owner decision | Yes: envelope formats are network infrastructure, not meter suppliers |
+| DF-U1 | Units for Family A totalisers, credit, hourly values and Family B flows/totals | Before unit-bearing readings | Manufacturer documentation or reference-meter comparison | Unknown; values kept unitless |
+| DF-U2 | Meaning of Family A `daily_delta_b`, fPort 60 vs 61, packed counters | Before those fields feed readings | Manufacturer documentation | Unverified |
+| DF-U3 | Device clock convention: local time UTC+2 as `fixed_offset +02:00` or `named_zone Africa/Gaborone` | Stage 1a | Product owner decision; manufacturer/installer confirmation | `fixed_offset +02:00`, basis inferred |
+| DF-U4 | Which hours Family A fPort 59 values cover | Before interval readings | Manufacturer documentation | Intervals unanchored |
+| DF-U5 | Family B check-byte algorithm | Before checksum enforcement | Manufacturer documentation | Kept as unverified bytes |
+| DF-U6 | Roles that may approve decoder versions and tenant overrides | Stage 1a | Product owner decision | Separate approver role |
+| DF-U7 | Clock-validity threshold | Stage 1a | Policy decision | 48 h (example only) |

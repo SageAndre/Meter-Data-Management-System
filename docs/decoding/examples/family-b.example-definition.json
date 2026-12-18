@@ -1,0 +1,331 @@
+{
+  "format_version": "1.0",
+  "definition": {
+    "key": "family-b.lorawan.bulk",
+    "name": "Family B bulk water meter with radio unit, LoRaWAN fPort 2 frame (worked example, not for activation)",
+    "manufacturer_ref": "family-b",
+    "payload_protocol": {
+      "key": "family-b.framed",
+      "versions": [
+        "c2"
+      ]
+    }
+  },
+  "version": "0.1.0-example",
+  "notes": "Built only from the evidence in the sample history 004a7701240c08e0 (8,647 fPort 2 frames). The frame resembles a common 0x68 ... 0x16 meter-bus framing, but no standard is assumed: every field below rests on the sample evidence alone.",
+  "identification": [
+    {
+      "id": "framing",
+      "applies_to": {
+        "fport": [
+          2
+        ]
+      },
+      "fields": [
+        {
+          "name": "start_marker",
+          "type": "expect",
+          "offset": 0,
+          "hex": "68",
+          "on_failure": "reject_frame",
+          "verification": "verified"
+        },
+        {
+          "name": "function_code",
+          "type": "uint",
+          "offset": 7,
+          "size": 1,
+          "endian": "little",
+          "verification": "verified",
+          "evidence": "Codec functionCode 0xc2 on every sample."
+        }
+      ]
+    }
+  ],
+  "frames": [
+    {
+      "id": "b.2.c2",
+      "match": {
+        "fport": 2,
+        "discriminators": {
+          "function_code": 194
+        },
+        "length": {
+          "exact": 36
+        }
+      },
+      "verification": "verified",
+      "fields": [
+        {
+          "name": "start_marker",
+          "type": "expect",
+          "offset": 0,
+          "hex": "68",
+          "on_failure": "reject_frame",
+          "verification": "verified"
+        },
+        {
+          "name": "device_type_code",
+          "type": "uint",
+          "offset": 1,
+          "size": 1,
+          "endian": "little",
+          "verification": "unverified",
+          "evidence": "Always 0x20. Meaning not established."
+        },
+        {
+          "name": "meter_address",
+          "type": "bcd",
+          "offset": 2,
+          "size": 5,
+          "digit_order": "as_stored",
+          "verification": "verified",
+          "evidence": "Codec deviceAddress (2509000028). Differs from the network-server device name."
+        },
+        {
+          "name": "function_code",
+          "type": "uint",
+          "offset": 7,
+          "size": 1,
+          "endian": "little",
+          "verification": "verified"
+        },
+        {
+          "name": "current_flow",
+          "type": "uint",
+          "offset": 8,
+          "size": 3,
+          "endian": "little",
+          "transform": {
+            "scale": "0.001"
+          },
+          "unit": null,
+          "verification": "verified",
+          "evidence": "Codec currentFlow on all 8,647 frames. Unit not documented."
+        },
+        {
+          "name": "total_flow",
+          "type": "uint",
+          "offset": 11,
+          "size": 4,
+          "endian": "little",
+          "transform": {
+            "scale": "0.1"
+          },
+          "unit": null,
+          "verification": "verified",
+          "evidence": "Codec totalFlow on all frames. Unit not documented."
+        },
+        {
+          "name": "voltage_radio_unit",
+          "type": "bcd",
+          "offset": 15,
+          "size": 2,
+          "digit_order": "reversed_bytes",
+          "transform": {
+            "scale": "0.01"
+          },
+          "unit": "V",
+          "verification": "verified",
+          "evidence": "Codec voltageRTU."
+        },
+        {
+          "name": "voltage_meter",
+          "type": "bcd",
+          "offset": 17,
+          "size": 2,
+          "digit_order": "reversed_bytes",
+          "transform": {
+            "scale": "0.01"
+          },
+          "unit": "V",
+          "verification": "verified",
+          "evidence": "Codec voltageMeter."
+        },
+        {
+          "name": "status_word",
+          "type": "uint",
+          "offset": 19,
+          "size": 2,
+          "endian": "little",
+          "verification": "verified",
+          "evidence": "Codec status."
+        },
+        {
+          "name": "status_bit_6",
+          "type": "bits",
+          "offset": 19,
+          "size": 2,
+          "endian": "little",
+          "bit_offset": 6,
+          "bit_length": 1,
+          "verification": "inferred",
+          "evidence": "Codec labels 1 as valveStatus Open, 0 as Closed on all frames. The decoder reports the bit; its operational meaning is decided downstream."
+        },
+        {
+          "name": "status_bit_8",
+          "type": "bits",
+          "offset": 19,
+          "size": 2,
+          "endian": "little",
+          "bit_offset": 8,
+          "bit_length": 1,
+          "verification": "inferred",
+          "evidence": "Codec labels 1 as leakageAlarm Leakage (on 88% of hourly frames of a bulk meter). The decoder reports the bit; whether it is a fault is decided downstream."
+        },
+        {
+          "name": "reverse_current_flow",
+          "type": "uint",
+          "offset": 21,
+          "size": 3,
+          "endian": "little",
+          "transform": {
+            "scale": "0.001"
+          },
+          "unit": null,
+          "verification": "verified"
+        },
+        {
+          "name": "reverse_total_flow",
+          "type": "uint",
+          "offset": 24,
+          "size": 4,
+          "endian": "little",
+          "transform": {
+            "scale": "0.1"
+          },
+          "unit": null,
+          "verification": "verified"
+        },
+        {
+          "name": "frame_time",
+          "type": "timestamp",
+          "offset": 28,
+          "size": 6,
+          "encoding": "bcd_datetime",
+          "layout": [
+            "second",
+            "minute",
+            "hour",
+            "day",
+            "month",
+            "year2"
+          ],
+          "year_base": 2000,
+          "semantics": "wall_clock",
+          "clock_source": "unknown",
+          "verification": "verified",
+          "evidence": "Equals codec timestamp on all frames; about +2 h from gateway reception, so local wall-clock time. Whether the meter or the radio unit sets this clock is not established."
+        },
+        {
+          "name": "check_byte",
+          "type": "bytes",
+          "offset": 34,
+          "size": 1,
+          "encoding": "hex",
+          "verification": "unverified",
+          "evidence": "Varies per frame. sum8, negated sum8, xor8, CRC-8/Maxim and the low byte of CRC-16/Modbus were tested over every contiguous byte range of the frame and none matched (best: 9 of 400 frames), so no integrity check is declared."
+        },
+        {
+          "name": "end_marker",
+          "type": "expect",
+          "offset": 35,
+          "hex": "16",
+          "on_failure": "reject_frame",
+          "verification": "verified"
+        }
+      ],
+      "outputs": [
+        {
+          "from": "total_flow",
+          "kind": "register_reading",
+          "measurement_type": "cumulative_volume",
+          "register_code": "forward",
+          "unit": null,
+          "unit_verification": "unverified",
+          "time": {
+            "basis": "timestamp_field",
+            "timestamp": "frame_time",
+            "verification": "verified"
+          }
+        },
+        {
+          "from": "reverse_total_flow",
+          "kind": "register_reading",
+          "measurement_type": "cumulative_volume",
+          "register_code": "reverse",
+          "unit": null,
+          "unit_verification": "unverified",
+          "time": {
+            "basis": "timestamp_field",
+            "timestamp": "frame_time",
+            "verification": "verified"
+          }
+        },
+        {
+          "from": "current_flow",
+          "kind": "measurement",
+          "measurement_type": "flow_rate",
+          "unit": null,
+          "unit_verification": "unverified",
+          "time": {
+            "basis": "timestamp_field",
+            "timestamp": "frame_time",
+            "verification": "verified"
+          }
+        },
+        {
+          "from": "voltage_meter",
+          "kind": "measurement",
+          "measurement_type": "battery_voltage",
+          "unit": "V",
+          "unit_verification": "verified",
+          "time": {
+            "basis": "timestamp_field",
+            "timestamp": "frame_time",
+            "verification": "verified"
+          }
+        },
+        {
+          "from": "status_bit_6",
+          "kind": "device_state",
+          "measurement_type": "status_flag_valve",
+          "verification": "inferred"
+        },
+        {
+          "from": "status_bit_8",
+          "kind": "device_state",
+          "measurement_type": "status_flag_leak",
+          "verification": "inferred"
+        },
+        {
+          "from": "meter_address",
+          "kind": "device_attribute",
+          "measurement_type": "meter_protocol_address"
+        }
+      ]
+    },
+    {
+      "id": "b.223",
+      "match": {
+        "fport": 223,
+        "length": {
+          "exact": 6
+        }
+      },
+      "verification": "unverified",
+      "description": "2,317 frames, none decoded by the codec ('Frame too short'). Pattern ff ff XX YY 00 ff. Bytes 2 and 3 behave like a signed RSSI and SNR, but this is a hypothesis only, so nothing is mapped.",
+      "fields": [
+        {
+          "name": "frame_bytes",
+          "type": "bytes",
+          "offset": 0,
+          "size": 6,
+          "encoding": "hex",
+          "verification": "unverified"
+        }
+      ],
+      "outputs": []
+    }
+  ]
+}

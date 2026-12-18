@@ -1,0 +1,129 @@
+{
+  "schema": "mdms.decoded-output/1.0",
+  "raw_message": {
+    "ref": {
+      "sample_file": "9cd9cb00000237d1-raw-history.json",
+      "record_id": "6760684ff15e71141bacb189"
+    },
+    "fport": 210,
+    "payload_hex": "d2a0e5c820d1370200006c2c",
+    "payload_length": 12,
+    "received_at": "2024-12-16T17:50:06.704558Z"
+  },
+  "decoder": {
+    "definition_key": "family-a.lorawan.app",
+    "version": "0.1.0-example",
+    "content_sha256": "9954105ec8ae8885f649e575c5b9868cae614c899622adc47d941b4d15dc1ba4"
+  },
+  "engine_version": "spec-check-harness (not the MDMS engine)",
+  "selection": {
+    "assignment_basis": null,
+    "frame_id": "a.210",
+    "discriminators": {}
+  },
+  "outcome": "ok",
+  "fields": [
+    {
+      "name": "reported_port",
+      "presence": "present",
+      "byte_range": [
+        0,
+        1
+      ],
+      "bit_range": null,
+      "raw_hex": "d2",
+      "unit": null,
+      "verification": "inferred",
+      "warnings": [],
+      "value": 210,
+      "raw_value": 210
+    },
+    {
+      "name": "sts_serial",
+      "presence": "present",
+      "byte_range": [
+        1,
+        5
+      ],
+      "bit_range": null,
+      "raw_hex": "a0e5c820",
+      "unit": null,
+      "verification": "inferred",
+      "warnings": [],
+      "value": 550036896,
+      "raw_value": 550036896
+    },
+    {
+      "name": "meter_serial",
+      "presence": "present",
+      "byte_range": [
+        5,
+        9
+      ],
+      "bit_range": null,
+      "raw_hex": "d1370200",
+      "unit": null,
+      "verification": "inferred",
+      "warnings": [],
+      "value": 145361,
+      "raw_value": 145361
+    },
+    {
+      "name": "unverified_9_10",
+      "presence": "present",
+      "byte_range": [
+        9,
+        11
+      ],
+      "bit_range": null,
+      "raw_hex": "006c",
+      "unit": null,
+      "verification": "unverified",
+      "warnings": [
+        "meaning_or_layout_unverified"
+      ],
+      "value": "006c",
+      "raw_value": "006c"
+    },
+    {
+      "name": "credit_amount_raw",
+      "presence": "present",
+      "byte_range": [
+        11,
+        12
+      ],
+      "bit_range": null,
+      "raw_hex": "2c",
+      "unit": null,
+      "verification": "unverified",
+      "warnings": [
+        "meaning_or_layout_unverified"
+      ],
+      "value": 44,
+      "raw_value": 44
+    }
+  ],
+  "timestamps": [],
+  "observations": [
+    {
+      "kind": "device_attribute",
+      "measurement_type": "reported_meter_serial",
+      "register_code": null,
+      "value": 145361,
+      "unit": null,
+      "unit_verification": null,
+      "source_field": "meter_serial",
+      "time": null,
+      "interval": null,
+      "verification": "inferred",
+      "warnings": []
+    }
+  ],
+  "unmapped_fields": [
+    "reported_port",
+    "sts_serial",
+    "unverified_9_10",
+    "credit_amount_raw"
+  ],
+  "warnings": []
+}

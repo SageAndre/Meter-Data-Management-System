@@ -1,0 +1,455 @@
+{
+  "schema": "mdms.decoded-output/1.0",
+  "raw_message": {
+    "ref": {
+      "sample_file": "004a7701240c08e0-raw-history.json",
+      "record_id": "690a69565f690aeff78fef76"
+    },
+    "fport": 2,
+    "payload_hex": "68202509000028c2b801000b000000730369030000000000000000000900230411250916",
+    "payload_length": 36,
+    "received_at": "2025-11-04T21:00:06.038526Z"
+  },
+  "decoder": {
+    "definition_key": "family-b.lorawan.bulk",
+    "version": "0.1.0-example",
+    "content_sha256": "188f054acc04da733a6c433f3a44d32978361b1561c9f19e5acb59d33d6fbdf4"
+  },
+  "engine_version": "spec-check-harness (not the MDMS engine)",
+  "selection": {
+    "assignment_basis": null,
+    "frame_id": "b.2.c2",
+    "discriminators": {
+      "function_code": 194
+    }
+  },
+  "outcome": "ok",
+  "fields": [
+    {
+      "name": "start_marker",
+      "presence": "present",
+      "byte_range": [
+        0,
+        1
+      ],
+      "bit_range": null,
+      "raw_hex": "68",
+      "unit": null,
+      "verification": "verified",
+      "warnings": [],
+      "value": true,
+      "raw_value": null
+    },
+    {
+      "name": "device_type_code",
+      "presence": "present",
+      "byte_range": [
+        1,
+        2
+      ],
+      "bit_range": null,
+      "raw_hex": "20",
+      "unit": null,
+      "verification": "unverified",
+      "warnings": [
+        "meaning_or_layout_unverified"
+      ],
+      "value": 32,
+      "raw_value": 32
+    },
+    {
+      "name": "meter_address",
+      "presence": "present",
+      "byte_range": [
+        2,
+        7
+      ],
+      "bit_range": null,
+      "raw_hex": "2509000028",
+      "unit": null,
+      "verification": "verified",
+      "warnings": [],
+      "value": "2509000028",
+      "raw_value": "2509000028"
+    },
+    {
+      "name": "function_code",
+      "presence": "present",
+      "byte_range": [
+        7,
+        8
+      ],
+      "bit_range": null,
+      "raw_hex": "c2",
+      "unit": null,
+      "verification": "verified",
+      "warnings": [],
+      "value": 194,
+      "raw_value": 194
+    },
+    {
+      "name": "current_flow",
+      "presence": "present",
+      "byte_range": [
+        8,
+        11
+      ],
+      "bit_range": null,
+      "raw_hex": "b80100",
+      "unit": null,
+      "verification": "verified",
+      "warnings": [],
+      "value": "0.44",
+      "raw_value": 440,
+      "transform": {
+        "scale": "0.001"
+      }
+    },
+    {
+      "name": "total_flow",
+      "presence": "present",
+      "byte_range": [
+        11,
+        15
+      ],
+      "bit_range": null,
+      "raw_hex": "0b000000",
+      "unit": null,
+      "verification": "verified",
+      "warnings": [],
+      "value": "1.1",
+      "raw_value": 11,
+      "transform": {
+        "scale": "0.1"
+      }
+    },
+    {
+      "name": "voltage_radio_unit",
+      "presence": "present",
+      "byte_range": [
+        15,
+        17
+      ],
+      "bit_range": null,
+      "raw_hex": "7303",
+      "unit": "V",
+      "verification": "verified",
+      "warnings": [],
+      "value": "3.73",
+      "raw_value": "0373",
+      "transform": {
+        "scale": "0.01"
+      }
+    },
+    {
+      "name": "voltage_meter",
+      "presence": "present",
+      "byte_range": [
+        17,
+        19
+      ],
+      "bit_range": null,
+      "raw_hex": "6903",
+      "unit": "V",
+      "verification": "verified",
+      "warnings": [],
+      "value": "3.69",
+      "raw_value": "0369",
+      "transform": {
+        "scale": "0.01"
+      }
+    },
+    {
+      "name": "status_word",
+      "presence": "present",
+      "byte_range": [
+        19,
+        21
+      ],
+      "bit_range": null,
+      "raw_hex": "0000",
+      "unit": null,
+      "verification": "verified",
+      "warnings": [],
+      "value": 0,
+      "raw_value": 0
+    },
+    {
+      "name": "status_bit_6",
+      "presence": "present",
+      "byte_range": [
+        19,
+        21
+      ],
+      "bit_range": [
+        6,
+        1
+      ],
+      "raw_hex": "0000",
+      "unit": null,
+      "verification": "inferred",
+      "warnings": [],
+      "value": 0,
+      "raw_value": 0
+    },
+    {
+      "name": "status_bit_8",
+      "presence": "present",
+      "byte_range": [
+        19,
+        21
+      ],
+      "bit_range": [
+        8,
+        1
+      ],
+      "raw_hex": "0000",
+      "unit": null,
+      "verification": "inferred",
+      "warnings": [],
+      "value": 0,
+      "raw_value": 0
+    },
+    {
+      "name": "reverse_current_flow",
+      "presence": "present",
+      "byte_range": [
+        21,
+        24
+      ],
+      "bit_range": null,
+      "raw_hex": "000000",
+      "unit": null,
+      "verification": "verified",
+      "warnings": [],
+      "value": "0",
+      "raw_value": 0,
+      "transform": {
+        "scale": "0.001"
+      }
+    },
+    {
+      "name": "reverse_total_flow",
+      "presence": "present",
+      "byte_range": [
+        24,
+        28
+      ],
+      "bit_range": null,
+      "raw_hex": "00000000",
+      "unit": null,
+      "verification": "verified",
+      "warnings": [],
+      "value": "0",
+      "raw_value": 0,
+      "transform": {
+        "scale": "0.1"
+      }
+    },
+    {
+      "name": "frame_time",
+      "presence": "present",
+      "byte_range": [
+        28,
+        34
+      ],
+      "bit_range": null,
+      "raw_hex": "090023041125",
+      "unit": null,
+      "verification": "verified",
+      "warnings": [],
+      "value": "2025-11-04T23:00:09",
+      "raw_value": "090023041125"
+    },
+    {
+      "name": "check_byte",
+      "presence": "present",
+      "byte_range": [
+        34,
+        35
+      ],
+      "bit_range": null,
+      "raw_hex": "09",
+      "unit": null,
+      "verification": "unverified",
+      "warnings": [
+        "meaning_or_layout_unverified"
+      ],
+      "value": "09",
+      "raw_value": "09"
+    },
+    {
+      "name": "end_marker",
+      "presence": "present",
+      "byte_range": [
+        35,
+        36
+      ],
+      "bit_range": null,
+      "raw_hex": "16",
+      "unit": null,
+      "verification": "verified",
+      "warnings": [],
+      "value": true,
+      "raw_value": null
+    }
+  ],
+  "timestamps": [
+    {
+      "field": "frame_time",
+      "encoding": "bcd_datetime",
+      "raw_hex": "090023041125",
+      "raw_value": "090023041125",
+      "parsed_wall_clock": "2025-11-04T23:00:09",
+      "semantics": "wall_clock",
+      "clock_source": "unknown",
+      "normalization": {
+        "convention": {
+          "kind": "fixed_offset",
+          "value": "+02:00",
+          "source": "meter_model_default",
+          "status": "proposed"
+        },
+        "utc_candidate": "2025-11-04T21:00:09Z",
+        "conversion_status": "converted",
+        "reference_time": "2025-11-04T21:00:06.038526Z",
+        "deviation_seconds": 2.961,
+        "quality_flags": [],
+        "policy_version": "clock_validity/v1 (example: |deviation| > 48 h)"
+      }
+    }
+  ],
+  "observations": [
+    {
+      "kind": "register_reading",
+      "measurement_type": "cumulative_volume",
+      "register_code": "forward",
+      "value": "1.1",
+      "unit": null,
+      "unit_verification": "unverified",
+      "source_field": "total_flow",
+      "time": {
+        "basis": "timestamp_field",
+        "verification": "verified",
+        "timestamp_field": "frame_time",
+        "derivation": null,
+        "utc_candidate": "2025-11-04T21:00:09Z"
+      },
+      "interval": null,
+      "verification": "verified",
+      "warnings": [
+        "unit_unverified"
+      ]
+    },
+    {
+      "kind": "register_reading",
+      "measurement_type": "cumulative_volume",
+      "register_code": "reverse",
+      "value": "0",
+      "unit": null,
+      "unit_verification": "unverified",
+      "source_field": "reverse_total_flow",
+      "time": {
+        "basis": "timestamp_field",
+        "verification": "verified",
+        "timestamp_field": "frame_time",
+        "derivation": null,
+        "utc_candidate": "2025-11-04T21:00:09Z"
+      },
+      "interval": null,
+      "verification": "verified",
+      "warnings": [
+        "unit_unverified"
+      ]
+    },
+    {
+      "kind": "measurement",
+      "measurement_type": "flow_rate",
+      "register_code": null,
+      "value": "0.44",
+      "unit": null,
+      "unit_verification": "unverified",
+      "source_field": "current_flow",
+      "time": {
+        "basis": "timestamp_field",
+        "verification": "verified",
+        "timestamp_field": "frame_time",
+        "derivation": null,
+        "utc_candidate": "2025-11-04T21:00:09Z"
+      },
+      "interval": null,
+      "verification": "verified",
+      "warnings": [
+        "unit_unverified"
+      ]
+    },
+    {
+      "kind": "measurement",
+      "measurement_type": "battery_voltage",
+      "register_code": null,
+      "value": "3.69",
+      "unit": "V",
+      "unit_verification": "verified",
+      "source_field": "voltage_meter",
+      "time": {
+        "basis": "timestamp_field",
+        "verification": "verified",
+        "timestamp_field": "frame_time",
+        "derivation": null,
+        "utc_candidate": "2025-11-04T21:00:09Z"
+      },
+      "interval": null,
+      "verification": "verified",
+      "warnings": []
+    },
+    {
+      "kind": "device_state",
+      "measurement_type": "status_flag_valve",
+      "register_code": null,
+      "value": 0,
+      "unit": null,
+      "unit_verification": null,
+      "source_field": "status_bit_6",
+      "time": null,
+      "interval": null,
+      "verification": "inferred",
+      "warnings": []
+    },
+    {
+      "kind": "device_state",
+      "measurement_type": "status_flag_leak",
+      "register_code": null,
+      "value": 0,
+      "unit": null,
+      "unit_verification": null,
+      "source_field": "status_bit_8",
+      "time": null,
+      "interval": null,
+      "verification": "inferred",
+      "warnings": []
+    },
+    {
+      "kind": "device_attribute",
+      "measurement_type": "meter_protocol_address",
+      "register_code": null,
+      "value": "2509000028",
+      "unit": null,
+      "unit_verification": null,
+      "source_field": "meter_address",
+      "time": null,
+      "interval": null,
+      "verification": "verified",
+      "warnings": []
+    }
+  ],
+  "unmapped_fields": [
+    "device_type_code",
+    "function_code",
+    "voltage_radio_unit",
+    "status_word",
+    "reverse_current_flow",
+    "frame_time",
+    "check_byte"
+  ],
+  "warnings": []
+}

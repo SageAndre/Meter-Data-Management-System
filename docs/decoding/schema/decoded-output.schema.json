@@ -1,0 +1,365 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mdms.example/schemas/decoded-output/1.0",
+  "title": "MDMS decoded output, format 1.0",
+  "description": "What the generic engine produces for one raw message, plus the separate timestamp-normalization block. A decoded observation is not an accepted meter reading.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "raw_message",
+    "decoder",
+    "engine_version",
+    "outcome",
+    "fields",
+    "observations",
+    "warnings"
+  ],
+  "properties": {
+    "schema": {
+      "const": "mdms.decoded-output/1.0"
+    },
+    "raw_message": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ref",
+        "fport",
+        "payload_hex",
+        "payload_length"
+      ],
+      "properties": {
+        "ref": {
+          "type": "object",
+          "description": "raw_message id and received_at, or for worked examples the sample file and record id."
+        },
+        "fport": {
+          "type": "integer"
+        },
+        "payload_hex": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{2})*$"
+        },
+        "payload_length": {
+          "type": "integer"
+        },
+        "received_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "decoder": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "definition_key": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "content_sha256": {
+          "type": "string"
+        }
+      }
+    },
+    "engine_version": {
+      "type": "string"
+    },
+    "selection": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "assignment_basis": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "frame_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "discriminators": {
+          "type": "object"
+        },
+        "candidates": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "outcome": {
+      "enum": [
+        "ok",
+        "partial",
+        "failed",
+        "no_decoder",
+        "no_frame",
+        "ambiguous_decoder",
+        "ambiguous_frame",
+        "pending_resolution",
+        "limit_exceeded"
+      ]
+    },
+    "fields": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "presence",
+          "verification"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "presence": {
+            "enum": [
+              "present",
+              "missing_indicator",
+              "absent_condition_false",
+              "absent_short_payload",
+              "invalid"
+            ]
+          },
+          "value": {},
+          "byte_range": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "bit_range": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "description": "[bit_offset, bit_length] for bits; [[mantissa offset, length], [exponent offset, length]] for mantissa_exponent."
+          },
+          "raw_hex": {
+            "type": "string"
+          },
+          "raw_value": {},
+          "transform": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "unit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "verification": {
+            "enum": [
+              "verified",
+              "inferred",
+              "unverified"
+            ]
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "timestamps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "field",
+          "raw_hex",
+          "parsed_wall_clock",
+          "semantics",
+          "clock_source"
+        ],
+        "properties": {
+          "field": {
+            "type": "string"
+          },
+          "encoding": {
+            "type": "string"
+          },
+          "raw_hex": {
+            "type": "string"
+          },
+          "raw_value": {},
+          "parsed_wall_clock": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "semantics": {
+            "enum": [
+              "utc_instant",
+              "wall_clock",
+              "unknown"
+            ]
+          },
+          "clock_source": {
+            "enum": [
+              "meter",
+              "communication_device",
+              "unknown"
+            ]
+          },
+          "normalization": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "Written by the separate normalization step, never by the decoder.",
+            "additionalProperties": false,
+            "properties": {
+              "convention": {
+                "type": "object"
+              },
+              "utc_candidate": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "conversion_status": {
+                "enum": [
+                  "converted",
+                  "convention_unknown",
+                  "ambiguous_local_time",
+                  "nonexistent_local_time",
+                  "not_applicable"
+                ]
+              },
+              "reference_time": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "deviation_seconds": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "quality_flags": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "policy_version": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "observations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "measurement_type",
+          "source_field",
+          "verification"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "measurement_type": {
+            "type": "string"
+          },
+          "register_code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "value": {},
+          "unit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "unit_verification": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source_field": {
+            "type": "string"
+          },
+          "time": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "interval": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "verification": {
+            "enum": [
+              "verified",
+              "inferred",
+              "unverified"
+            ]
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "unmapped_fields": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "schema": "mdms.decoded-output/1.0",
+  "raw_message": {
+    "ref": {
+      "sample_file": "004a7701240c08e0-raw-history.json",
+      "record_id": "690a695f5f690aeff78fef7d"
+    },
+    "fport": 223,
+    "payload_hex": "ffff950400ff",
+    "payload_length": 6,
+    "received_at": "2025-11-04T21:00:14.782237Z"
+  },
+  "decoder": {
+    "definition_key": "family-b.lorawan.bulk",
+    "version": "0.1.0-example",
+    "content_sha256": "188f054acc04da733a6c433f3a44d32978361b1561c9f19e5acb59d33d6fbdf4"
+  },
+  "engine_version": "spec-check-harness (not the MDMS engine)",
+  "selection": {
+    "assignment_basis": null,
+    "frame_id": "b.223",
+    "discriminators": {}
+  },
+  "outcome": "ok",
+  "fields": [
+    {
+      "name": "frame_bytes",
+      "presence": "present",
+      "byte_range": [
+        0,
+        6
+      ],
+      "bit_range": null,
+      "raw_hex": "ffff950400ff",
+      "unit": null,
+      "verification": "unverified",
+      "warnings": [
+        "meaning_or_layout_unverified"
+      ],
+      "value": "ffff950400ff",
+      "raw_value": "ffff950400ff"
+    }
+  ],
+  "timestamps": [],
+  "observations": [],
+  "unmapped_fields": [
+    "frame_bytes"
+  ],
+  "warnings": []
+}

@@ -1,0 +1,94 @@
+{
+  "suite": "family-b.example",
+  "suite_revision": 1,
+  "status": "draft",
+  "vectors": [
+    {
+      "id": "b-2-c2",
+      "revision": 1,
+      "description": "Real sample, frame b.2.c2",
+      "source": {
+        "kind": "real_sample",
+        "file": "004a7701240c08e0-raw-history.json",
+        "record_id": "690a69565f690aeff78fef76",
+        "received_at": "2025-11-04T21:00:06.038526Z"
+      },
+      "input": {
+        "fport": 2,
+        "payload_hex": "68202509000028c2b801000b000000730369030000000000000000000900230411250916",
+        "context": {
+          "clock_convention": {
+            "kind": "fixed_offset",
+            "value": "+02:00",
+            "source": "meter_model_default",
+            "status": "proposed"
+          },
+          "reference_time": "2025-11-04T21:00:06.038526Z"
+        }
+      },
+      "expected": {
+        "outcome": "ok",
+        "frame_id": "b.2.c2",
+        "fields": {
+          "meter_address": "2509000028",
+          "function_code": 194,
+          "current_flow": "0.44",
+          "total_flow": "1.1",
+          "voltage_radio_unit": "3.73",
+          "voltage_meter": "3.69",
+          "status_word": 0,
+          "status_bit_6": 0,
+          "status_bit_8": 0,
+          "reverse_current_flow": "0",
+          "reverse_total_flow": "0",
+          "frame_time": "2025-11-04T23:00:09"
+        },
+        "timestamps": {
+          "frame_time": {
+            "parsed_wall_clock": "2025-11-04T23:00:09",
+            "utc_candidate": "2025-11-04T21:00:09Z",
+            "quality_flags": []
+          }
+        }
+      },
+      "verification": {
+        "status": "partially_verified",
+        "basis": "Verified and inferred fields asserted only. Verified fields match the network-server codec on every sample of the frame; inferred fields rest on physical consistency. Unverified fields: device_type_code, check_byte"
+      }
+    },
+    {
+      "id": "b-223",
+      "revision": 1,
+      "description": "Real sample, frame b.223",
+      "source": {
+        "kind": "real_sample",
+        "file": "004a7701240c08e0-raw-history.json",
+        "record_id": "690a695f5f690aeff78fef7d",
+        "received_at": "2025-11-04T21:00:14.782237Z"
+      },
+      "input": {
+        "fport": 223,
+        "payload_hex": "ffff950400ff",
+        "context": {
+          "clock_convention": {
+            "kind": "fixed_offset",
+            "value": "+02:00",
+            "source": "meter_model_default",
+            "status": "proposed"
+          },
+          "reference_time": "2025-11-04T21:00:14.782237Z"
+        }
+      },
+      "expected": {
+        "outcome": "ok",
+        "frame_id": "b.223",
+        "fields": {},
+        "timestamps": {}
+      },
+      "verification": {
+        "status": "partially_verified",
+        "basis": "Verified and inferred fields asserted only. Verified fields match the network-server codec on every sample of the frame; inferred fields rest on physical consistency. Unverified fields: frame_bytes"
+      }
+    }
+  ]
+}

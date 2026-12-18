@@ -1,0 +1,1004 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mdms.example/schemas/decoder-definition/1.0",
+  "title": "MDMS decoder version content, format 1.0",
+  "description": "The immutable content of one decoder_version. Structural validation only; semantic validation rules are in the specification, section 4.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format_version",
+    "definition",
+    "version",
+    "frames"
+  ],
+  "properties": {
+    "format_version": {
+      "const": "1.0"
+    },
+    "definition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "name",
+        "payload_protocol"
+      ],
+      "properties": {
+        "key": {
+          "$ref": "#/$defs/key"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "manufacturer_ref": {
+          "$ref": "#/$defs/key"
+        },
+        "payload_protocol": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "key"
+          ],
+          "properties": {
+            "key": {
+              "$ref": "#/$defs/key"
+            },
+            "versions": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 32
+              },
+              "maxItems": 64
+            }
+          }
+        }
+      }
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.-]+)?$"
+    },
+    "notes": {
+      "type": "string",
+      "maxLength": 4000
+    },
+    "limits": {
+      "$ref": "#/$defs/limits"
+    },
+    "identification": {
+      "type": "array",
+      "maxItems": 32,
+      "items": {
+        "$ref": "#/$defs/identification"
+      }
+    },
+    "frames": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 128,
+      "items": {
+        "$ref": "#/$defs/frame"
+      }
+    }
+  },
+  "$defs": {
+    "key": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+    },
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,63}$"
+    },
+    "decimal": {
+      "type": "string",
+      "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+      "maxLength": 40
+    },
+    "hex": {
+      "type": "string",
+      "pattern": "^([0-9a-f]{2}){1,64}$"
+    },
+    "offset": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 255
+    },
+    "verification": {
+      "enum": [
+        "verified",
+        "inferred",
+        "unverified"
+      ]
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "May only tighten the engine limits in section 3.3, never loosen them.",
+      "properties": {
+        "max_payload_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 512
+        },
+        "max_array_count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 256
+        },
+        "max_repeat_records": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        },
+        "max_values": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4096
+        }
+      }
+    },
+    "selector": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "fport": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "minItems": 1,
+          "maxItems": 64
+        }
+      }
+    },
+    "length_rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "exact": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 512
+        },
+        "min": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 512
+        },
+        "max": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 512
+        }
+      }
+    },
+    "identification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "applies_to",
+        "fields"
+      ],
+      "description": "Limited stage run before frame selection. Fields may only be uint, int, bits, bytes or expect, at fixed offsets.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/key"
+        },
+        "applies_to": {
+          "$ref": "#/$defs/selector"
+        },
+        "fields": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "items": {
+            "allOf": [
+              {
+                "$ref": "#/$defs/field"
+              }
+            ],
+            "properties": {
+              "type": {
+                "enum": [
+                  "uint",
+                  "int",
+                  "bits",
+                  "bytes",
+                  "expect"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "frame": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "match",
+        "fields"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/key"
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "verification": {
+          "$ref": "#/$defs/verification"
+        },
+        "match": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "fport"
+          ],
+          "properties": {
+            "fport": {
+              "oneOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 255
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 255
+                  },
+                  "minItems": 1,
+                  "maxItems": 8,
+                  "uniqueItems": true
+                }
+              ]
+            },
+            "discriminators": {
+              "type": "object",
+              "maxProperties": 4,
+              "additionalProperties": {
+                "type": [
+                  "integer",
+                  "string"
+                ]
+              }
+            },
+            "length": {
+              "$ref": "#/$defs/length_rule"
+            }
+          }
+        },
+        "fields": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 256,
+          "items": {
+            "$ref": "#/$defs/field"
+          }
+        },
+        "outputs": {
+          "type": "array",
+          "maxItems": 256,
+          "items": {
+            "$ref": "#/$defs/output"
+          }
+        }
+      }
+    },
+    "condition": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "maxProperties": 3,
+      "properties": {
+        "field": {
+          "$ref": "#/$defs/name"
+        },
+        "op": {
+          "enum": [
+            "eq",
+            "ne",
+            "in",
+            "lt",
+            "le",
+            "gt",
+            "ge",
+            "bit_set",
+            "bit_clear",
+            "present"
+          ]
+        },
+        "value": {
+          "type": [
+            "integer",
+            "string",
+            "array"
+          ]
+        },
+        "all": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/condition"
+          },
+          "minItems": 1,
+          "maxItems": 8
+        },
+        "any": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/condition"
+          },
+          "minItems": 1,
+          "maxItems": 8
+        }
+      }
+    },
+    "transform": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "scale": {
+          "$ref": "#/$defs/decimal"
+        },
+        "add": {
+          "$ref": "#/$defs/decimal"
+        }
+      }
+    },
+    "field": {
+      "type": "object",
+      "required": [
+        "name",
+        "type"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/name"
+        },
+        "type": {
+          "enum": [
+            "uint",
+            "int",
+            "bits",
+            "bcd",
+            "bytes",
+            "mantissa_exponent",
+            "array",
+            "repeat",
+            "timestamp",
+            "expect",
+            "checksum"
+          ]
+        },
+        "offset": {
+          "$ref": "#/$defs/offset"
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        },
+        "endian": {
+          "enum": [
+            "little",
+            "big"
+          ]
+        },
+        "bit_offset": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 511
+        },
+        "bit_length": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        },
+        "signed": {
+          "type": "boolean"
+        },
+        "digit_order": {
+          "enum": [
+            "as_stored",
+            "reversed_bytes"
+          ]
+        },
+        "encoding": {
+          "enum": [
+            "hex",
+            "ascii",
+            "epoch_seconds",
+            "bcd_datetime"
+          ]
+        },
+        "mantissa_bits": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 32
+            }
+          ],
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "exponent_bits": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 8
+            }
+          ],
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "base": {
+          "enum": [
+            2,
+            10
+          ]
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 256
+        },
+        "count_field": {
+          "$ref": "#/$defs/name"
+        },
+        "stride": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        },
+        "element": {
+          "$ref": "#/$defs/element"
+        },
+        "record_size": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 128
+        },
+        "record": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/field"
+          },
+          "minItems": 1,
+          "maxItems": 32
+        },
+        "max_records": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        },
+        "epoch": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}$"
+        },
+        "semantics": {
+          "enum": [
+            "utc_instant",
+            "wall_clock",
+            "unknown"
+          ]
+        },
+        "layout": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "second",
+              "minute",
+              "hour",
+              "day",
+              "month",
+              "year2",
+              "year4"
+            ]
+          },
+          "minItems": 3,
+          "maxItems": 7
+        },
+        "year_base": {
+          "type": "integer",
+          "minimum": 1900,
+          "maximum": 2100
+        },
+        "clock_source": {
+          "enum": [
+            "meter",
+            "communication_device",
+            "unknown"
+          ]
+        },
+        "hex": {
+          "$ref": "#/$defs/hex"
+        },
+        "algorithm": {
+          "enum": [
+            "sum8",
+            "xor8",
+            "crc8_maxim",
+            "crc16_modbus",
+            "crc16_ccitt"
+          ]
+        },
+        "range": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "$ref": "#/$defs/offset"
+            },
+            {
+              "$ref": "#/$defs/offset"
+            }
+          ],
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "transform": {
+          "$ref": "#/$defs/transform"
+        },
+        "enum": {
+          "type": "object",
+          "maxProperties": 256,
+          "additionalProperties": {
+            "type": "string",
+            "maxLength": 64
+          }
+        },
+        "missing_values": {
+          "type": "array",
+          "items": {
+            "type": [
+              "integer",
+              "string"
+            ]
+          },
+          "maxItems": 8
+        },
+        "when": {
+          "$ref": "#/$defs/condition"
+        },
+        "unit": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 16
+        },
+        "verification": {
+          "$ref": "#/$defs/verification"
+        },
+        "evidence": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "on_failure": {
+          "enum": [
+            "warn",
+            "reject_frame"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "enum": [
+                  "uint",
+                  "int"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "offset",
+              "size",
+              "endian"
+            ],
+            "properties": {
+              "size": {
+                "maximum": 8
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "bits"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "offset",
+              "size",
+              "endian",
+              "bit_offset",
+              "bit_length"
+            ],
+            "properties": {
+              "size": {
+                "maximum": 8
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "bcd"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "offset",
+              "size",
+              "digit_order"
+            ],
+            "properties": {
+              "size": {
+                "maximum": 16
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "bytes"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "offset",
+              "size",
+              "encoding"
+            ],
+            "properties": {
+              "encoding": {
+                "enum": [
+                  "hex",
+                  "ascii"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "mantissa_exponent"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "offset",
+              "size",
+              "endian",
+              "mantissa_bits",
+              "exponent_bits",
+              "base"
+            ],
+            "properties": {
+              "size": {
+                "maximum": 8
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "array"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "offset",
+              "count",
+              "stride",
+              "element"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "repeat"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "offset",
+              "record_size",
+              "record",
+              "max_records"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "timestamp"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "offset",
+              "encoding",
+              "semantics",
+              "clock_source"
+            ],
+            "properties": {
+              "encoding": {
+                "enum": [
+                  "epoch_seconds",
+                  "bcd_datetime"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "expect"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "offset",
+              "hex"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "checksum"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "offset",
+              "algorithm",
+              "range"
+            ]
+          }
+        }
+      ]
+    },
+    "element": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type"
+      ],
+      "description": "An array element: a field without a name or offset; offsets inside it are relative to the element start.",
+      "properties": {
+        "type": {
+          "enum": [
+            "uint",
+            "int",
+            "bits",
+            "bcd",
+            "mantissa_exponent"
+          ]
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8
+        },
+        "endian": {
+          "enum": [
+            "little",
+            "big"
+          ]
+        },
+        "bit_offset": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 63
+        },
+        "bit_length": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        },
+        "signed": {
+          "type": "boolean"
+        },
+        "digit_order": {
+          "enum": [
+            "as_stored",
+            "reversed_bytes"
+          ]
+        },
+        "mantissa_bits": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "exponent_bits": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "base": {
+          "enum": [
+            2,
+            10
+          ]
+        },
+        "transform": {
+          "$ref": "#/$defs/transform"
+        },
+        "missing_values": {
+          "type": "array",
+          "items": {
+            "type": [
+              "integer",
+              "string"
+            ]
+          },
+          "maxItems": 8
+        }
+      }
+    },
+    "output": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "from",
+        "kind",
+        "measurement_type"
+      ],
+      "properties": {
+        "from": {
+          "$ref": "#/$defs/name"
+        },
+        "kind": {
+          "enum": [
+            "register_reading",
+            "interval_series",
+            "measurement",
+            "device_state",
+            "device_attribute",
+            "counter"
+          ]
+        },
+        "measurement_type": {
+          "$ref": "#/$defs/key"
+        },
+        "register_code": {
+          "$ref": "#/$defs/key"
+        },
+        "unit": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 16
+        },
+        "unit_verification": {
+          "$ref": "#/$defs/verification"
+        },
+        "time": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "basis"
+          ],
+          "properties": {
+            "basis": {
+              "enum": [
+                "timestamp_field",
+                "derived_from_timestamp",
+                "reception",
+                "none"
+              ]
+            },
+            "timestamp": {
+              "$ref": "#/$defs/name"
+            },
+            "derivation": {
+              "enum": [
+                "start_of_local_day",
+                "floor_hour"
+              ]
+            },
+            "verification": {
+              "$ref": "#/$defs/verification"
+            }
+          }
+        },
+        "interval": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "duration",
+            "anchor"
+          ],
+          "properties": {
+            "duration": {
+              "enum": [
+                "PT15M",
+                "PT30M",
+                "PT1H",
+                "P1D"
+              ]
+            },
+            "anchor": {
+              "enum": [
+                "unknown",
+                "first_element_ends_at_time",
+                "last_element_ends_at_time"
+              ]
+            },
+            "verification": {
+              "$ref": "#/$defs/verification"
+            }
+          }
+        },
+        "verification": {
+          "$ref": "#/$defs/verification"
+        }
+      }
+    }
+  }
+}

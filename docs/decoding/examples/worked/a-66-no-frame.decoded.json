@@ -1,0 +1,30 @@
+{
+  "schema": "mdms.decoded-output/1.0",
+  "raw_message": {
+    "ref": {
+      "sample_file": "9cd9cb00000237d1-raw-history.json",
+      "record_id": "68bace1f7a351e7f64031701"
+    },
+    "fport": 66,
+    "payload_hex": "0213000000e803100ec7d8ba680a261a005e2a1a00",
+    "payload_length": 21,
+    "received_at": "2025-09-05T11:48:47.413638Z"
+  },
+  "decoder": {
+    "definition_key": "family-a.lorawan.app",
+    "version": "0.1.0-example",
+    "content_sha256": "9954105ec8ae8885f649e575c5b9868cae614c899622adc47d941b4d15dc1ba4"
+  },
+  "engine_version": "spec-check-harness (not the MDMS engine)",
+  "selection": {
+    "assignment_basis": null,
+    "frame_id": null,
+    "discriminators": {}
+  },
+  "outcome": "no_frame",
+  "fields": [],
+  "timestamps": [],
+  "observations": [],
+  "unmapped_fields": [],
+  "warnings": []
+}

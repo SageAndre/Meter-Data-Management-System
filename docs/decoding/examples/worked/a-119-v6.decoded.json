@@ -1,0 +1,256 @@
+{
+  "schema": "mdms.decoded-output/1.0",
+  "raw_message": {
+    "ref": {
+      "sample_file": "9cd9cb00000237d1-raw-history.json",
+      "record_id": "6abe5c5943cb367a1e1bd4bc"
+    },
+    "fport": 119,
+    "payload_hex": "06b870be6adb0d976405ad8b2419110e1a405ca9266a4c4856dca596e9194904b3a0190000",
+    "payload_length": 37,
+    "received_at": "2026-10-01T13:12:57.113211Z"
+  },
+  "decoder": {
+    "definition_key": "family-a.lorawan.app",
+    "version": "0.1.0-example",
+    "content_sha256": "9954105ec8ae8885f649e575c5b9868cae614c899622adc47d941b4d15dc1ba4"
+  },
+  "engine_version": "spec-check-harness (not the MDMS engine)",
+  "selection": {
+    "assignment_basis": null,
+    "frame_id": "a.119.v6",
+    "discriminators": {
+      "protocol_version": 6
+    }
+  },
+  "outcome": "ok",
+  "fields": [
+    {
+      "name": "protocol_version",
+      "presence": "present",
+      "byte_range": [
+        0,
+        1
+      ],
+      "bit_range": null,
+      "raw_hex": "06",
+      "unit": null,
+      "verification": "verified",
+      "warnings": [],
+      "value": 6,
+      "raw_value": 6
+    },
+    {
+      "name": "device_time",
+      "presence": "present",
+      "byte_range": [
+        1,
+        5
+      ],
+      "bit_range": null,
+      "raw_hex": "b870be6a",
+      "unit": null,
+      "verification": "inferred",
+      "warnings": [],
+      "value": "2026-10-01T14:39:52",
+      "raw_value": 1790865592
+    },
+    {
+      "name": "cpu_hw_address",
+      "presence": "present",
+      "byte_range": [
+        5,
+        13
+      ],
+      "bit_range": null,
+      "raw_hex": "db0d976405ad8b24",
+      "unit": null,
+      "verification": "inferred",
+      "warnings": [],
+      "value": "db0d976405ad8b24",
+      "raw_value": "db0d976405ad8b24"
+    },
+    {
+      "name": "firmware_hw_version",
+      "presence": "present",
+      "byte_range": [
+        13,
+        14
+      ],
+      "bit_range": null,
+      "raw_hex": "19",
+      "unit": null,
+      "verification": "inferred",
+      "warnings": [],
+      "value": 25,
+      "raw_value": 25
+    },
+    {
+      "name": "firmware_version",
+      "presence": "present",
+      "byte_range": [
+        14,
+        15
+      ],
+      "bit_range": null,
+      "raw_hex": "11",
+      "unit": null,
+      "verification": "inferred",
+      "warnings": [],
+      "value": 17,
+      "raw_value": 17
+    },
+    {
+      "name": "firmware_revision",
+      "presence": "present",
+      "byte_range": [
+        15,
+        16
+      ],
+      "bit_range": null,
+      "raw_hex": "0e",
+      "unit": null,
+      "verification": "inferred",
+      "warnings": [],
+      "value": 14,
+      "raw_value": 14
+    },
+    {
+      "name": "firmware_subversion",
+      "presence": "present",
+      "byte_range": [
+        16,
+        17
+      ],
+      "bit_range": null,
+      "raw_hex": "1a",
+      "unit": null,
+      "verification": "inferred",
+      "warnings": [],
+      "value": 26,
+      "raw_value": 26
+    },
+    {
+      "name": "restart_reason_code",
+      "presence": "present",
+      "byte_range": [
+        17,
+        18
+      ],
+      "bit_range": null,
+      "raw_hex": "40",
+      "unit": null,
+      "verification": "inferred",
+      "warnings": [],
+      "value": 64,
+      "raw_value": 64
+    },
+    {
+      "name": "compile_time",
+      "presence": "present",
+      "byte_range": [
+        18,
+        22
+      ],
+      "bit_range": null,
+      "raw_hex": "5ca9266a",
+      "unit": null,
+      "verification": "inferred",
+      "warnings": [],
+      "value": "2026-06-08T11:37:00",
+      "raw_value": 1780918620
+    },
+    {
+      "name": "unverified_22_36",
+      "presence": "present",
+      "byte_range": [
+        22,
+        37
+      ],
+      "bit_range": null,
+      "raw_hex": "4c4856dca596e9194904b3a0190000",
+      "unit": null,
+      "verification": "unverified",
+      "warnings": [
+        "meaning_or_layout_unverified"
+      ],
+      "value": "4c4856dca596e9194904b3a0190000",
+      "raw_value": "4c4856dca596e9194904b3a0190000"
+    }
+  ],
+  "timestamps": [
+    {
+      "field": "device_time",
+      "encoding": "epoch_seconds",
+      "raw_hex": "b870be6a",
+      "raw_value": 1790865592,
+      "parsed_wall_clock": "2026-10-01T14:39:52",
+      "semantics": "wall_clock",
+      "clock_source": "meter",
+      "normalization": {
+        "convention": {
+          "kind": "fixed_offset",
+          "value": "+02:00",
+          "source": "meter_model_default",
+          "status": "proposed"
+        },
+        "utc_candidate": "2026-10-01T12:39:52Z",
+        "conversion_status": "converted",
+        "reference_time": "2026-10-01T13:12:57.113211Z",
+        "deviation_seconds": -1985.113,
+        "quality_flags": [],
+        "policy_version": "clock_validity/v1 (example: |deviation| > 48 h)"
+      }
+    },
+    {
+      "field": "compile_time",
+      "encoding": "epoch_seconds",
+      "raw_hex": "5ca9266a",
+      "raw_value": 1780918620,
+      "parsed_wall_clock": "2026-06-08T11:37:00",
+      "semantics": "unknown",
+      "clock_source": "meter",
+      "normalization": {
+        "convention": {
+          "kind": "unknown",
+          "source": "definition semantics unknown"
+        },
+        "utc_candidate": null,
+        "conversion_status": "convention_unknown",
+        "reference_time": "2026-10-01T13:12:57.113211+00:00",
+        "deviation_seconds": null,
+        "quality_flags": [
+          "clock_convention_unknown"
+        ],
+        "policy_version": null
+      }
+    }
+  ],
+  "observations": [
+    {
+      "kind": "device_attribute",
+      "measurement_type": "firmware_version",
+      "register_code": null,
+      "value": 17,
+      "unit": null,
+      "unit_verification": null,
+      "source_field": "firmware_version",
+      "time": null,
+      "interval": null,
+      "verification": "inferred",
+      "warnings": []
+    }
+  ],
+  "unmapped_fields": [
+    "protocol_version",
+    "device_time",
+    "cpu_hw_address",
+    "firmware_hw_version",
+    "firmware_revision",
+    "firmware_subversion",
+    "restart_reason_code",
+    "compile_time",
+    "unverified_22_36"
+  ],
+  "warnings": []
+}

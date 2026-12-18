@@ -1,0 +1,139 @@
+{
+  "schema": "mdms.decoded-output/1.0",
+  "raw_message": {
+    "ref": {
+      "sample_file": "9cd9cb00000237d1-raw-history.json",
+      "record_id": "69321d4f03bf772702a94915"
+    },
+    "fport": 59,
+    "payload_hex": "01606164625e6e645d5f5d616a6c60645f605e6c5e5e5f5e5e",
+    "payload_length": 25,
+    "received_at": "2025-12-04T01:49:02.773166Z"
+  },
+  "decoder": {
+    "definition_key": "family-a.lorawan.app",
+    "version": "0.1.0-example",
+    "content_sha256": "9954105ec8ae8885f649e575c5b9868cae614c899622adc47d941b4d15dc1ba4"
+  },
+  "engine_version": "spec-check-harness (not the MDMS engine)",
+  "selection": {
+    "assignment_basis": null,
+    "frame_id": "a.59.v1",
+    "discriminators": {
+      "protocol_version": 1
+    }
+  },
+  "outcome": "ok",
+  "fields": [
+    {
+      "name": "protocol_version",
+      "presence": "present",
+      "byte_range": [
+        0,
+        1
+      ],
+      "bit_range": null,
+      "raw_hex": "01",
+      "unit": null,
+      "verification": "verified",
+      "warnings": [],
+      "value": 1,
+      "raw_value": 1
+    },
+    {
+      "name": "hourly_values",
+      "presence": "present",
+      "byte_range": [
+        1,
+        25
+      ],
+      "bit_range": null,
+      "raw_hex": "606164625e6e645d5f5d616a6c60645f605e6c5e5e5f5e5e",
+      "unit": null,
+      "verification": "verified",
+      "warnings": [],
+      "value": [
+        "320",
+        "330",
+        "360",
+        "340",
+        "300",
+        "460",
+        "360",
+        "290",
+        "310",
+        "290",
+        "330",
+        "420",
+        "440",
+        "320",
+        "360",
+        "310",
+        "320",
+        "300",
+        "440",
+        "300",
+        "300",
+        "310",
+        "300",
+        "300"
+      ],
+      "raw_value": null
+    }
+  ],
+  "timestamps": [],
+  "observations": [
+    {
+      "kind": "interval_series",
+      "measurement_type": "interval_volume",
+      "register_code": null,
+      "value": [
+        "320",
+        "330",
+        "360",
+        "340",
+        "300",
+        "460",
+        "360",
+        "290",
+        "310",
+        "290",
+        "330",
+        "420",
+        "440",
+        "320",
+        "360",
+        "310",
+        "320",
+        "300",
+        "440",
+        "300",
+        "300",
+        "310",
+        "300",
+        "300"
+      ],
+      "unit": null,
+      "unit_verification": "unverified",
+      "source_field": "hourly_values",
+      "time": {
+        "basis": "none",
+        "verification": "unverified"
+      },
+      "interval": {
+        "duration": "PT1H",
+        "anchor": "unknown",
+        "verification": "unverified"
+      },
+      "verification": "verified",
+      "warnings": [
+        "unit_unverified",
+        "time_semantics_unverified"
+      ]
+    }
+  ],
+  "unmapped_fields": [
+    "protocol_version"
+  ],
+  "warnings": []
+}

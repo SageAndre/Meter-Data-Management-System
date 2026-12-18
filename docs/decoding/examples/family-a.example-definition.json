@@ -1,0 +1,1265 @@
+{
+  "format_version": "1.0",
+  "definition": {
+    "key": "family-a.lorawan.app",
+    "name": "Family A prepaid water meter, LoRaWAN application payloads (worked example, not for activation)",
+    "manufacturer_ref": "family-a",
+    "payload_protocol": {
+      "key": "family-a.app",
+      "versions": [
+        "1",
+        "4",
+        "5",
+        "6"
+      ]
+    }
+  },
+  "version": "0.1.0-example",
+  "notes": "Built only from the evidence in the sample history 9cd9cb00000237d1. Field status per field: verified = matches the network-server codec output on every sample of that frame; inferred = consistent with physical evidence but no independent decode; unverified = meaning, scaling or layout not established.",
+  "identification": [
+    {
+      "id": "protocol-version-byte",
+      "applies_to": {
+        "fport": [
+          59,
+          60,
+          61,
+          119
+        ]
+      },
+      "fields": [
+        {
+          "name": "protocol_version",
+          "type": "uint",
+          "offset": 0,
+          "size": 1,
+          "endian": "little",
+          "verification": "verified",
+          "evidence": "Codec field Protocol equals byte 0 on every decoded sample."
+        }
+      ]
+    }
+  ],
+  "frames": [
+    {
+      "id": "a.119.v4",
+      "match": {
+        "fport": 119,
+        "discriminators": {
+          "protocol_version": 4
+        },
+        "length": {
+          "exact": 50
+        }
+      },
+      "verification": "verified",
+      "fields": [
+        {
+          "name": "protocol_version",
+          "type": "uint",
+          "offset": 0,
+          "size": 1,
+          "endian": "little",
+          "verification": "verified"
+        },
+        {
+          "name": "ops_flags",
+          "type": "uint",
+          "offset": 1,
+          "size": 1,
+          "endian": "little",
+          "verification": "verified",
+          "evidence": "Codec OpsFlags. Bit meanings not established."
+        },
+        {
+          "name": "reserved_2_4",
+          "type": "bytes",
+          "offset": 2,
+          "size": 3,
+          "encoding": "hex",
+          "verification": "unverified",
+          "evidence": "Always 000000 in samples; meaning unknown."
+        },
+        {
+          "name": "device_time",
+          "type": "timestamp",
+          "offset": 5,
+          "size": 4,
+          "endian": "little",
+          "encoding": "epoch_seconds",
+          "epoch": "1970-01-01T00:00:00",
+          "semantics": "wall_clock",
+          "clock_source": "meter",
+          "verification": "inferred",
+          "evidence": "Codec DateSSE matches the integer. Value minus reception time is about +2 h on most messages, consistent with local wall-clock time counted as if UTC."
+        },
+        {
+          "name": "totaliser",
+          "type": "uint",
+          "offset": 9,
+          "size": 4,
+          "endian": "little",
+          "unit": null,
+          "verification": "verified",
+          "evidence": "Codec Totaliser. Unit not documented."
+        },
+        {
+          "name": "leak_totaliser",
+          "type": "uint",
+          "offset": 13,
+          "size": 4,
+          "endian": "little",
+          "unit": null,
+          "verification": "verified"
+        },
+        {
+          "name": "hw_serial_low",
+          "type": "uint",
+          "offset": 17,
+          "size": 4,
+          "endian": "little",
+          "verification": "verified"
+        },
+        {
+          "name": "hw_serial_high",
+          "type": "uint",
+          "offset": 21,
+          "size": 4,
+          "endian": "little",
+          "verification": "verified"
+        },
+        {
+          "name": "device_serial",
+          "type": "bytes",
+          "offset": 25,
+          "size": 16,
+          "encoding": "ascii",
+          "verification": "inferred",
+          "evidence": "ASCII text equals the device name on the network server and equals codec DevSerial on 19 of 39 frames; the codec returns an empty string on the other 20 (codec defect)."
+        },
+        {
+          "name": "hw_feature",
+          "type": "uint",
+          "offset": 41,
+          "size": 1,
+          "endian": "little",
+          "verification": "verified"
+        },
+        {
+          "name": "sw_feature",
+          "type": "uint",
+          "offset": 42,
+          "size": 1,
+          "endian": "little",
+          "verification": "verified"
+        },
+        {
+          "name": "battery_percent",
+          "type": "uint",
+          "offset": 43,
+          "size": 1,
+          "endian": "little",
+          "unit": "%",
+          "verification": "verified"
+        },
+        {
+          "name": "sw_version",
+          "type": "uint",
+          "offset": 44,
+          "size": 1,
+          "endian": "little",
+          "verification": "verified"
+        },
+        {
+          "name": "restart_reason_code",
+          "type": "uint",
+          "offset": 45,
+          "size": 1,
+          "endian": "little",
+          "enum": {
+            "64": "software_reset"
+          },
+          "verification": "inferred",
+          "evidence": "Code 64 is shown by the codec as 'System Requested (SW Reset)'. Other codes not seen."
+        },
+        {
+          "name": "compile_time",
+          "type": "timestamp",
+          "offset": 46,
+          "size": 4,
+          "endian": "little",
+          "encoding": "epoch_seconds",
+          "epoch": "1970-01-01T00:00:00",
+          "semantics": "unknown",
+          "clock_source": "meter",
+          "verification": "verified",
+          "evidence": "Codec CompileSSE. Firmware build time; zone unknown."
+        }
+      ],
+      "outputs": [
+        {
+          "from": "totaliser",
+          "kind": "register_reading",
+          "measurement_type": "cumulative_volume",
+          "register_code": "forward",
+          "unit": null,
+          "unit_verification": "unverified",
+          "time": {
+            "basis": "timestamp_field",
+            "timestamp": "device_time",
+            "verification": "inferred"
+          }
+        },
+        {
+          "from": "leak_totaliser",
+          "kind": "register_reading",
+          "measurement_type": "cumulative_leak_volume",
+          "register_code": "leak",
+          "unit": null,
+          "unit_verification": "unverified",
+          "time": {
+            "basis": "timestamp_field",
+            "timestamp": "device_time",
+            "verification": "inferred"
+          }
+        },
+        {
+          "from": "battery_percent",
+          "kind": "measurement",
+          "measurement_type": "battery_percent",
+          "unit": "%",
+          "unit_verification": "verified",
+          "time": {
+            "basis": "timestamp_field",
+            "timestamp": "device_time",
+            "verification": "inferred"
+          }
+        },
+        {
+          "from": "device_serial",
+          "kind": "device_attribute",
+          "measurement_type": "reported_serial"
+        },
+        {
+          "from": "sw_version",
+          "kind": "device_attribute",
+          "measurement_type": "firmware_version"
+        }
+      ]
+    },
+    {
+      "id": "a.119.v5",
+      "match": {
+        "fport": 119,
+        "discriminators": {
+          "protocol_version": 5
+        },
+        "length": {
+          "exact": 35
+        }
+      },
+      "verification": "verified",
+      "description": "Diagnostic frame. Bytes 25-27 and 29-30 hold packed counters whose layout the evidence does not establish.",
+      "fields": [
+        {
+          "name": "protocol_version",
+          "type": "uint",
+          "offset": 0,
+          "size": 1,
+          "endian": "little",
+          "verification": "verified"
+        },
+        {
+          "name": "device_time",
+          "type": "timestamp",
+          "offset": 1,
+          "size": 4,
+          "endian": "little",
+          "encoding": "epoch_seconds",
+          "epoch": "1970-01-01T00:00:00",
+          "semantics": "wall_clock",
+          "clock_source": "meter",
+          "verification": "inferred",
+          "evidence": "Codec CurrentDateTime_SSE; about +2 h from reception."
+        },
+        {
+          "name": "cpu_hw_address",
+          "type": "bytes",
+          "offset": 5,
+          "size": 8,
+          "encoding": "hex",
+          "verification": "verified"
+        },
+        {
+          "name": "firmware_hw_version",
+          "type": "uint",
+          "offset": 13,
+          "size": 1,
+          "endian": "little",
+          "verification": "verified"
+        },
+        {
+          "name": "firmware_version",
+          "type": "uint",
+          "offset": 14,
+          "size": 1,
+          "endian": "little",
+          "verification": "verified"
+        },
+        {
+          "name": "firmware_revision",
+          "type": "uint",
+          "offset": 15,
+          "size": 1,
+          "endian": "little",
+          "verification": "verified"
+        },
+        {
+          "name": "firmware_subversion",
+          "type": "uint",
+          "offset": 16,
+          "size": 1,
+          "endian": "little",
+          "verification": "verified"
+        },
+        {
+          "name": "restart_reason_code",
+          "type": "uint",
+          "offset": 17,
+          "size": 1,
+          "endian": "little",
+          "enum": {
+            "64": "software_reset"
+          },
+          "verification": "verified"
+        },
+        {
+          "name": "compile_time",
+          "type": "timestamp",
+          "offset": 18,
+          "size": 4,
+          "endian": "little",
+          "encoding": "epoch_seconds",
+          "epoch": "1970-01-01T00:00:00",
+          "semantics": "unknown",
+          "clock_source": "meter",
+          "verification": "verified"
+        },
+        {
+          "name": "valve_switched_count",
+          "type": "mantissa_exponent",
+          "offset": 22,
+          "size": 1,
+          "endian": "little",
+          "mantissa_bits": [
+            0,
+            6
+          ],
+          "exponent_bits": [
+            6,
+            2
+          ],
+          "base": 10,
+          "verification": "verified",
+          "evidence": "6-bit mantissa, 2-bit decimal exponent: 0x48 = 8 x 10^1 = 80, as codec."
+        },
+        {
+          "name": "valve_opens_count",
+          "type": "mantissa_exponent",
+          "offset": 23,
+          "size": 1,
+          "endian": "little",
+          "mantissa_bits": [
+            0,
+            6
+          ],
+          "exponent_bits": [
+            6,
+            2
+          ],
+          "base": 10,
+          "verification": "verified"
+        },
+        {
+          "name": "touch_wakeups_count",
+          "type": "mantissa_exponent",
+          "offset": 24,
+          "size": 1,
+          "endian": "little",
+          "mantissa_bits": [
+            0,
+            6
+          ],
+          "exponent_bits": [
+            6,
+            2
+          ],
+          "base": 10,
+          "verification": "verified"
+        },
+        {
+          "name": "packed_counters_25_27",
+          "type": "bytes",
+          "offset": 25,
+          "size": 3,
+          "encoding": "hex",
+          "verification": "unverified",
+          "evidence": "Codec reports RF wake-ups and FSK transmits here, but its values are internally inconsistent (e.g. counts that fall). Layout not established."
+        },
+        {
+          "name": "iot_uplinks",
+          "type": "uint",
+          "offset": 28,
+          "size": 1,
+          "endian": "little",
+          "verification": "inferred",
+          "evidence": "Equals codec IoTUplinks whenever the codec exponent is 0 (20 of 75). Otherwise the codec reports implausible values (e.g. 897000 after 112), so the codec is not usable as evidence; the byte rises by small steps as an uplink counter would."
+        },
+        {
+          "name": "packed_counters_29_30",
+          "type": "bytes",
+          "offset": 29,
+          "size": 2,
+          "encoding": "hex",
+          "verification": "unverified"
+        },
+        {
+          "name": "reprogram_count",
+          "type": "uint",
+          "offset": 31,
+          "size": 1,
+          "endian": "little",
+          "verification": "verified"
+        },
+        {
+          "name": "battery_mv",
+          "type": "uint",
+          "offset": 32,
+          "size": 1,
+          "endian": "little",
+          "transform": {
+            "scale": "40"
+          },
+          "unit": "mV",
+          "verification": "verified"
+        },
+        {
+          "name": "battery_underload_mv",
+          "type": "uint",
+          "offset": 33,
+          "size": 1,
+          "endian": "little",
+          "transform": {
+            "scale": "40"
+          },
+          "unit": "mV",
+          "verification": "verified"
+        },
+        {
+          "name": "meter_temperature",
+          "type": "int",
+          "offset": 34,
+          "size": 1,
+          "endian": "little",
+          "unit": "Cel",
+          "verification": "verified",
+          "evidence": "Codec MeterTemperature_C. Signedness not tested (no values below 0)."
+        }
+      ],
+      "outputs": [
+        {
+          "from": "battery_mv",
+          "kind": "measurement",
+          "measurement_type": "battery_voltage",
+          "unit": "mV",
+          "unit_verification": "verified",
+          "time": {
+            "basis": "timestamp_field",
+            "timestamp": "device_time",
+            "verification": "inferred"
+          }
+        },
+        {
+          "from": "meter_temperature",
+          "kind": "measurement",
+          "measurement_type": "device_temperature",
+          "unit": "Cel",
+          "unit_verification": "verified",
+          "time": {
+            "basis": "timestamp_field",
+            "timestamp": "device_time",
+            "verification": "inferred"
+          }
+        },
+        {
+          "from": "valve_opens_count",
+          "kind": "counter",
+          "measurement_type": "valve_open_count"
+        },
+        {
+          "from": "firmware_version",
+          "kind": "device_attribute",
+          "measurement_type": "firmware_version"
+        }
+      ]
+    },
+    {
+      "id": "a.119.v6",
+      "match": {
+        "fport": 119,
+        "discriminators": {
+          "protocol_version": 6
+        },
+        "length": {
+          "exact": 37
+        }
+      },
+      "verification": "unverified",
+      "description": "No independent decode exists (the codec rejects version 6). Bytes 0-21 match the v5 layout by structural analogy (same CPU address, plausible clock and build time). Everything else is unverified.",
+      "fields": [
+        {
+          "name": "protocol_version",
+          "type": "uint",
+          "offset": 0,
+          "size": 1,
+          "endian": "little",
+          "verification": "verified"
+        },
+        {
+          "name": "device_time",
+          "type": "timestamp",
+          "offset": 1,
+          "size": 4,
+          "endian": "little",
+          "encoding": "epoch_seconds",
+          "epoch": "1970-01-01T00:00:00",
+          "semantics": "wall_clock",
+          "clock_source": "meter",
+          "verification": "inferred"
+        },
+        {
+          "name": "cpu_hw_address",
+          "type": "bytes",
+          "offset": 5,
+          "size": 8,
+          "encoding": "hex",
+          "verification": "inferred"
+        },
+        {
+          "name": "firmware_hw_version",
+          "type": "uint",
+          "offset": 13,
+          "size": 1,
+          "endian": "little",
+          "verification": "inferred"
+        },
+        {
+          "name": "firmware_version",
+          "type": "uint",
+          "offset": 14,
+          "size": 1,
+          "endian": "little",
+          "verification": "inferred"
+        },
+        {
+          "name": "firmware_revision",
+          "type": "uint",
+          "offset": 15,
+          "size": 1,
+          "endian": "little",
+          "verification": "inferred"
+        },
+        {
+          "name": "firmware_subversion",
+          "type": "uint",
+          "offset": 16,
+          "size": 1,
+          "endian": "little",
+          "verification": "inferred"
+        },
+        {
+          "name": "restart_reason_code",
+          "type": "uint",
+          "offset": 17,
+          "size": 1,
+          "endian": "little",
+          "verification": "inferred"
+        },
+        {
+          "name": "compile_time",
+          "type": "timestamp",
+          "offset": 18,
+          "size": 4,
+          "endian": "little",
+          "encoding": "epoch_seconds",
+          "epoch": "1970-01-01T00:00:00",
+          "semantics": "unknown",
+          "clock_source": "meter",
+          "verification": "inferred"
+        },
+        {
+          "name": "unverified_22_36",
+          "type": "bytes",
+          "offset": 22,
+          "size": 15,
+          "encoding": "hex",
+          "verification": "unverified"
+        }
+      ],
+      "outputs": [
+        {
+          "from": "firmware_version",
+          "kind": "device_attribute",
+          "measurement_type": "firmware_version",
+          "verification": "inferred"
+        }
+      ]
+    },
+    {
+      "id": "a.59.v1",
+      "match": {
+        "fport": 59,
+        "discriminators": {
+          "protocol_version": 1
+        },
+        "length": {
+          "exact": 25
+        }
+      },
+      "verification": "verified",
+      "description": "24 hourly values. The frame carries no timestamp, so which hours they cover is not established.",
+      "fields": [
+        {
+          "name": "protocol_version",
+          "type": "uint",
+          "offset": 0,
+          "size": 1,
+          "endian": "little",
+          "verification": "verified"
+        },
+        {
+          "name": "hourly_values",
+          "type": "array",
+          "offset": 1,
+          "count": 24,
+          "stride": 1,
+          "element": {
+            "type": "mantissa_exponent",
+            "size": 1,
+            "endian": "little",
+            "mantissa_bits": [
+              0,
+              6
+            ],
+            "exponent_bits": [
+              6,
+              2
+            ],
+            "base": 10
+          },
+          "unit": null,
+          "verification": "verified",
+          "evidence": "Element i equals codec Hourly<i> on every sample. Unit and hour placement not documented."
+        }
+      ],
+      "outputs": [
+        {
+          "from": "hourly_values",
+          "kind": "interval_series",
+          "measurement_type": "interval_volume",
+          "unit": null,
+          "unit_verification": "unverified",
+          "interval": {
+            "duration": "PT1H",
+            "anchor": "unknown",
+            "verification": "unverified"
+          },
+          "time": {
+            "basis": "none",
+            "verification": "unverified"
+          }
+        }
+      ]
+    },
+    {
+      "id": "a.60-61.v5",
+      "match": {
+        "fport": [
+          60,
+          61
+        ],
+        "discriminators": {
+          "protocol_version": 5
+        },
+        "length": {
+          "exact": 27
+        }
+      },
+      "verification": "verified",
+      "description": "Daily status: credit, midnight totals, daily deltas. Identical layout on fPorts 60 and 61; the difference between the two ports is not established.",
+      "fields": [
+        {
+          "name": "protocol_version",
+          "type": "uint",
+          "offset": 0,
+          "size": 1,
+          "endian": "little",
+          "verification": "verified"
+        },
+        {
+          "name": "ops_flags",
+          "type": "uint",
+          "offset": 1,
+          "size": 1,
+          "endian": "little",
+          "verification": "verified"
+        },
+        {
+          "name": "credit_remaining",
+          "type": "mantissa_exponent",
+          "offset": 2,
+          "size": 3,
+          "endian": "little",
+          "mantissa_bits": [
+            0,
+            18
+          ],
+          "exponent_bits": [
+            18,
+            2
+          ],
+          "base": 10,
+          "unit": null,
+          "verification": "verified",
+          "evidence": "18-bit mantissa, 2-bit decimal exponent in a 3-byte little-endian container. A plain 20-bit reading fails whenever the exponent is non-zero."
+        },
+        {
+          "name": "credit_sign",
+          "type": "bits",
+          "offset": 2,
+          "size": 3,
+          "endian": "little",
+          "bit_offset": 20,
+          "bit_length": 1,
+          "verification": "verified"
+        },
+        {
+          "name": "mode",
+          "type": "bits",
+          "offset": 2,
+          "size": 3,
+          "endian": "little",
+          "bit_offset": 21,
+          "bit_length": 3,
+          "enum": {
+            "2": "volumetric_prepaid_sts"
+          },
+          "verification": "verified"
+        },
+        {
+          "name": "device_time",
+          "type": "timestamp",
+          "offset": 5,
+          "size": 4,
+          "endian": "little",
+          "encoding": "epoch_seconds",
+          "epoch": "1970-01-01T00:00:00",
+          "semantics": "wall_clock",
+          "clock_source": "meter",
+          "verification": "inferred"
+        },
+        {
+          "name": "midnight_totaliser",
+          "type": "uint",
+          "offset": 9,
+          "size": 4,
+          "endian": "little",
+          "unit": null,
+          "verification": "verified"
+        },
+        {
+          "name": "midnight_leak_totaliser",
+          "type": "uint",
+          "offset": 13,
+          "size": 4,
+          "endian": "little",
+          "unit": null,
+          "verification": "verified"
+        },
+        {
+          "name": "leak_flow_0",
+          "type": "mantissa_exponent",
+          "offset": 17,
+          "size": 1,
+          "endian": "little",
+          "verification": "verified",
+          "mantissa_bits": [
+            0,
+            6
+          ],
+          "exponent_bits": [
+            6,
+            2
+          ],
+          "base": 10,
+          "evidence": "Same 6-bit mantissa / 2-bit decimal exponent coding as the fPort 119 counters; matches codec on every sample."
+        },
+        {
+          "name": "leak_flow_1",
+          "type": "mantissa_exponent",
+          "offset": 18,
+          "size": 1,
+          "endian": "little",
+          "verification": "verified",
+          "mantissa_bits": [
+            0,
+            6
+          ],
+          "exponent_bits": [
+            6,
+            2
+          ],
+          "base": 10,
+          "evidence": "Same 6-bit mantissa / 2-bit decimal exponent coding as the fPort 119 counters; matches codec on every sample."
+        },
+        {
+          "name": "daily_delta_a",
+          "type": "mantissa_exponent",
+          "offset": 19,
+          "size": 6,
+          "endian": "little",
+          "mantissa_bits": [
+            0,
+            10
+          ],
+          "exponent_bits": [
+            10,
+            2
+          ],
+          "base": 10,
+          "verification": "verified",
+          "evidence": "Equals codec TotalizerDelta0."
+        },
+        {
+          "name": "daily_delta_b",
+          "type": "mantissa_exponent",
+          "offset": 19,
+          "size": 6,
+          "endian": "little",
+          "mantissa_bits": [
+            12,
+            10
+          ],
+          "exponent_bits": [
+            22,
+            2
+          ],
+          "base": 10,
+          "verification": "unverified",
+          "evidence": "Conflicts with codec TotalizerDelta1; equals the previous frame's daily_delta_a, which suggests yesterday's delta. Needs documentation."
+        },
+        {
+          "name": "daily_delta_c",
+          "type": "mantissa_exponent",
+          "offset": 19,
+          "size": 6,
+          "endian": "little",
+          "mantissa_bits": [
+            24,
+            10
+          ],
+          "exponent_bits": [
+            34,
+            2
+          ],
+          "base": 10,
+          "verification": "verified",
+          "evidence": "Equals codec TotalizerDelta2."
+        },
+        {
+          "name": "daily_delta_d",
+          "type": "mantissa_exponent",
+          "offset": 19,
+          "size": 6,
+          "endian": "little",
+          "mantissa_bits": [
+            36,
+            10
+          ],
+          "exponent_bits": [
+            46,
+            2
+          ],
+          "base": 10,
+          "verification": "unverified"
+        },
+        {
+          "name": "battery_percent",
+          "type": "uint",
+          "offset": 25,
+          "size": 1,
+          "endian": "little",
+          "unit": "%",
+          "verification": "verified"
+        },
+        {
+          "name": "temperature",
+          "type": "int",
+          "offset": 26,
+          "size": 1,
+          "endian": "little",
+          "unit": "Cel",
+          "verification": "inferred",
+          "evidence": "Codec Temperature on v6; plausible values on v5."
+        }
+      ],
+      "outputs": [
+        {
+          "from": "midnight_totaliser",
+          "kind": "register_reading",
+          "measurement_type": "cumulative_volume",
+          "register_code": "forward",
+          "unit": null,
+          "unit_verification": "unverified",
+          "time": {
+            "basis": "derived_from_timestamp",
+            "timestamp": "device_time",
+            "derivation": "start_of_local_day",
+            "verification": "unverified"
+          }
+        },
+        {
+          "from": "midnight_leak_totaliser",
+          "kind": "register_reading",
+          "measurement_type": "cumulative_leak_volume",
+          "register_code": "leak",
+          "unit": null,
+          "unit_verification": "unverified",
+          "time": {
+            "basis": "derived_from_timestamp",
+            "timestamp": "device_time",
+            "derivation": "start_of_local_day",
+            "verification": "unverified"
+          }
+        },
+        {
+          "from": "credit_remaining",
+          "kind": "measurement",
+          "measurement_type": "prepaid_credit_remaining",
+          "unit": null,
+          "unit_verification": "unverified",
+          "time": {
+            "basis": "timestamp_field",
+            "timestamp": "device_time",
+            "verification": "inferred"
+          }
+        },
+        {
+          "from": "mode",
+          "kind": "device_state",
+          "measurement_type": "metering_mode"
+        },
+        {
+          "from": "battery_percent",
+          "kind": "measurement",
+          "measurement_type": "battery_percent",
+          "unit": "%",
+          "unit_verification": "verified",
+          "time": {
+            "basis": "timestamp_field",
+            "timestamp": "device_time",
+            "verification": "inferred"
+          }
+        }
+      ]
+    },
+    {
+      "id": "a.60-61.v6",
+      "match": {
+        "fport": [
+          60,
+          61
+        ],
+        "discriminators": {
+          "protocol_version": 6
+        },
+        "length": {
+          "exact": 27
+        }
+      },
+      "verification": "verified",
+      "description": "Same byte layout as a.60-61.v5 on every compared field, but the timestamp meaning differs (end of reported day, see device_time).",
+      "fields": [
+        {
+          "name": "protocol_version",
+          "type": "uint",
+          "offset": 0,
+          "size": 1,
+          "endian": "little",
+          "verification": "verified"
+        },
+        {
+          "name": "credit_remaining",
+          "type": "mantissa_exponent",
+          "offset": 2,
+          "size": 3,
+          "endian": "little",
+          "mantissa_bits": [
+            0,
+            18
+          ],
+          "exponent_bits": [
+            18,
+            2
+          ],
+          "base": 10,
+          "unit": null,
+          "verification": "verified",
+          "evidence": "18-bit mantissa, 2-bit decimal exponent in a 3-byte little-endian container. A plain 20-bit reading fails whenever the exponent is non-zero."
+        },
+        {
+          "name": "device_time",
+          "type": "timestamp",
+          "offset": 5,
+          "size": 4,
+          "endian": "little",
+          "encoding": "epoch_seconds",
+          "epoch": "1970-01-01T00:00:00",
+          "semantics": "wall_clock",
+          "clock_source": "meter",
+          "verification": "inferred",
+          "evidence": "On 302 of 324 frames the wall-clock time is 23:59:59: in v6 this timestamp marks the end of the reported day, unlike v5 where it is the send time."
+        },
+        {
+          "name": "midnight_totaliser",
+          "type": "uint",
+          "offset": 9,
+          "size": 4,
+          "endian": "little",
+          "verification": "verified"
+        },
+        {
+          "name": "midnight_leak_totaliser",
+          "type": "uint",
+          "offset": 13,
+          "size": 4,
+          "endian": "little",
+          "verification": "verified"
+        },
+        {
+          "name": "daily_delta_a",
+          "type": "mantissa_exponent",
+          "offset": 19,
+          "size": 6,
+          "endian": "little",
+          "mantissa_bits": [
+            0,
+            10
+          ],
+          "exponent_bits": [
+            10,
+            2
+          ],
+          "base": 10,
+          "verification": "verified"
+        },
+        {
+          "name": "daily_delta_c",
+          "type": "mantissa_exponent",
+          "offset": 19,
+          "size": 6,
+          "endian": "little",
+          "mantissa_bits": [
+            24,
+            10
+          ],
+          "exponent_bits": [
+            34,
+            2
+          ],
+          "base": 10,
+          "verification": "verified"
+        },
+        {
+          "name": "battery_percent",
+          "type": "uint",
+          "offset": 25,
+          "size": 1,
+          "endian": "little",
+          "unit": "%",
+          "verification": "verified"
+        },
+        {
+          "name": "temperature",
+          "type": "int",
+          "offset": 26,
+          "size": 1,
+          "endian": "little",
+          "unit": "Cel",
+          "verification": "verified"
+        }
+      ],
+      "outputs": [
+        {
+          "from": "midnight_totaliser",
+          "kind": "register_reading",
+          "measurement_type": "cumulative_volume",
+          "register_code": "forward",
+          "unit": null,
+          "unit_verification": "unverified",
+          "time": {
+            "basis": "timestamp_field",
+            "timestamp": "device_time",
+            "verification": "inferred"
+          }
+        }
+      ]
+    },
+    {
+      "id": "a.210",
+      "match": {
+        "fport": 210,
+        "length": {
+          "exact": 12
+        }
+      },
+      "verification": "unverified",
+      "description": "Prepaid credit event. Only one sample was decoded by the codec, so only identifiers are treated as inferred.",
+      "fields": [
+        {
+          "name": "reported_port",
+          "type": "uint",
+          "offset": 0,
+          "size": 1,
+          "endian": "little",
+          "verification": "inferred",
+          "evidence": "Always 0xd2 = 210 = the fPort; codec ReportedPort."
+        },
+        {
+          "name": "sts_serial",
+          "type": "uint",
+          "offset": 1,
+          "size": 4,
+          "endian": "little",
+          "verification": "inferred",
+          "evidence": "Codec STS_Serial on the single decoded sample."
+        },
+        {
+          "name": "meter_serial",
+          "type": "uint",
+          "offset": 5,
+          "size": 4,
+          "endian": "little",
+          "verification": "inferred",
+          "evidence": "Codec Meter_Serial on one sample; equals the last 3 bytes of the DevEUI on all 50."
+        },
+        {
+          "name": "unverified_9_10",
+          "type": "bytes",
+          "offset": 9,
+          "size": 2,
+          "encoding": "hex",
+          "verification": "unverified",
+          "evidence": "Codec derives action, credit type, device type and battery from here; one sample is not enough."
+        },
+        {
+          "name": "credit_amount_raw",
+          "type": "uint",
+          "offset": 11,
+          "size": 1,
+          "endian": "little",
+          "verification": "unverified",
+          "evidence": "One sample: 0x2c = 44, codec Credit 44000. Scaling not established."
+        }
+      ],
+      "outputs": [
+        {
+          "from": "meter_serial",
+          "kind": "device_attribute",
+          "measurement_type": "reported_meter_serial",
+          "verification": "inferred"
+        }
+      ]
+    },
+    {
+      "id": "a.225.short",
+      "match": {
+        "fport": 225,
+        "length": {
+          "exact": 4
+        }
+      },
+      "verification": "unverified",
+      "description": "Alarm flags. Only one bit has ever been set in the samples.",
+      "fields": [
+        {
+          "name": "alarm_flags",
+          "type": "uint",
+          "offset": 0,
+          "size": 4,
+          "endian": "little",
+          "verification": "inferred"
+        },
+        {
+          "name": "burst_flag",
+          "type": "bits",
+          "offset": 0,
+          "size": 4,
+          "endian": "little",
+          "bit_offset": 2,
+          "bit_length": 1,
+          "verification": "inferred",
+          "evidence": "Set on 11 samples, each labelled Burst by the codec. Other bits never set."
+        }
+      ],
+      "outputs": [
+        {
+          "from": "burst_flag",
+          "kind": "device_state",
+          "measurement_type": "device_alarm_flag_burst",
+          "verification": "inferred"
+        }
+      ]
+    },
+    {
+      "id": "a.225.long",
+      "match": {
+        "fport": 225,
+        "length": {
+          "min": 6,
+          "max": 10
+        }
+      },
+      "verification": "unverified",
+      "fields": [
+        {
+          "name": "alarm_flags",
+          "type": "uint",
+          "offset": 0,
+          "size": 4,
+          "endian": "little",
+          "verification": "inferred"
+        },
+        {
+          "name": "trailer_protocol",
+          "type": "uint",
+          "offset": 4,
+          "size": 1,
+          "endian": "little",
+          "verification": "inferred",
+          "evidence": "Codec Protocol (6 on 6-byte frames, 7 on 10-byte frames)."
+        },
+        {
+          "name": "unverified_5",
+          "type": "uint",
+          "offset": 5,
+          "size": 1,
+          "endian": "little",
+          "verification": "unverified",
+          "evidence": "Codec calls this Battery_mV (x40), giving 80 mV or 1040 mV: physically implausible for this meter (7.4 V on fPort 119)."
+        }
+      ],
+      "outputs": []
+    }
+  ]
+}
