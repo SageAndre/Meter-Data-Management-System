@@ -13,7 +13,7 @@ The product must never feel designed around one supplier's meters.
 ## Status
 
 - **Phase:** Foundation / design. No application code yet.
-- **Current work:** Relational table design drafted in `docs/database/relational-model.md` (v0.1, awaiting review). Open questions Q1 to Q4 are listed there.
+- **Current work:** Relational model v0.2 in `docs/database/relational-model.md`, revised after review (seven corrections, Q1 to Q4 decided). Awaiting approval.
 - **Next:** Finalize the domain model (v1.1) once the table review is done.
 
 ## Working rules
@@ -80,6 +80,17 @@ Key rules:
 - Suspicious or invalid readings are kept with their validation results, never dropped.
 - Prepaid transactions are an immutable ledger. Corrections are new entries.
 - A command accepted by an integration does not prove the meter executed it.
+
+## Decisions: relational model review (agreed 2026-12-18)
+
+- Shared platform catalog for manufacturers, models and decoder definitions, with optional organization-specific entries.
+- Device identity uniqueness depends on identity type and namespace, not platform-wide. Messages are resolved within their integration context.
+- The meter is the source identity of a reading. Installation attribution is recorded separately with basis and confidence.
+- Start with plain PostgreSQL. Choose partitioning or TimescaleDB later from real volume and query needs.
+- Meter ownership and tenant custody are effective-dated, so transfers keep history.
+- Published decoder versions are immutable. Decoder selection is deterministic, and ambiguous active mappings are blocked.
+- Physical meter positions are separate from the hydraulic network model.
+- Design scope is comprehensive. Implementation is staged (1a first meter end to end, 1b deployment, 1c service and quality).
 
 ## Proposed stack (not final)
 
