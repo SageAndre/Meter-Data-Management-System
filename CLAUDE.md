@@ -13,9 +13,9 @@ The product must never feel designed around one supplier's meters.
 ## Status
 
 - **Phase:** Foundation / design. No application code yet.
-- **Current work:** Relational model v0.3.1 (`docs/database/`), a targeted correction of the accepted v0.3 baseline, with decision register, scenarios A to E and Stage 1a acceptance criteria. Awaiting logical approval.
-- **Approval scope:** logical approval of v0.3.1 authorizes only the Stage 1a physical database specification. No SQL migrations, implementation or deployment.
-- **Next:** Finalize the domain model (v1.1) once the table review is done.
+- **Approved:** Relational model v0.3.1 is logically approved (2026-12-18). This authorizes only the Stage 1a physical database specification. No SQL migrations, implementation or deployment.
+- **Current work:** Sample payload analysis (`docs/analysis/`) with proposed answers to Stage 1a blockers, awaiting confirmation.
+- **Next (proposed):** decoding definition format (plan step 3), then the Stage 1a physical database specification. The relational work has covered plan step 1 (domain model).
 
 ## Working rules
 
@@ -35,6 +35,7 @@ The product must never feel designed around one supplier's meters.
 - `docs/database/decision-register.md`: approved, proposed, deferred and unresolved decisions. **Keep this current.**
 - `docs/database/validation-scenarios.md`: scenarios A to E walked through the model.
 - `docs/database/implementation-stages.md`: stages 1a to 1d, Stage 1a acceptance criteria and dependencies.
+- `docs/analysis/sample-payloads-2026-12-18.md`: findings from three real device histories (sample files live in project files, not the repo).
 
 ## Core principles
 

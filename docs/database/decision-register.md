@@ -7,7 +7,7 @@ Status meanings:
 - **Rejected:** considered and replaced; kept so the reasoning isn't lost.
 - **Unresolved:** needs evidence or a stakeholder decision, named below.
 
-Last updated: 2026-12-18 (relational model v0.3.1).
+Last updated: 2026-12-18 (v0.3.1 approved; sample payload analysis).
 
 ## Approved
 
@@ -37,6 +37,7 @@ Last updated: 2026-12-18 (relational model v0.3.1).
 | D-22 | Decoder selection considers meter model, communication model, protocol and version, selector, firmware, tenant override. Equal-specificity conflicts are ambiguous. | v0.3.1 brief §6 |
 | D-23 | Stage 1a registers assets without procurement, warehouse, stock or reservation functionality. | v0.3.1 brief §7 |
 | D-24 | Logical approval authorizes only the Stage 1a physical database specification. No migrations, implementation or deployment. | v0.3.1 brief |
+| D-25 | Relational model v0.3.1 is logically approved. | Product owner, 2026-12-18 |
 
 ## Proposed (awaiting approval)
 
@@ -61,6 +62,12 @@ Last updated: 2026-12-18 (relational model v0.3.1).
 | P-23 | Derived tables partitioned by `recorded_at`; evidence tables by `received_at`. | Model §11 |
 | P-24 | Firmware history (`communication_device_firmware`) for reproducible decoder selection. | Model §4C |
 | P-25 | Stage plan 1a to 1d with the 1a acceptance criteria. | implementation-stages.md |
+| P-26 | U-01 answer from samples: confirmed-uplink profiles, same device + frame counter + epoch + payload within 60 s = confirmed device retransmission. | analysis F4 |
+| P-27 | U-06 answer: starting `max_delivery_delay` 2 h for ChirpStack integrations. | analysis F7 |
+| P-28 | U-08 answer: trim and upper-case serials, keep leading zeros; in-payload meter address is its own namespace. | analysis F8 |
+| P-29 | U-09 answer: probable correlations don't suppress readings for the sample profiles. | analysis F10 |
+| P-30 | Device clock convention recorded per communication device model, with per-device override. | analysis F6 |
+| P-31 | Integration types per network-server envelope format (`chirpstack_v3`, `chirpstack_v4`). | analysis F1 |
 
 ## Deferred
 
@@ -100,3 +107,4 @@ Last updated: 2026-12-18 (relational model v0.3.1).
 | U-08 | Which serial normalization rules apply per manufacturer | Stage 1a | Serial formats from the sample meters' labels and delivery files | Trim and upper-case; keep leading zeros |
 | U-09 | May `probable` correlations suppress readings for some profiles? | Stage 1a | Vendor behaviour in sample payloads | Only where a profile policy says so |
 | U-10 | Is a platform signature on sealed envelopes needed, or is a content hash enough? | Stage 1d | Legal or contractual requirement for evidence | Hash plus signature |
+| U-11 | Is code per network-server envelope format (ChirpStack v3, v4, TTS) acceptable, given decoding of meter payloads stays data-driven? | Stage 1a | Product owner decision | Yes: envelope formats are network infrastructure, not meter suppliers |
