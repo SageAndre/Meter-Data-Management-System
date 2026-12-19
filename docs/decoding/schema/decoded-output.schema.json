@@ -120,7 +120,7 @@
         "required": [
           "name",
           "presence",
-          "verification"
+          "evidence_basis"
         ],
         "properties": {
           "name": {
@@ -167,18 +167,19 @@
               "null"
             ]
           },
-          "verification": {
-            "enum": [
-              "verified",
-              "inferred",
-              "unverified"
-            ]
-          },
           "warnings": {
             "type": "array",
             "items": {
               "type": "string"
             }
+          },
+          "evidence_basis": {
+            "enum": [
+              "documented",
+              "inferred",
+              "experimentally_verified",
+              "unverified"
+            ]
           }
         }
       }
@@ -290,7 +291,7 @@
           "kind",
           "measurement_type",
           "source_field",
-          "verification"
+          "evidence_basis"
         ],
         "properties": {
           "kind": {
@@ -312,12 +313,6 @@
               "null"
             ]
           },
-          "unit_verification": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
           "source_field": {
             "type": "string"
           },
@@ -333,18 +328,28 @@
               "null"
             ]
           },
-          "verification": {
-            "enum": [
-              "verified",
-              "inferred",
-              "unverified"
-            ]
-          },
           "warnings": {
             "type": "array",
             "items": {
               "type": "string"
             }
+          },
+          "evidence_basis": {
+            "enum": [
+              "documented",
+              "inferred",
+              "experimentally_verified",
+              "unverified"
+            ]
+          },
+          "unit_evidence_basis": {
+            "enum": [
+              "documented",
+              "inferred",
+              "experimentally_verified",
+              "unverified",
+              null
+            ]
           }
         }
       }

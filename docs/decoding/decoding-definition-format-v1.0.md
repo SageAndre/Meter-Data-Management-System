@@ -1,6 +1,6 @@
 # MDMS Decoding Definition Format Specification v1.0
 
-Status: **approved 2026-12-19 (D-26), including DF-P1**. Specification only: no engine, no SQL, no migrations, no production decoders.
+Status: **approved 2026-12-19 (D-26), including DF-P1**; amended by DF-A1 (D-28, decimals rejected, never rounded) and DF-A2 (D-45, evidence basis, §14). Implemented by the engine in `mdms/decoding/` (Stage 1a, D-46).
 
 | Deliverable | Where |
 |---|---|
@@ -68,15 +68,15 @@ A decoder version document (validated by `decoder-definition.schema.json`):
     {
       "id": "...",
       "match": { "fport": 119, "discriminators": { "protocol_version": 5 }, "length": { "exact": 35 } },
-      "verification": "verified",
-      "fields": [ { "name": "battery_mv", "type": "uint", "offset": 32, "size": 1, "endian": "little", "transform": { "scale": "40" }, "unit": "mV", "verification": "verified", "evidence": "..." } ],
+      "evidence_basis": "experimentally_verified",
+      "fields": [ { "name": "battery_mv", "type": "uint", "offset": 32, "size": 1, "endian": "little", "transform": { "scale": "40" }, "unit": "mV", "evidence_basis": "experimentally_verified", "citations": [ { "kind": "codec_comparison", "ref": "..." } ], "evidence": "..." } ],
       "outputs": [ { "from": "battery_mv", "kind": "measurement", "measurement_type": "battery_voltage", "unit": "mV", "time": { "basis": "timestamp_field", "timestamp": "device_time" } } ]
     }
   ]
 }
 ```
 
-Every field and output carries a `verification` status (`verified`, `inferred`, `unverified`) and an `evidence` note. These are part of the definition, so reviewers and downstream processing can see what is known.
+Every field carries an `evidence_basis` (`documented`, `inferred`, `experimentally_verified`, `unverified`), the `citations` that support it and an optional `evidence` note; outputs carry the evidence basis of their mapping, unit and time (DF-A2, §14). These are part of the definition, so reviewers and downstream processing can see what is known and how.
 
 ## 4. Operation catalogue and execution constraints
 
@@ -139,7 +139,7 @@ Arbitrary JavaScript, Python or any expression language, external code or networ
 9. Scale and add are decimal strings; resulting precision fits §4.3.
 10. Timestamp fields declare semantics and clock source; outputs with `time.basis = timestamp_field` reference a timestamp field.
 11. Limits in the document only tighten engine limits.
-12. Unverified fields may be extracted but must not be mapped to `register_reading` outputs; mapping them elsewhere carries warning `unverified_source`.
+12. Unverified fields may be extracted but must not be mapped to `register_reading` outputs; mapping them elsewhere carries warning `unverified_source`. Inferred fields feed a `register_reading` only with an explicit `inferred_source_approval` on that output (DF-A2). Every field declares an evidence basis with supporting citations (§14).
 
 ## 6. Deterministic decoder selection
 
@@ -227,7 +227,7 @@ Schema: [decoded-output.schema.json](schema/decoded-output.schema.json). One doc
 | Exact decoder version | `decoder.definition_key`, `version`, `content_sha256` |
 | Engine version | `engine_version` |
 | Timestamp interpretation | `timestamps[]` with the `normalization` block |
-| Quality and interpretation warnings | `fields[].warnings`, `observations[].warnings`, top-level `warnings`, `verification` on fields and observations |
+| Quality and interpretation warnings | `fields[].warnings`, `observations[].warnings`, top-level `warnings`, `evidence_basis` on fields and observations, `unit_evidence_basis` |
 | Selection | `selection` (assignment basis, frame, discriminators, candidates on ambiguity) |
 
 **Absent vs missing:** `presence` is `present`, `missing_indicator` (bytes present, value is a declared sentinel; value null, raw kept), `absent_condition_false`, `absent_short_payload` or `invalid` (e.g. bad BCD nibble). Absence is never shown as zero.
@@ -256,7 +256,7 @@ Rules:
 Schema: [test-vector.schema.json](schema/test-vector.schema.json). Draft suites: [family-a.vectors.json](test-vectors/family-a.vectors.json), [family-b.vectors.json](test-vectors/family-b.vectors.json).
 
 - **Vector:** id, revision, source (real sample file and record id, document, or constructed edge case), input (fPort, payload hex, selection and normalization context), expected (outcome, frame, asserted fields, timestamps, warnings), verification status and basis.
-- Only `verified` and `inferred` fields are asserted. Unverified fields are listed in the verification basis, never asserted, so a test can't freeze a guess.
+- Only documented, experimentally verified and inferred fields are asserted. Unverified fields are listed in the verification basis, never asserted, so a test can't freeze a guess.
 - **Suite:** a revisioned set of vectors. Frozen suites are immutable; a change creates a new revision.
 - **Run record:** decoder version id and content hash, suite id and revision, engine version, and per vector the input, expected output, actual output, result and difference.
 - Promotion to Tested requires a passing run of the latest frozen suite. Engine upgrades re-run every active version's suite; any difference blocks the upgrade until reviewed.
@@ -265,7 +265,7 @@ Schema: [test-vector.schema.json](schema/test-vector.schema.json). Draft suites:
 
 Example definitions: [family-a.example-definition.json](examples/family-a.example-definition.json), [family-b.example-definition.json](examples/family-b.example-definition.json). These are examples for this specification, marked not for activation. Decoded outputs for 13 real records are in [examples/worked/](examples/worked/).
 
-**How they were checked:** a throwaway script outside the repository interpreted the example definitions generically (no per-manufacturer code) against every record in the three sample files, and compared each field with the network-server codec output where the codec produced one. That script is not the MDMS engine and is not committed.
+**How they were checked:** the MDMS engine (`mdms/decoding/`) interprets the example definitions generically (no per-manufacturer code) against every record in the three sample files; each field was compared with the network-server codec output where the codec produced one. The worked outputs in `examples/worked/` are the engine's own output and are re-checked by the test suite. In the tables below, "verified" means **agreement with the network-server codec**, which D-48 classifies as `inferred`; none of it is manufacturer-documented or independently verified.
 
 ### 11.1 Results across all samples
 
@@ -351,7 +351,7 @@ No limitation required a new operation type.
 
 ## 13. Proposals and unresolved decisions
 
-**Proposed (need approval):**
+**Proposals (approved with the specification, D-26):**
 
 | ID | Proposal |
 |---|---|
@@ -359,7 +359,7 @@ No limitation required a new operation type.
 | DF-P2 | Operation catalogue, modifiers and limits as in §4. |
 | DF-P3 | Selection: equal-weight specificity over six criteria; tenant override above platform; meter-specific above model-level; ties are ambiguous. |
 | DF-P4 | Lifecycle Draft → Tested → Approved → Active → Superseded/Retired; content frozen at Tested; second-person approval. |
-| DF-P5 | Only verified and inferred fields are asserted in test vectors; unverified fields can't feed register readings. |
+| DF-P5 | Only verified and inferred fields are asserted in test vectors; unverified fields can't feed register readings. (Refined by DF-A2, §14.) |
 | DF-P6 | Decimal values serialized as strings in decoded output. |
 
 **Unresolved:**
@@ -373,3 +373,24 @@ No limitation required a new operation type.
 | DF-U5 | Family B check-byte algorithm | Manufacturer documentation |
 | DF-U6 | Who may approve decoder versions and tenant overrides (roles) | Product owner decision |
 | DF-U7 | Whether the clock-validity threshold is 48 h (example used here) | Policy decision |
+
+## 14. Amendment DF-A2: evidence basis (approved 2026-12-19, D-45)
+
+The single `verification` status is replaced by an **evidence basis**. The levels are distinct and never interchangeable (D-44):
+
+| Evidence basis | Meaning | Required citation kind |
+|---|---|---|
+| `documented` | Stated in manufacturer documentation | `manufacturer_document` (with a locator such as page or table) |
+| `experimentally_verified` | Confirmed by independent evidence: comparison against a reference meter, controlled (bench) testing, or another independently established measurement | `field_experiment` or `lab_experiment` |
+| `inferred` | Concluded from observed packets (structure, plausibility, consistency), including agreement with a network-server codec (D-48) | any: `sample_analysis`, `codec_comparison` |
+| `unverified` | Not established | none |
+
+Rules:
+
+- Every field declares `evidence_basis`; the validator refuses a field without one, or without the citation its level needs.
+- Register readings are fed by `documented` or `experimentally_verified` fields. An `inferred` field feeds a register reading only when that output carries `inferred_source_approval` (a reason and optional reference), reviewed by the version approver, who is not the author (D-38). `unverified` fields never feed register readings. The engine enforces this again at run time.
+- Outputs record `evidence_basis` (the mapping), `unit_evidence_basis`, and `evidence_basis` on `time` and `interval`. Decoded fields and observations carry the source field's evidence basis.
+- Evidence is classified **per field**, never for a whole decoder.
+- **D-48 (2026-12-19):** agreement between our decoder and a network-server codec establishes implementation agreement only: both could share the same wrong assumption. Such fields are `inferred`, cite `codec_comparison`, and feed register readings only after product-owner approval per field. Codec agreement never implies manufacturer documentation.
+- In the two example definitions, every field that rested on codec agreement is therefore `inferred`, and their register-reading outputs (totalisers and flow totals) were withdrawn until approved per field; the definitions' `notes` list them. `unverified` fields stayed `unverified`. No field is `documented` or `experimentally_verified`, because no manufacturer documentation or independent test exists yet.
+

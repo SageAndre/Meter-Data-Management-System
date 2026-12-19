@@ -15,7 +15,7 @@
     }
   },
   "version": "0.1.0-example",
-  "notes": "Built only from the evidence in the sample history 9cd9cb00000237d1. Field status per field: verified = matches the network-server codec output on every sample of that frame; inferred = consistent with physical evidence but no independent decode; unverified = meaning, scaling or layout not established.",
+  "notes": "Built only from the evidence in the sample history 9cd9cb00000237d1. Field status per field: verified = matches the network-server codec output on every sample of that frame; inferred = consistent with physical evidence but no independent decode; unverified = meaning, scaling or layout not established. D-48 (2026-12-19): agreement with the network-server codec is classified as inferred. Register-reading outputs fed by these fields were withdrawn until the product owner approves them per field. Withdrawn: a.119.v4:totaliser, a.119.v4:leak_totaliser, a.60-61.v5:midnight_totaliser, a.60-61.v5:midnight_leak_totaliser, a.60-61.v6:midnight_totaliser.",
   "identification": [
     {
       "id": "protocol-version-byte",
@@ -34,8 +34,14 @@
           "offset": 0,
           "size": 1,
           "endian": "little",
-          "verification": "verified",
-          "evidence": "Codec field Protocol equals byte 0 on every decoded sample."
+          "evidence": "Codec field Protocol equals byte 0 on every decoded sample.",
+          "evidence_basis": "inferred",
+          "citations": [
+            {
+              "kind": "codec_comparison",
+              "ref": "Network-server codec output in the 2026-12-18 sample histories (project files, not in the repository)"
+            }
+          ]
         }
       ]
     }
@@ -52,7 +58,6 @@
           "exact": 50
         }
       },
-      "verification": "verified",
       "fields": [
         {
           "name": "protocol_version",
@@ -60,7 +65,13 @@
           "offset": 0,
           "size": 1,
           "endian": "little",
-          "verification": "verified"
+          "evidence_basis": "inferred",
+          "citations": [
+            {
+              "kind": "codec_comparison",
+              "ref": "Network-server codec output in the 2026-12-18 sample histories (project files, not in the repository)"
+            }
+          ]
         },
         {
           "name": "ops_flags",
@@ -68,8 +79,14 @@
           "offset": 1,
           "size": 1,
           "endian": "little",
-          "verification": "verified",
-          "evidence": "Codec OpsFlags. Bit meanings not established."
+          "evidence": "Codec OpsFlags. Bit meanings not established.",
+          "evidence_basis": "inferred",
+          "citations": [
+            {
+              "kind": "codec_comparison",
+              "ref": "Network-server codec output in the 2026-12-18 sample histories (project files, not in the repository)"
+            }
+          ]
         },
         {
           "name": "reserved_2_4",
@@ -77,8 +94,8 @@
           "offset": 2,
           "size": 3,
           "encoding": "hex",
-          "verification": "unverified",
-          "evidence": "Always 000000 in samples; meaning unknown."
+          "evidence": "Always 000000 in samples; meaning unknown.",
+          "evidence_basis": "unverified"
         },
         {
           "name": "device_time",
@@ -90,8 +107,14 @@
           "epoch": "1970-01-01T00:00:00",
           "semantics": "wall_clock",
           "clock_source": "meter",
-          "verification": "inferred",
-          "evidence": "Codec DateSSE matches the integer. Value minus reception time is about +2 h on most messages, consistent with local wall-clock time counted as if UTC."
+          "evidence": "Codec DateSSE matches the integer. Value minus reception time is about +2 h on most messages, consistent with local wall-clock time counted as if UTC.",
+          "evidence_basis": "inferred",
+          "citations": [
+            {
+              "kind": "sample_analysis",
+              "ref": "Packet analysis of the 2026-12-18 sample histories (project files, not in the repository)"
+            }
+          ]
         },
         {
           "name": "totaliser",
@@ -100,8 +123,14 @@
           "size": 4,
           "endian": "little",
           "unit": null,
-          "verification": "verified",
-          "evidence": "Codec Totaliser. Unit not documented."
+          "evidence": "Codec Totaliser. Unit not documented.",
+          "evidence_basis": "inferred",
+          "citations": [
+            {
+              "kind": "codec_comparison",
+              "ref": "Network-server codec output in the 2026-12-18 sample histories (project files, not in the repository)"
+            }
+          ]
         },
         {
           "name": "leak_totaliser",
@@ -110,7 +139,13 @@
           "size": 4,
           "endian": "little",
           "unit": null,
-          "verification": "verified"
+          "evidence_basis": "inferred",
+          "citations": [
+            {
+              "kind": "codec_comparison",
+              "ref": "Network-server codec output in the 2026-12-18 sample histories (project files, not in the repository)"
+            }
+          ]
         },
         {
           "name": "hw_serial_low",
@@ -118,7 +153,13 @@
           "offset": 17,
           "size": 4,
           "endian": "little",
-          "verification": "verified"
+          "evidence_basis": "inferred",
+          "citations": [
+            {
+              "kind": "codec_comparison",
+              "ref": "Network-server codec output in the 2026-12-18 sample histories (project files, not in the repository)"
+            }
+          ]
         },
         {
           "name": "hw_serial_high",
@@ -126,7 +167,13 @@
           "offset": 21,
           "size": 4,
           "endian": "little",
-          "verification": "verified"
+          "evidence_basis": "inferred",
+          "citations": [
+            {
+              "kind": "codec_comparison",
+              "ref": "Network-server codec output in the 2026-12-18 sample histories (project files, not in the repository)"
+            }
+          ]
         },
         {
           "name": "device_serial",
@@ -134,8 +181,14 @@
           "offset": 25,
           "size": 16,
           "encoding": "ascii",
-          "verification": "inferred",
-          "evidence": "ASCII text equals the device name on the network server and equals codec DevSerial on 19 of 39 frames; the codec returns an empty string on the other 20 (codec defect)."
+          "evidence": "ASCII text equals the device name on the network server and equals codec DevSerial on 19 of 39 frames; the codec returns an empty string on the other 20 (codec defect).",
+          "evidence_basis": "inferred",
+          "citations": [
+            {
+              "kind": "sample_analysis",
+              "ref": "Packet analysis of the 2026-12-18 sample histories (project files, not in the repository)"
+            }
+          ]
         },
         {
           "name": "hw_feature",
@@ -143,7 +196,13 @@
           "offset": 41,
           "size": 1,
           "endian": "little",
-          "verification": "verified"
+          "evidence_basis": "inferred",
+          "citations": [
+            {
+              "kind": "codec_comparison",
+              "ref": "Network-server codec output in the 2026-12-18 sample histories (project files, not in the repository)"
+            }
+          ]
         },
         {
           "name": "sw_feature",
@@ -151,7 +210,13 @@
           "offset": 42,
           "size": 1,
           "endian": "little",
-          "verification": "verified"
+          "evidence_basis": "inferred",
+          "citations": [
+            {
+              "kind": "codec_comparison",
+              "ref": "Network-server codec output in the 2026-12-18 sample histories (project files, not in the repository)"
+            }
+          ]
         },
         {
           "name": "battery_percent",
@@ -160,7 +225,13 @@
           "size": 1,
           "endian": "little",
           "unit": "%",
-          "verification": "verified"
+          "evidence_basis": "inferred",
+          "citations": [
+            {
+              "kind": "codec_comparison",
+              "ref": "Network-server codec output in the 2026-12-18 sample histories (project files, not in the repository)"
+            }
+          ]
         },
         {
           "name": "sw_version",
@@ -168,7 +239,13 @@
           "offset": 44,
           "size": 1,
           "endian": "little",
-          "verification": "verified"
+          "evidence_basis": "inferred",
+          "citations": [
+            {
+              "kind": "codec_comparison",
+              "ref": "Network-server codec output in the 2026-12-18 sample histories (project files, not in the repository)"
+            }
+          ]
         },
         {
           "name": "restart_reason_code",
@@ -179,8 +256,14 @@
           "enum": {
             "64": "software_reset"
           },
-          "verification": "inferred",
-          "evidence": "Code 64 is shown by the codec as 'System Requested (SW Reset)'. Other codes not seen."
+          "evidence": "Code 64 is shown by the codec as 'System Requested (SW Reset)'. Other codes not seen.",
+          "evidence_basis": "inferred",
+          "citations": [
+            {
+              "kind": "sample_analysis",
+              "ref": "Packet analysis of the 2026-12-18 sample histories (project files, not in the repository)"
+            }
+          ]
         },
         {
           "name": "compile_time",
@@ -192,48 +275,28 @@
           "epoch": "1970-01-01T00:00:00",
           "semantics": "unknown",
           "clock_source": "meter",
-          "verification": "verified",
-          "evidence": "Codec CompileSSE. Firmware build time; zone unknown."
+          "evidence": "Codec CompileSSE. Firmware build time; zone unknown.",
+          "evidence_basis": "inferred",
+          "citations": [
+            {
+              "kind": "codec_comparison",
+              "ref": "Network-server codec output in the 2026-12-18 sample histories (project files, not in the repository)"
+            }
+          ]
         }
       ],
       "outputs": [
-        {
-          "from": "totaliser",
-          "kind": "register_reading",
-          "measurement_type": "cumulative_volume",
-          "register_code": "forward",
-          "unit": null,
-          "unit_verification": "unverified",
-          "time": {
-            "basis": "timestamp_field",
-            "timestamp": "device_time",
-            "verification": "inferred"
-          }
-        },
-        {
-          "from": "leak_totaliser",
-          "kind": "register_reading",
-          "measurement_type": "cumulative_leak_volume",
-          "register_code": "leak",
-          "unit": null,
-          "unit_verification": "unverified",
-          "time": {
-            "basis": "timestamp_field",
-            "timestamp": "device_time",
-            "verification": "inferred"
-          }
-        },
         {
           "from": "battery_percent",
           "kind": "measurement",
           "measurement_type": "battery_percent",
           "unit": "%",
-          "unit_verification": "verified",
           "time": {
             "basis": "timestamp_field",
             "timestamp": "device_time",
-            "verification": "inferred"
-          }
+            "evidence_basis": "inferred"
+          },
+          "unit_evidence_basis": "inferred"
         },
         {
           "from": "device_serial",
@@ -245,7 +308,8 @@
           "kind": "device_attribute",
           "measurement_type": "firmware_version"
         }
-      ]
+      ],
+      "evidence_basis": "inferred"
     },
     {
       "id": "a.119.v5",
@@ -258,7 +322,6 @@
           "exact": 35
         }
       },
-      "verification": "verified",
       "description": "Diagnostic frame. Bytes 25-27 and 29-30 hold packed counters whose layout the evidence does not establish.",
       "fields": [
         {
@@ -267,7 +330,13 @@
           "offset": 0,
           "size": 1,
           "endian": "little",
-          "verification": "verified"
+          "evidence_basis": "inferred",
+          "citations": [
+            {
+              "kind": "codec_comparison",
+              "ref": "Network-server codec output in the 2026-12-18 sample histories (project files, not in the repository)"
+            }
+          ]
         },
         {
           "name": "device_time",
@@ -279,8 +348,14 @@
           "epoch": "1970-01-01T00:00:00",
           "semantics": "wall_clock",
           "clock_source": "meter",
-          "verification": "inferred",
-          "evidence": "Codec CurrentDateTime_SSE; about +2 h from reception."
+          "evidence": "Codec CurrentDateTime_SSE; about +2 h from reception.",
+          "evidence_basis": "inferred",
+          "citations": [
+            {
+              "kind": "sample_analysis",
+              "ref": "Packet analysis of the 2026-12-18 sample histories (project files, not in the repository)"
+            }
+          ]
         },
         {
           "name": "cpu_hw_address",
@@ -288,7 +363,13 @@
           "offset": 5,
           "size": 8,
           "encoding": "hex",
-          "verification": "verified"
+          "evidence_basis": "inferred",
+          "citations": [
+            {
+              "kind": "codec_comparison",
+              "ref": "Network-server codec output in the 2026-12-18 sample histories (project files, not in the repository)"
+            }
+          ]
         },
         {
           "name": "firmware_hw_version",
@@ -296,7 +377,13 @@
           "offset": 13,
           "size": 1,
           "endian": "little",
-          "verification": "verified"
+          "evidence_basis": "inferred",
+          "citations": [
+            {
+              "kind": "codec_comparison",
+              "ref": "Network-server codec output in the 2026-12-18 sample histories (project files, not in the repository)"
+            }
+          ]
         },
         {
           "name": "firmware_version",
@@ -304,7 +391,13 @@
           "offset": 14,
           "size": 1,
           "endian": "little",
-          "verification": "verified"
+          "evidence_basis": "inferred",
+          "citations": [
+            {
+              "kind": "codec_comparison",
+              "ref": "Network-server codec output in the 2026-12-18 sample histories (project files, not in the repository)"
+            }
+          ]
         },
         {
           "name": "firmware_revision",
@@ -312,7 +405,13 @@
           "offset": 15,
           "size": 1,
           "endian": "little",
-          "verification": "verified"
+          "evidence_basis": "inferred",
+          "citations": [
+            {
+              "kind": "codec_comparison",
+              "ref": "Network-server codec output in the 2026-12-18 sample histories (project files, not in the repository)"
+            }
+          ]
         },
         {
           "name": "firmware_subversion",
@@ -320,7 +419,13 @@
           "offset": 16,
           "size": 1,
           "endian": "little",
-          "verification": "verified"
+          "evidence_basis": "inferred",
+          "citations": [
+            {
+              "kind": "codec_comparison",
+              "ref": "Network-server codec output in the 2026-12-18 sample histories (project files, not in the repository)"
+            }
+          ]
         },
         {
           "name": "restart_reason_code",
@@ -331,7 +436,13 @@
           "enum": {
             "64": "software_reset"
           },
-          "verification": "verified"
+          "evidence_basis": "inferred",
+          "citations": [
+            {
+              "kind": "codec_comparison",
+              "ref": "Network-server codec output in the 2026-12-18 sample histories (project files, not in the repository)"
+            }
+          ]
         },
         {
           "name": "compile_time",
@@ -343,7 +454,13 @@
           "epoch": "1970-01-01T00:00:00",
           "semantics": "unknown",
           "clock_source": "meter",
-          "verification": "verified"
+          "evidence_basis": "inferred",
+          "citations": [
+            {
+              "kind": "codec_comparison",
+              "ref": "Network-server codec output in the 2026-12-18 sample histories (project files, not in the repository)"
+            }
+          ]
         },
         {
           "name": "valve_switched_count",
@@ -360,8 +477,14 @@
             2
           ],
           "base": 10,
-          "verification": "verified",
-          "evidence": "6-bit mantissa, 2-bit decimal exponent: 0x48 = 8 x 10^1 = 80, as codec."
+          "evidence": "6-bit mantissa, 2-bit decimal exponent: 0x48 = 8 x 10^1 = 80, as codec.",
+          "evidence_basis": "inferred",
+          "citations": [
+            {
+              "kind": "codec_comparison",
+              "ref": "Network-server codec output in the 2026-12-18 sample histories (project files, not in the repository)"
+            }
+          ]
         },
         {
           "name": "valve_opens_count",
@@ -378,7 +501,13 @@
             2
           ],
           "base": 10,
-          "verification": "verified"
+          "evidence_basis": "inferred",
+          "citations": [
+            {
+              "kind": "codec_comparison",
+              "ref": "Network-server codec output in the 2026-12-18 sample histories (project files, not in the repository)"
+            }
+          ]
         },
         {
           "name": "touch_wakeups_count",
@@ -395,7 +524,13 @@
             2
           ],
           "base": 10,
-          "verification": "verified"
+          "evidence_basis": "inferred",
+          "citations": [
+            {
+              "kind": "codec_comparison",
+              "ref": "Network-server codec output in the 2026-12-18 sample histories (project files, not in the repository)"
+            }
+          ]
         },
         {
           "name": "packed_counters_25_27",
@@ -403,8 +538,8 @@
           "offset": 25,
           "size": 3,
           "encoding": "hex",
-          "verification": "unverified",
-          "evidence": "Codec reports RF wake-ups and FSK transmits here, but its values are internally inconsistent (e.g. counts that fall). Layout not established."
+          "evidence": "Codec reports RF wake-ups and FSK transmits here, but its values are internally inconsistent (e.g. counts that fall). Layout not established.",
+          "evidence_basis": "unverified"
         },
         {
           "name": "iot_uplinks",
@@ -412,8 +547,14 @@
           "offset": 28,
           "size": 1,
           "endian": "little",
-          "verification": "inferred",
-          "evidence": "Equals codec IoTUplinks whenever the codec exponent is 0 (20 of 75). Otherwise the codec reports implausible values (e.g. 897000 after 112), so the codec is not usable as evidence; the byte rises by small steps as an uplink counter would."
+          "evidence": "Equals codec IoTUplinks whenever the codec exponent is 0 (20 of 75). Otherwise the codec reports implausible values (e.g. 897000 after 112), so the codec is not usable as evidence; the byte rises by small steps as an uplink counter would.",
+          "evidence_basis": "inferred",
+          "citations": [
+            {
+              "kind": "sample_analysis",
+              "ref": "Packet analysis of the 2026-12-18 sample histories (project files, not in the repository)"
+            }
+          ]
         },
         {
           "name": "packed_counters_29_30",
@@ -421,7 +562,7 @@
           "offset": 29,
           "size": 2,
           "encoding": "hex",
-          "verification": "unverified"
+          "evidence_basis": "unverified"
         },
         {
           "name": "reprogram_count",
@@ -429,7 +570,13 @@
           "offset": 31,
           "size": 1,
           "endian": "little",
-          "verification": "verified"
+          "evidence_basis": "inferred",
+          "citations": [
+            {
+              "kind": "codec_comparison",
+              "ref": "Network-server codec output in the 2026-12-18 sample histories (project files, not in the repository)"
+            }
+          ]
         },
         {
           "name": "battery_mv",
@@ -441,7 +588,13 @@
             "scale": "40"
           },
           "unit": "mV",
-          "verification": "verified"
+          "evidence_basis": "inferred",
+          "citations": [
+            {
+              "kind": "codec_comparison",
+              "ref": "Network-server codec output in the 2026-12-18 sample histories (project files, not in the repository)"
+            }
+          ]
         },
         {
           "name": "battery_underload_mv",
@@ -453,7 +606,13 @@
             "scale": "40"
           },
           "unit": "mV",
-          "verification": "verified"
+          "evidence_basis": "inferred",
+          "citations": [
+            {
+              "kind": "codec_comparison",
+              "ref": "Network-server codec output in the 2026-12-18 sample histories (project files, not in the repository)"
+            }
+          ]
         },
         {
           "name": "meter_temperature",
@@ -462,8 +621,14 @@
           "size": 1,
           "endian": "little",
           "unit": "Cel",
-          "verification": "verified",
-          "evidence": "Codec MeterTemperature_C. Signedness not tested (no values below 0)."
+          "evidence": "Codec MeterTemperature_C. Signedness not tested (no values below 0).",
+          "evidence_basis": "inferred",
+          "citations": [
+            {
+              "kind": "codec_comparison",
+              "ref": "Network-server codec output in the 2026-12-18 sample histories (project files, not in the repository)"
+            }
+          ]
         }
       ],
       "outputs": [
@@ -472,24 +637,24 @@
           "kind": "measurement",
           "measurement_type": "battery_voltage",
           "unit": "mV",
-          "unit_verification": "verified",
           "time": {
             "basis": "timestamp_field",
             "timestamp": "device_time",
-            "verification": "inferred"
-          }
+            "evidence_basis": "inferred"
+          },
+          "unit_evidence_basis": "inferred"
         },
         {
           "from": "meter_temperature",
           "kind": "measurement",
           "measurement_type": "device_temperature",
           "unit": "Cel",
-          "unit_verification": "verified",
           "time": {
             "basis": "timestamp_field",
             "timestamp": "device_time",
-            "verification": "inferred"
-          }
+            "evidence_basis": "inferred"
+          },
+          "unit_evidence_basis": "inferred"
         },
         {
           "from": "valve_opens_count",
@@ -501,7 +666,8 @@
           "kind": "device_attribute",
           "measurement_type": "firmware_version"
         }
-      ]
+      ],
+      "evidence_basis": "inferred"
     },
     {
       "id": "a.119.v6",
@@ -514,7 +680,6 @@
           "exact": 37
         }
       },
-      "verification": "unverified",
       "description": "No independent decode exists (the codec rejects version 6). Bytes 0-21 match the v5 layout by structural analogy (same CPU address, plausible clock and build time). Everything else is unverified.",
       "fields": [
         {
@@ -523,7 +688,13 @@
           "offset": 0,
           "size": 1,
           "endian": "little",
-          "verification": "verified"
+          "evidence_basis": "inferred",
+          "citations": [
+            {
+              "kind": "codec_comparison",
+              "ref": "Network-server codec output in the 2026-12-18 sample histories (project files, not in the repository)"
+            }
+          ]
         },
         {
           "name": "device_time",
@@ -535,7 +706,13 @@
           "epoch": "1970-01-01T00:00:00",
           "semantics": "wall_clock",
           "clock_source": "meter",
-          "verification": "inferred"
+          "evidence_basis": "inferred",
+          "citations": [
+            {
+              "kind": "sample_analysis",
+              "ref": "Packet analysis of the 2026-12-18 sample histories (project files, not in the repository)"
+            }
+          ]
         },
         {
           "name": "cpu_hw_address",
@@ -543,7 +720,13 @@
           "offset": 5,
           "size": 8,
           "encoding": "hex",
-          "verification": "inferred"
+          "evidence_basis": "inferred",
+          "citations": [
+            {
+              "kind": "sample_analysis",
+              "ref": "Packet analysis of the 2026-12-18 sample histories (project files, not in the repository)"
+            }
+          ]
         },
         {
           "name": "firmware_hw_version",
@@ -551,7 +734,13 @@
           "offset": 13,
           "size": 1,
           "endian": "little",
-          "verification": "inferred"
+          "evidence_basis": "inferred",
+          "citations": [
+            {
+              "kind": "sample_analysis",
+              "ref": "Packet analysis of the 2026-12-18 sample histories (project files, not in the repository)"
+            }
+          ]
         },
         {
           "name": "firmware_version",
@@ -559,7 +748,13 @@
           "offset": 14,
           "size": 1,
           "endian": "little",
-          "verification": "inferred"
+          "evidence_basis": "inferred",
+          "citations": [
+            {
+              "kind": "sample_analysis",
+              "ref": "Packet analysis of the 2026-12-18 sample histories (project files, not in the repository)"
+            }
+          ]
         },
         {
           "name": "firmware_revision",
@@ -567,7 +762,13 @@
           "offset": 15,
           "size": 1,
           "endian": "little",
-          "verification": "inferred"
+          "evidence_basis": "inferred",
+          "citations": [
+            {
+              "kind": "sample_analysis",
+              "ref": "Packet analysis of the 2026-12-18 sample histories (project files, not in the repository)"
+            }
+          ]
         },
         {
           "name": "firmware_subversion",
@@ -575,7 +776,13 @@
           "offset": 16,
           "size": 1,
           "endian": "little",
-          "verification": "inferred"
+          "evidence_basis": "inferred",
+          "citations": [
+            {
+              "kind": "sample_analysis",
+              "ref": "Packet analysis of the 2026-12-18 sample histories (project files, not in the repository)"
+            }
+          ]
         },
         {
           "name": "restart_reason_code",
@@ -583,7 +790,13 @@
           "offset": 17,
           "size": 1,
           "endian": "little",
-          "verification": "inferred"
+          "evidence_basis": "inferred",
+          "citations": [
+            {
+              "kind": "sample_analysis",
+              "ref": "Packet analysis of the 2026-12-18 sample histories (project files, not in the repository)"
+            }
+          ]
         },
         {
           "name": "compile_time",
@@ -595,7 +808,13 @@
           "epoch": "1970-01-01T00:00:00",
           "semantics": "unknown",
           "clock_source": "meter",
-          "verification": "inferred"
+          "evidence_basis": "inferred",
+          "citations": [
+            {
+              "kind": "sample_analysis",
+              "ref": "Packet analysis of the 2026-12-18 sample histories (project files, not in the repository)"
+            }
+          ]
         },
         {
           "name": "unverified_22_36",
@@ -603,7 +822,7 @@
           "offset": 22,
           "size": 15,
           "encoding": "hex",
-          "verification": "unverified"
+          "evidence_basis": "unverified"
         }
       ],
       "outputs": [
@@ -611,9 +830,10 @@
           "from": "firmware_version",
           "kind": "device_attribute",
           "measurement_type": "firmware_version",
-          "verification": "inferred"
+          "evidence_basis": "inferred"
         }
-      ]
+      ],
+      "evidence_basis": "unverified"
     },
     {
       "id": "a.59.v1",
@@ -626,7 +846,6 @@
           "exact": 25
         }
       },
-      "verification": "verified",
       "description": "24 hourly values. The frame carries no timestamp, so which hours they cover is not established.",
       "fields": [
         {
@@ -635,7 +854,13 @@
           "offset": 0,
           "size": 1,
           "endian": "little",
-          "verification": "verified"
+          "evidence_basis": "inferred",
+          "citations": [
+            {
+              "kind": "codec_comparison",
+              "ref": "Network-server codec output in the 2026-12-18 sample histories (project files, not in the repository)"
+            }
+          ]
         },
         {
           "name": "hourly_values",
@@ -658,8 +883,14 @@
             "base": 10
           },
           "unit": null,
-          "verification": "verified",
-          "evidence": "Element i equals codec Hourly<i> on every sample. Unit and hour placement not documented."
+          "evidence": "Element i equals codec Hourly<i> on every sample. Unit and hour placement not documented.",
+          "evidence_basis": "inferred",
+          "citations": [
+            {
+              "kind": "codec_comparison",
+              "ref": "Network-server codec output in the 2026-12-18 sample histories (project files, not in the repository)"
+            }
+          ]
         }
       ],
       "outputs": [
@@ -668,18 +899,19 @@
           "kind": "interval_series",
           "measurement_type": "interval_volume",
           "unit": null,
-          "unit_verification": "unverified",
           "interval": {
             "duration": "PT1H",
             "anchor": "unknown",
-            "verification": "unverified"
+            "evidence_basis": "unverified"
           },
           "time": {
             "basis": "none",
-            "verification": "unverified"
-          }
+            "evidence_basis": "unverified"
+          },
+          "unit_evidence_basis": "unverified"
         }
-      ]
+      ],
+      "evidence_basis": "inferred"
     },
     {
       "id": "a.60-61.v5",
@@ -695,7 +927,6 @@
           "exact": 27
         }
       },
-      "verification": "verified",
       "description": "Daily status: credit, midnight totals, daily deltas. Identical layout on fPorts 60 and 61; the difference between the two ports is not established.",
       "fields": [
         {
@@ -704,7 +935,13 @@
           "offset": 0,
           "size": 1,
           "endian": "little",
-          "verification": "verified"
+          "evidence_basis": "inferred",
+          "citations": [
+            {
+              "kind": "codec_comparison",
+              "ref": "Network-server codec output in the 2026-12-18 sample histories (project files, not in the repository)"
+            }
+          ]
         },
         {
           "name": "ops_flags",
@@ -712,7 +949,13 @@
           "offset": 1,
           "size": 1,
           "endian": "little",
-          "verification": "verified"
+          "evidence_basis": "inferred",
+          "citations": [
+            {
+              "kind": "codec_comparison",
+              "ref": "Network-server codec output in the 2026-12-18 sample histories (project files, not in the repository)"
+            }
+          ]
         },
         {
           "name": "credit_remaining",
@@ -730,8 +973,14 @@
           ],
           "base": 10,
           "unit": null,
-          "verification": "verified",
-          "evidence": "18-bit mantissa, 2-bit decimal exponent in a 3-byte little-endian container. A plain 20-bit reading fails whenever the exponent is non-zero."
+          "evidence": "18-bit mantissa, 2-bit decimal exponent in a 3-byte little-endian container. A plain 20-bit reading fails whenever the exponent is non-zero.",
+          "evidence_basis": "inferred",
+          "citations": [
+            {
+              "kind": "codec_comparison",
+              "ref": "Network-server codec output in the 2026-12-18 sample histories (project files, not in the repository)"
+            }
+          ]
         },
         {
           "name": "credit_sign",
@@ -741,7 +990,13 @@
           "endian": "little",
           "bit_offset": 20,
           "bit_length": 1,
-          "verification": "verified"
+          "evidence_basis": "inferred",
+          "citations": [
+            {
+              "kind": "codec_comparison",
+              "ref": "Network-server codec output in the 2026-12-18 sample histories (project files, not in the repository)"
+            }
+          ]
         },
         {
           "name": "mode",
@@ -754,7 +1009,13 @@
           "enum": {
             "2": "volumetric_prepaid_sts"
           },
-          "verification": "verified"
+          "evidence_basis": "inferred",
+          "citations": [
+            {
+              "kind": "codec_comparison",
+              "ref": "Network-server codec output in the 2026-12-18 sample histories (project files, not in the repository)"
+            }
+          ]
         },
         {
           "name": "device_time",
@@ -766,7 +1027,13 @@
           "epoch": "1970-01-01T00:00:00",
           "semantics": "wall_clock",
           "clock_source": "meter",
-          "verification": "inferred"
+          "evidence_basis": "inferred",
+          "citations": [
+            {
+              "kind": "sample_analysis",
+              "ref": "Packet analysis of the 2026-12-18 sample histories (project files, not in the repository)"
+            }
+          ]
         },
         {
           "name": "midnight_totaliser",
@@ -775,7 +1042,13 @@
           "size": 4,
           "endian": "little",
           "unit": null,
-          "verification": "verified"
+          "evidence_basis": "inferred",
+          "citations": [
+            {
+              "kind": "codec_comparison",
+              "ref": "Network-server codec output in the 2026-12-18 sample histories (project files, not in the repository)"
+            }
+          ]
         },
         {
           "name": "midnight_leak_totaliser",
@@ -784,7 +1057,13 @@
           "size": 4,
           "endian": "little",
           "unit": null,
-          "verification": "verified"
+          "evidence_basis": "inferred",
+          "citations": [
+            {
+              "kind": "codec_comparison",
+              "ref": "Network-server codec output in the 2026-12-18 sample histories (project files, not in the repository)"
+            }
+          ]
         },
         {
           "name": "leak_flow_0",
@@ -792,7 +1071,6 @@
           "offset": 17,
           "size": 1,
           "endian": "little",
-          "verification": "verified",
           "mantissa_bits": [
             0,
             6
@@ -802,7 +1080,14 @@
             2
           ],
           "base": 10,
-          "evidence": "Same 6-bit mantissa / 2-bit decimal exponent coding as the fPort 119 counters; matches codec on every sample."
+          "evidence": "Same 6-bit mantissa / 2-bit decimal exponent coding as the fPort 119 counters; matches codec on every sample.",
+          "evidence_basis": "inferred",
+          "citations": [
+            {
+              "kind": "codec_comparison",
+              "ref": "Network-server codec output in the 2026-12-18 sample histories (project files, not in the repository)"
+            }
+          ]
         },
         {
           "name": "leak_flow_1",
@@ -810,7 +1095,6 @@
           "offset": 18,
           "size": 1,
           "endian": "little",
-          "verification": "verified",
           "mantissa_bits": [
             0,
             6
@@ -820,7 +1104,14 @@
             2
           ],
           "base": 10,
-          "evidence": "Same 6-bit mantissa / 2-bit decimal exponent coding as the fPort 119 counters; matches codec on every sample."
+          "evidence": "Same 6-bit mantissa / 2-bit decimal exponent coding as the fPort 119 counters; matches codec on every sample.",
+          "evidence_basis": "inferred",
+          "citations": [
+            {
+              "kind": "codec_comparison",
+              "ref": "Network-server codec output in the 2026-12-18 sample histories (project files, not in the repository)"
+            }
+          ]
         },
         {
           "name": "daily_delta_a",
@@ -837,8 +1128,14 @@
             2
           ],
           "base": 10,
-          "verification": "verified",
-          "evidence": "Equals codec TotalizerDelta0."
+          "evidence": "Equals codec TotalizerDelta0.",
+          "evidence_basis": "inferred",
+          "citations": [
+            {
+              "kind": "codec_comparison",
+              "ref": "Network-server codec output in the 2026-12-18 sample histories (project files, not in the repository)"
+            }
+          ]
         },
         {
           "name": "daily_delta_b",
@@ -855,8 +1152,8 @@
             2
           ],
           "base": 10,
-          "verification": "unverified",
-          "evidence": "Conflicts with codec TotalizerDelta1; equals the previous frame's daily_delta_a, which suggests yesterday's delta. Needs documentation."
+          "evidence": "Conflicts with codec TotalizerDelta1; equals the previous frame's daily_delta_a, which suggests yesterday's delta. Needs documentation.",
+          "evidence_basis": "unverified"
         },
         {
           "name": "daily_delta_c",
@@ -873,8 +1170,14 @@
             2
           ],
           "base": 10,
-          "verification": "verified",
-          "evidence": "Equals codec TotalizerDelta2."
+          "evidence": "Equals codec TotalizerDelta2.",
+          "evidence_basis": "inferred",
+          "citations": [
+            {
+              "kind": "codec_comparison",
+              "ref": "Network-server codec output in the 2026-12-18 sample histories (project files, not in the repository)"
+            }
+          ]
         },
         {
           "name": "daily_delta_d",
@@ -891,7 +1194,7 @@
             2
           ],
           "base": 10,
-          "verification": "unverified"
+          "evidence_basis": "unverified"
         },
         {
           "name": "battery_percent",
@@ -900,7 +1203,13 @@
           "size": 1,
           "endian": "little",
           "unit": "%",
-          "verification": "verified"
+          "evidence_basis": "inferred",
+          "citations": [
+            {
+              "kind": "codec_comparison",
+              "ref": "Network-server codec output in the 2026-12-18 sample histories (project files, not in the repository)"
+            }
+          ]
         },
         {
           "name": "temperature",
@@ -909,50 +1218,28 @@
           "size": 1,
           "endian": "little",
           "unit": "Cel",
-          "verification": "inferred",
-          "evidence": "Codec Temperature on v6; plausible values on v5."
+          "evidence": "Codec Temperature on v6; plausible values on v5.",
+          "evidence_basis": "inferred",
+          "citations": [
+            {
+              "kind": "sample_analysis",
+              "ref": "Packet analysis of the 2026-12-18 sample histories (project files, not in the repository)"
+            }
+          ]
         }
       ],
       "outputs": [
-        {
-          "from": "midnight_totaliser",
-          "kind": "register_reading",
-          "measurement_type": "cumulative_volume",
-          "register_code": "forward",
-          "unit": null,
-          "unit_verification": "unverified",
-          "time": {
-            "basis": "derived_from_timestamp",
-            "timestamp": "device_time",
-            "derivation": "start_of_local_day",
-            "verification": "unverified"
-          }
-        },
-        {
-          "from": "midnight_leak_totaliser",
-          "kind": "register_reading",
-          "measurement_type": "cumulative_leak_volume",
-          "register_code": "leak",
-          "unit": null,
-          "unit_verification": "unverified",
-          "time": {
-            "basis": "derived_from_timestamp",
-            "timestamp": "device_time",
-            "derivation": "start_of_local_day",
-            "verification": "unverified"
-          }
-        },
         {
           "from": "credit_remaining",
           "kind": "measurement",
           "measurement_type": "prepaid_credit_remaining",
           "unit": null,
-          "unit_verification": "unverified",
           "time": {
             "basis": "timestamp_field",
             "timestamp": "device_time",
-            "verification": "inferred"
-          }
+            "evidence_basis": "inferred"
+          },
+          "unit_evidence_basis": "unverified"
         },
         {
           "from": "mode",
@@ -964,14 +1251,15 @@
           "kind": "measurement",
           "measurement_type": "battery_percent",
           "unit": "%",
-          "unit_verification": "verified",
           "time": {
             "basis": "timestamp_field",
             "timestamp": "device_time",
-            "verification": "inferred"
-          }
+            "evidence_basis": "inferred"
+          },
+          "unit_evidence_basis": "inferred"
         }
-      ]
+      ],
+      "evidence_basis": "inferred"
     },
     {
       "id": "a.60-61.v6",
@@ -987,7 +1275,6 @@
           "exact": 27
         }
       },
-      "verification": "verified",
       "description": "Same byte layout as a.60-61.v5 on every compared field, but the timestamp meaning differs (end of reported day, see device_time).",
       "fields": [
         {
@@ -996,7 +1283,13 @@
           "offset": 0,
           "size": 1,
           "endian": "little",
-          "verification": "verified"
+          "evidence_basis": "inferred",
+          "citations": [
+            {
+              "kind": "codec_comparison",
+              "ref": "Network-server codec output in the 2026-12-18 sample histories (project files, not in the repository)"
+            }
+          ]
         },
         {
           "name": "credit_remaining",
@@ -1014,8 +1307,14 @@
           ],
           "base": 10,
           "unit": null,
-          "verification": "verified",
-          "evidence": "18-bit mantissa, 2-bit decimal exponent in a 3-byte little-endian container. A plain 20-bit reading fails whenever the exponent is non-zero."
+          "evidence": "18-bit mantissa, 2-bit decimal exponent in a 3-byte little-endian container. A plain 20-bit reading fails whenever the exponent is non-zero.",
+          "evidence_basis": "inferred",
+          "citations": [
+            {
+              "kind": "codec_comparison",
+              "ref": "Network-server codec output in the 2026-12-18 sample histories (project files, not in the repository)"
+            }
+          ]
         },
         {
           "name": "device_time",
@@ -1027,8 +1326,14 @@
           "epoch": "1970-01-01T00:00:00",
           "semantics": "wall_clock",
           "clock_source": "meter",
-          "verification": "inferred",
-          "evidence": "On 302 of 324 frames the wall-clock time is 23:59:59: in v6 this timestamp marks the end of the reported day, unlike v5 where it is the send time."
+          "evidence": "On 302 of 324 frames the wall-clock time is 23:59:59: in v6 this timestamp marks the end of the reported day, unlike v5 where it is the send time.",
+          "evidence_basis": "inferred",
+          "citations": [
+            {
+              "kind": "sample_analysis",
+              "ref": "Packet analysis of the 2026-12-18 sample histories (project files, not in the repository)"
+            }
+          ]
         },
         {
           "name": "midnight_totaliser",
@@ -1036,7 +1341,13 @@
           "offset": 9,
           "size": 4,
           "endian": "little",
-          "verification": "verified"
+          "evidence_basis": "inferred",
+          "citations": [
+            {
+              "kind": "codec_comparison",
+              "ref": "Network-server codec output in the 2026-12-18 sample histories (project files, not in the repository)"
+            }
+          ]
         },
         {
           "name": "midnight_leak_totaliser",
@@ -1044,7 +1355,13 @@
           "offset": 13,
           "size": 4,
           "endian": "little",
-          "verification": "verified"
+          "evidence_basis": "inferred",
+          "citations": [
+            {
+              "kind": "codec_comparison",
+              "ref": "Network-server codec output in the 2026-12-18 sample histories (project files, not in the repository)"
+            }
+          ]
         },
         {
           "name": "daily_delta_a",
@@ -1061,7 +1378,13 @@
             2
           ],
           "base": 10,
-          "verification": "verified"
+          "evidence_basis": "inferred",
+          "citations": [
+            {
+              "kind": "codec_comparison",
+              "ref": "Network-server codec output in the 2026-12-18 sample histories (project files, not in the repository)"
+            }
+          ]
         },
         {
           "name": "daily_delta_c",
@@ -1078,7 +1401,13 @@
             2
           ],
           "base": 10,
-          "verification": "verified"
+          "evidence_basis": "inferred",
+          "citations": [
+            {
+              "kind": "codec_comparison",
+              "ref": "Network-server codec output in the 2026-12-18 sample histories (project files, not in the repository)"
+            }
+          ]
         },
         {
           "name": "battery_percent",
@@ -1087,7 +1416,13 @@
           "size": 1,
           "endian": "little",
           "unit": "%",
-          "verification": "verified"
+          "evidence_basis": "inferred",
+          "citations": [
+            {
+              "kind": "codec_comparison",
+              "ref": "Network-server codec output in the 2026-12-18 sample histories (project files, not in the repository)"
+            }
+          ]
         },
         {
           "name": "temperature",
@@ -1096,24 +1431,17 @@
           "size": 1,
           "endian": "little",
           "unit": "Cel",
-          "verification": "verified"
+          "evidence_basis": "inferred",
+          "citations": [
+            {
+              "kind": "codec_comparison",
+              "ref": "Network-server codec output in the 2026-12-18 sample histories (project files, not in the repository)"
+            }
+          ]
         }
       ],
-      "outputs": [
-        {
-          "from": "midnight_totaliser",
-          "kind": "register_reading",
-          "measurement_type": "cumulative_volume",
-          "register_code": "forward",
-          "unit": null,
-          "unit_verification": "unverified",
-          "time": {
-            "basis": "timestamp_field",
-            "timestamp": "device_time",
-            "verification": "inferred"
-          }
-        }
-      ]
+      "outputs": [],
+      "evidence_basis": "inferred"
     },
     {
       "id": "a.210",
@@ -1123,7 +1451,6 @@
           "exact": 12
         }
       },
-      "verification": "unverified",
       "description": "Prepaid credit event. Only one sample was decoded by the codec, so only identifiers are treated as inferred.",
       "fields": [
         {
@@ -1132,8 +1459,14 @@
           "offset": 0,
           "size": 1,
           "endian": "little",
-          "verification": "inferred",
-          "evidence": "Always 0xd2 = 210 = the fPort; codec ReportedPort."
+          "evidence": "Always 0xd2 = 210 = the fPort; codec ReportedPort.",
+          "evidence_basis": "inferred",
+          "citations": [
+            {
+              "kind": "sample_analysis",
+              "ref": "Packet analysis of the 2026-12-18 sample histories (project files, not in the repository)"
+            }
+          ]
         },
         {
           "name": "sts_serial",
@@ -1141,8 +1474,14 @@
           "offset": 1,
           "size": 4,
           "endian": "little",
-          "verification": "inferred",
-          "evidence": "Codec STS_Serial on the single decoded sample."
+          "evidence": "Codec STS_Serial on the single decoded sample.",
+          "evidence_basis": "inferred",
+          "citations": [
+            {
+              "kind": "sample_analysis",
+              "ref": "Packet analysis of the 2026-12-18 sample histories (project files, not in the repository)"
+            }
+          ]
         },
         {
           "name": "meter_serial",
@@ -1150,8 +1489,14 @@
           "offset": 5,
           "size": 4,
           "endian": "little",
-          "verification": "inferred",
-          "evidence": "Codec Meter_Serial on one sample; equals the last 3 bytes of the DevEUI on all 50."
+          "evidence": "Codec Meter_Serial on one sample; equals the last 3 bytes of the DevEUI on all 50.",
+          "evidence_basis": "inferred",
+          "citations": [
+            {
+              "kind": "sample_analysis",
+              "ref": "Packet analysis of the 2026-12-18 sample histories (project files, not in the repository)"
+            }
+          ]
         },
         {
           "name": "unverified_9_10",
@@ -1159,8 +1504,8 @@
           "offset": 9,
           "size": 2,
           "encoding": "hex",
-          "verification": "unverified",
-          "evidence": "Codec derives action, credit type, device type and battery from here; one sample is not enough."
+          "evidence": "Codec derives action, credit type, device type and battery from here; one sample is not enough.",
+          "evidence_basis": "unverified"
         },
         {
           "name": "credit_amount_raw",
@@ -1168,8 +1513,8 @@
           "offset": 11,
           "size": 1,
           "endian": "little",
-          "verification": "unverified",
-          "evidence": "One sample: 0x2c = 44, codec Credit 44000. Scaling not established."
+          "evidence": "One sample: 0x2c = 44, codec Credit 44000. Scaling not established.",
+          "evidence_basis": "unverified"
         }
       ],
       "outputs": [
@@ -1177,9 +1522,10 @@
           "from": "meter_serial",
           "kind": "device_attribute",
           "measurement_type": "reported_meter_serial",
-          "verification": "inferred"
+          "evidence_basis": "inferred"
         }
-      ]
+      ],
+      "evidence_basis": "unverified"
     },
     {
       "id": "a.225.short",
@@ -1189,7 +1535,6 @@
           "exact": 4
         }
       },
-      "verification": "unverified",
       "description": "Alarm flags. Only one bit has ever been set in the samples.",
       "fields": [
         {
@@ -1198,7 +1543,13 @@
           "offset": 0,
           "size": 4,
           "endian": "little",
-          "verification": "inferred"
+          "evidence_basis": "inferred",
+          "citations": [
+            {
+              "kind": "sample_analysis",
+              "ref": "Packet analysis of the 2026-12-18 sample histories (project files, not in the repository)"
+            }
+          ]
         },
         {
           "name": "burst_flag",
@@ -1208,8 +1559,14 @@
           "endian": "little",
           "bit_offset": 2,
           "bit_length": 1,
-          "verification": "inferred",
-          "evidence": "Set on 11 samples, each labelled Burst by the codec. Other bits never set."
+          "evidence": "Set on 11 samples, each labelled Burst by the codec. Other bits never set.",
+          "evidence_basis": "inferred",
+          "citations": [
+            {
+              "kind": "sample_analysis",
+              "ref": "Packet analysis of the 2026-12-18 sample histories (project files, not in the repository)"
+            }
+          ]
         }
       ],
       "outputs": [
@@ -1217,9 +1574,10 @@
           "from": "burst_flag",
           "kind": "device_state",
           "measurement_type": "device_alarm_flag_burst",
-          "verification": "inferred"
+          "evidence_basis": "inferred"
         }
-      ]
+      ],
+      "evidence_basis": "unverified"
     },
     {
       "id": "a.225.long",
@@ -1230,7 +1588,6 @@
           "max": 10
         }
       },
-      "verification": "unverified",
       "fields": [
         {
           "name": "alarm_flags",
@@ -1238,7 +1595,13 @@
           "offset": 0,
           "size": 4,
           "endian": "little",
-          "verification": "inferred"
+          "evidence_basis": "inferred",
+          "citations": [
+            {
+              "kind": "sample_analysis",
+              "ref": "Packet analysis of the 2026-12-18 sample histories (project files, not in the repository)"
+            }
+          ]
         },
         {
           "name": "trailer_protocol",
@@ -1246,8 +1609,14 @@
           "offset": 4,
           "size": 1,
           "endian": "little",
-          "verification": "inferred",
-          "evidence": "Codec Protocol (6 on 6-byte frames, 7 on 10-byte frames)."
+          "evidence": "Codec Protocol (6 on 6-byte frames, 7 on 10-byte frames).",
+          "evidence_basis": "inferred",
+          "citations": [
+            {
+              "kind": "sample_analysis",
+              "ref": "Packet analysis of the 2026-12-18 sample histories (project files, not in the repository)"
+            }
+          ]
         },
         {
           "name": "unverified_5",
@@ -1255,11 +1624,12 @@
           "offset": 5,
           "size": 1,
           "endian": "little",
-          "verification": "unverified",
-          "evidence": "Codec calls this Battery_mV (x40), giving 80 mV or 1040 mV: physically implausible for this meter (7.4 V on fPort 119)."
+          "evidence": "Codec calls this Battery_mV (x40), giving 80 mV or 1040 mV: physically implausible for this meter (7.4 V on fPort 119).",
+          "evidence_basis": "unverified"
         }
       ],
-      "outputs": []
+      "outputs": [],
+      "evidence_basis": "unverified"
     }
   ]
 }

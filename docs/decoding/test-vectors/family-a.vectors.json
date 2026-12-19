@@ -65,7 +65,7 @@
       },
       "verification": {
         "status": "partially_verified",
-        "basis": "Verified and inferred fields asserted only. Verified fields match the network-server codec on every sample of the frame; inferred fields rest on physical consistency. Unverified fields: reserved_2_4"
+        "basis": "Inferred fields asserted only (D-48: codec agreement is inferred). Fields recorded as codec agreement match the network-server codec on every sample of the frame; inferred fields rest on physical consistency. Unverified fields: reserved_2_4"
       }
     },
     {
@@ -133,7 +133,7 @@
       },
       "verification": {
         "status": "partially_verified",
-        "basis": "Verified and inferred fields asserted only. Verified fields match the network-server codec on every sample of the frame; inferred fields rest on physical consistency. Unverified fields: packed_counters_25_27, packed_counters_29_30"
+        "basis": "Inferred fields asserted only (D-48: codec agreement is inferred). Fields recorded as codec agreement match the network-server codec on every sample of the frame; inferred fields rest on physical consistency. Unverified fields: packed_counters_25_27, packed_counters_29_30"
       }
     },
     {
@@ -190,7 +190,7 @@
       },
       "verification": {
         "status": "partially_verified",
-        "basis": "Verified and inferred fields asserted only. Verified fields match the network-server codec on every sample of the frame; inferred fields rest on physical consistency. Unverified fields: unverified_22_36"
+        "basis": "Inferred fields asserted only (D-48: codec agreement is inferred). Fields recorded as codec agreement match the network-server codec on every sample of the frame; inferred fields rest on physical consistency. Unverified fields: unverified_22_36"
       }
     },
     {
@@ -252,7 +252,7 @@
       },
       "verification": {
         "status": "verified",
-        "basis": "Verified and inferred fields asserted only. Verified fields match the network-server codec on every sample of the frame; inferred fields rest on physical consistency. Unverified fields: none"
+        "basis": "Inferred fields asserted only (D-48: codec agreement is inferred). Fields recorded as codec agreement match the network-server codec on every sample of the frame; inferred fields rest on physical consistency. Unverified fields: none"
       }
     },
     {
@@ -310,7 +310,7 @@
       },
       "verification": {
         "status": "partially_verified",
-        "basis": "Verified and inferred fields asserted only. Verified fields match the network-server codec on every sample of the frame; inferred fields rest on physical consistency. Unverified fields: daily_delta_b, daily_delta_d"
+        "basis": "Inferred fields asserted only (D-48: codec agreement is inferred). Fields recorded as codec agreement match the network-server codec on every sample of the frame; inferred fields rest on physical consistency. Unverified fields: daily_delta_b, daily_delta_d"
       }
     },
     {
@@ -360,7 +360,7 @@
       },
       "verification": {
         "status": "verified",
-        "basis": "Verified and inferred fields asserted only. Verified fields match the network-server codec on every sample of the frame; inferred fields rest on physical consistency. Unverified fields: none"
+        "basis": "Inferred fields asserted only (D-48: codec agreement is inferred). Fields recorded as codec agreement match the network-server codec on every sample of the frame; inferred fields rest on physical consistency. Unverified fields: none"
       }
     },
     {
@@ -398,7 +398,7 @@
       },
       "verification": {
         "status": "partially_verified",
-        "basis": "Verified and inferred fields asserted only. Verified fields match the network-server codec on every sample of the frame; inferred fields rest on physical consistency. Unverified fields: unverified_9_10, credit_amount_raw"
+        "basis": "Inferred fields asserted only (D-48: codec agreement is inferred). Fields recorded as codec agreement match the network-server codec on every sample of the frame; inferred fields rest on physical consistency. Unverified fields: unverified_9_10, credit_amount_raw"
       }
     },
     {
@@ -435,7 +435,7 @@
       },
       "verification": {
         "status": "verified",
-        "basis": "Verified and inferred fields asserted only. Verified fields match the network-server codec on every sample of the frame; inferred fields rest on physical consistency. Unverified fields: none"
+        "basis": "Inferred fields asserted only (D-48: codec agreement is inferred). Fields recorded as codec agreement match the network-server codec on every sample of the frame; inferred fields rest on physical consistency. Unverified fields: none"
       }
     },
     {
@@ -472,7 +472,7 @@
       },
       "verification": {
         "status": "partially_verified",
-        "basis": "Verified and inferred fields asserted only. Verified fields match the network-server codec on every sample of the frame; inferred fields rest on physical consistency. Unverified fields: unverified_5"
+        "basis": "Inferred fields asserted only (D-48: codec agreement is inferred). Fields recorded as codec agreement match the network-server codec on every sample of the frame; inferred fields rest on physical consistency. Unverified fields: unverified_5"
       }
     },
     {
@@ -504,7 +504,7 @@
       },
       "verification": {
         "status": "expected_failure",
-        "basis": "Verified and inferred fields asserted only. Verified fields match the network-server codec on every sample of the frame; inferred fields rest on physical consistency. Unverified fields: none"
+        "basis": "Inferred fields asserted only (D-48: codec agreement is inferred). Fields recorded as codec agreement match the network-server codec on every sample of the frame; inferred fields rest on physical consistency. Unverified fields: none"
       }
     },
     {
@@ -574,7 +574,7 @@
       },
       "verification": {
         "status": "partially_verified",
-        "basis": "Verified and inferred fields asserted only. Verified fields match the network-server codec on every sample of the frame; inferred fields rest on physical consistency. Unverified fields: packed_counters_25_27, packed_counters_29_30"
+        "basis": "Inferred fields asserted only (D-48: codec agreement is inferred). Fields recorded as codec agreement match the network-server codec on every sample of the frame; inferred fields rest on physical consistency. Unverified fields: packed_counters_25_27, packed_counters_29_30"
       }
     }
   ]

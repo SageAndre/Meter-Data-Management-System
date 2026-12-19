@@ -13,94 +13,100 @@
   "decoder": {
     "definition_key": "family-a.lorawan.app",
     "version": "0.1.0-example",
-    "content_sha256": "9954105ec8ae8885f649e575c5b9868cae614c899622adc47d941b4d15dc1ba4"
+    "content_sha256": "d890527db89d723a002345c6283d2334cfae5b9355c5efda7468a02e4d8b1b90"
   },
-  "engine_version": "spec-check-harness (not the MDMS engine)",
+  "engine_version": "mdms-decoding-engine/1.0.0",
   "selection": {
     "assignment_basis": null,
     "frame_id": "a.210",
-    "discriminators": {}
+    "discriminators": {},
+    "candidates": []
   },
   "outcome": "ok",
   "fields": [
     {
       "name": "reported_port",
       "presence": "present",
+      "value": 210,
       "byte_range": [
         0,
         1
       ],
       "bit_range": null,
       "raw_hex": "d2",
+      "raw_value": 210,
+      "transform": null,
       "unit": null,
-      "verification": "inferred",
-      "warnings": [],
-      "value": 210,
-      "raw_value": 210
+      "evidence_basis": "inferred",
+      "warnings": []
     },
     {
       "name": "sts_serial",
       "presence": "present",
+      "value": 550036896,
       "byte_range": [
         1,
         5
       ],
       "bit_range": null,
       "raw_hex": "a0e5c820",
+      "raw_value": 550036896,
+      "transform": null,
       "unit": null,
-      "verification": "inferred",
-      "warnings": [],
-      "value": 550036896,
-      "raw_value": 550036896
+      "evidence_basis": "inferred",
+      "warnings": []
     },
     {
       "name": "meter_serial",
       "presence": "present",
+      "value": 145361,
       "byte_range": [
         5,
         9
       ],
       "bit_range": null,
       "raw_hex": "d1370200",
+      "raw_value": 145361,
+      "transform": null,
       "unit": null,
-      "verification": "inferred",
-      "warnings": [],
-      "value": 145361,
-      "raw_value": 145361
+      "evidence_basis": "inferred",
+      "warnings": []
     },
     {
       "name": "unverified_9_10",
       "presence": "present",
+      "value": "006c",
       "byte_range": [
         9,
         11
       ],
       "bit_range": null,
       "raw_hex": "006c",
+      "raw_value": "006c",
+      "transform": null,
       "unit": null,
-      "verification": "unverified",
+      "evidence_basis": "unverified",
       "warnings": [
         "meaning_or_layout_unverified"
-      ],
-      "value": "006c",
-      "raw_value": "006c"
+      ]
     },
     {
       "name": "credit_amount_raw",
       "presence": "present",
+      "value": 44,
       "byte_range": [
         11,
         12
       ],
       "bit_range": null,
       "raw_hex": "2c",
+      "raw_value": 44,
+      "transform": null,
       "unit": null,
-      "verification": "unverified",
+      "evidence_basis": "unverified",
       "warnings": [
         "meaning_or_layout_unverified"
-      ],
-      "value": 44,
-      "raw_value": 44
+      ]
     }
   ],
   "timestamps": [],
@@ -111,11 +117,11 @@
       "register_code": null,
       "value": 145361,
       "unit": null,
-      "unit_verification": null,
+      "unit_evidence_basis": null,
       "source_field": "meter_serial",
       "time": null,
       "interval": null,
-      "verification": "inferred",
+      "evidence_basis": "inferred",
       "warnings": []
     }
   ],

@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mdms.example/schemas/decoder-test-vector/1.0",
+  "title": "MDMS decoder test vector, format 1.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "revision", "source", "input", "expected", "verification"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$" },
+    "revision": { "type": "integer", "minimum": 1 },
+    "description": { "type": "string" },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind"],
+      "properties": {
+        "kind": { "enum": ["real_sample", "manufacturer_document", "constructed_edge_case"] },
+        "file": { "type": "string" },
+        "record_id": { "type": "string" },
+        "envelope_format": { "type": "string" },
+        "received_at": { "type": "string" }
+      }
+    },
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["fport", "payload_hex"],
+      "properties": {
+        "fport": { "type": "integer", "minimum": 0, "maximum": 255 },
+        "payload_hex": { "type": "string", "pattern": "^([0-9a-f]{2})*$" },
+        "context": { "type": "object", "description": "Selection and normalization inputs: meter model, communication model, protocol, firmware, tenant, clock convention, reference time." }
+      }
+    },
+    "expected": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["outcome"],
+      "properties": {
+        "outcome": { "type": "string" },
+        "frame_id": { "type": ["string", "null"] },
+        "fields": { "type": "object", "description": "Field name to expected value (decimal values as strings). Only listed fields are asserted." },
+        "timestamps": { "type": "object" },
+        "warnings_include": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "basis"],
+      "properties": {
+        "status": { "enum": ["verified", "partially_verified", "unverified", "expected_failure"] },
+        "basis": { "type": "string" }
+      }
+    }
+  }
+}

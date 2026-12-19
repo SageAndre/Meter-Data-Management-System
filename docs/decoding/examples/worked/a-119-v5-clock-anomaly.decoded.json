@@ -13,159 +13,170 @@
   "decoder": {
     "definition_key": "family-a.lorawan.app",
     "version": "0.1.0-example",
-    "content_sha256": "9954105ec8ae8885f649e575c5b9868cae614c899622adc47d941b4d15dc1ba4"
+    "content_sha256": "d890527db89d723a002345c6283d2334cfae5b9355c5efda7468a02e4d8b1b90"
   },
-  "engine_version": "spec-check-harness (not the MDMS engine)",
+  "engine_version": "mdms-decoding-engine/1.0.0",
   "selection": {
     "assignment_basis": null,
     "frame_id": "a.119.v5",
     "discriminators": {
       "protocol_version": 5
-    }
+    },
+    "candidates": []
   },
   "outcome": "ok",
   "fields": [
     {
       "name": "protocol_version",
       "presence": "present",
+      "value": 5,
       "byte_range": [
         0,
         1
       ],
       "bit_range": null,
       "raw_hex": "05",
+      "raw_value": 5,
+      "transform": null,
       "unit": null,
-      "verification": "verified",
-      "warnings": [],
-      "value": 5,
-      "raw_value": 5
+      "evidence_basis": "inferred",
+      "warnings": []
     },
     {
       "name": "device_time",
       "presence": "present",
+      "value": "2026-09-03T05:19:36",
       "byte_range": [
         1,
         5
       ],
       "bit_range": null,
       "raw_hex": "6803996a",
+      "raw_value": 1788412776,
+      "transform": null,
       "unit": null,
-      "verification": "inferred",
-      "warnings": [],
-      "value": "2026-09-03T05:19:36",
-      "raw_value": 1788412776
+      "evidence_basis": "inferred",
+      "warnings": []
     },
     {
       "name": "cpu_hw_address",
       "presence": "present",
+      "value": "c0f57f6906345524",
       "byte_range": [
         5,
         13
       ],
       "bit_range": null,
       "raw_hex": "c0f57f6906345524",
+      "raw_value": "c0f57f6906345524",
+      "transform": null,
       "unit": null,
-      "verification": "verified",
-      "warnings": [],
-      "value": "c0f57f6906345524",
-      "raw_value": "c0f57f6906345524"
+      "evidence_basis": "inferred",
+      "warnings": []
     },
     {
       "name": "firmware_hw_version",
       "presence": "present",
+      "value": 27,
       "byte_range": [
         13,
         14
       ],
       "bit_range": null,
       "raw_hex": "1b",
+      "raw_value": 27,
+      "transform": null,
       "unit": null,
-      "verification": "verified",
-      "warnings": [],
-      "value": 27,
-      "raw_value": 27
+      "evidence_basis": "inferred",
+      "warnings": []
     },
     {
       "name": "firmware_version",
       "presence": "present",
+      "value": 17,
       "byte_range": [
         14,
         15
       ],
       "bit_range": null,
       "raw_hex": "11",
+      "raw_value": 17,
+      "transform": null,
       "unit": null,
-      "verification": "verified",
-      "warnings": [],
-      "value": 17,
-      "raw_value": 17
+      "evidence_basis": "inferred",
+      "warnings": []
     },
     {
       "name": "firmware_revision",
       "presence": "present",
+      "value": 13,
       "byte_range": [
         15,
         16
       ],
       "bit_range": null,
       "raw_hex": "0d",
+      "raw_value": 13,
+      "transform": null,
       "unit": null,
-      "verification": "verified",
-      "warnings": [],
-      "value": 13,
-      "raw_value": 13
+      "evidence_basis": "inferred",
+      "warnings": []
     },
     {
       "name": "firmware_subversion",
       "presence": "present",
+      "value": 21,
       "byte_range": [
         16,
         17
       ],
       "bit_range": null,
       "raw_hex": "15",
+      "raw_value": 21,
+      "transform": null,
       "unit": null,
-      "verification": "verified",
-      "warnings": [],
-      "value": 21,
-      "raw_value": 21
+      "evidence_basis": "inferred",
+      "warnings": []
     },
     {
       "name": "restart_reason_code",
       "presence": "present",
+      "value": {
+        "code": 64,
+        "label": "software_reset"
+      },
       "byte_range": [
         17,
         18
       ],
       "bit_range": null,
       "raw_hex": "40",
+      "raw_value": 64,
+      "transform": null,
       "unit": null,
-      "verification": "verified",
-      "warnings": [],
-      "value": {
-        "code": 64,
-        "label": "software_reset"
-      },
-      "raw_value": 64
+      "evidence_basis": "inferred",
+      "warnings": []
     },
     {
       "name": "compile_time",
       "presence": "present",
+      "value": "2026-02-26T15:06:13",
       "byte_range": [
         18,
         22
       ],
       "bit_range": null,
       "raw_hex": "6561a069",
+      "raw_value": 1772118373,
+      "transform": null,
       "unit": null,
-      "verification": "verified",
-      "warnings": [],
-      "value": "2026-02-26T15:06:13",
-      "raw_value": 1772118373
+      "evidence_basis": "inferred",
+      "warnings": []
     },
     {
       "name": "valve_switched_count",
       "presence": "present",
+      "value": "39",
       "byte_range": [
         22,
         23
@@ -181,18 +192,19 @@
         ]
       ],
       "raw_hex": "27",
-      "unit": null,
-      "verification": "verified",
-      "warnings": [],
-      "value": "39",
       "raw_value": {
         "mantissa": 39,
         "exponent": 0
-      }
+      },
+      "transform": null,
+      "unit": null,
+      "evidence_basis": "inferred",
+      "warnings": []
     },
     {
       "name": "valve_opens_count",
       "presence": "present",
+      "value": "21",
       "byte_range": [
         23,
         24
@@ -208,18 +220,19 @@
         ]
       ],
       "raw_hex": "15",
-      "unit": null,
-      "verification": "verified",
-      "warnings": [],
-      "value": "21",
       "raw_value": {
         "mantissa": 21,
         "exponent": 0
-      }
+      },
+      "transform": null,
+      "unit": null,
+      "evidence_basis": "inferred",
+      "warnings": []
     },
     {
       "name": "touch_wakeups_count",
       "presence": "present",
+      "value": "25",
       "byte_range": [
         24,
         25
@@ -235,129 +248,134 @@
         ]
       ],
       "raw_hex": "19",
-      "unit": null,
-      "verification": "verified",
-      "warnings": [],
-      "value": "25",
       "raw_value": {
         "mantissa": 25,
         "exponent": 0
-      }
+      },
+      "transform": null,
+      "unit": null,
+      "evidence_basis": "inferred",
+      "warnings": []
     },
     {
       "name": "packed_counters_25_27",
       "presence": "present",
+      "value": "778066",
       "byte_range": [
         25,
         28
       ],
       "bit_range": null,
       "raw_hex": "778066",
+      "raw_value": "778066",
+      "transform": null,
       "unit": null,
-      "verification": "unverified",
+      "evidence_basis": "unverified",
       "warnings": [
         "meaning_or_layout_unverified"
-      ],
-      "value": "778066",
-      "raw_value": "778066"
+      ]
     },
     {
       "name": "iot_uplinks",
       "presence": "present",
+      "value": 126,
       "byte_range": [
         28,
         29
       ],
       "bit_range": null,
       "raw_hex": "7e",
+      "raw_value": 126,
+      "transform": null,
       "unit": null,
-      "verification": "inferred",
-      "warnings": [],
-      "value": 126,
-      "raw_value": 126
+      "evidence_basis": "inferred",
+      "warnings": []
     },
     {
       "name": "packed_counters_29_30",
       "presence": "present",
+      "value": "fc05",
       "byte_range": [
         29,
         31
       ],
       "bit_range": null,
       "raw_hex": "fc05",
+      "raw_value": "fc05",
+      "transform": null,
       "unit": null,
-      "verification": "unverified",
+      "evidence_basis": "unverified",
       "warnings": [
         "meaning_or_layout_unverified"
-      ],
-      "value": "fc05",
-      "raw_value": "fc05"
+      ]
     },
     {
       "name": "reprogram_count",
       "presence": "present",
+      "value": 0,
       "byte_range": [
         31,
         32
       ],
       "bit_range": null,
       "raw_hex": "00",
+      "raw_value": 0,
+      "transform": null,
       "unit": null,
-      "verification": "verified",
-      "warnings": [],
-      "value": 0,
-      "raw_value": 0
+      "evidence_basis": "inferred",
+      "warnings": []
     },
     {
       "name": "battery_mv",
       "presence": "present",
+      "value": "7760",
       "byte_range": [
         32,
         33
       ],
       "bit_range": null,
       "raw_hex": "c2",
-      "unit": "mV",
-      "verification": "verified",
-      "warnings": [],
-      "value": "7760",
       "raw_value": 194,
       "transform": {
         "scale": "40"
-      }
+      },
+      "unit": "mV",
+      "evidence_basis": "inferred",
+      "warnings": []
     },
     {
       "name": "battery_underload_mv",
       "presence": "present",
+      "value": "6040",
       "byte_range": [
         33,
         34
       ],
       "bit_range": null,
       "raw_hex": "97",
-      "unit": "mV",
-      "verification": "verified",
-      "warnings": [],
-      "value": "6040",
       "raw_value": 151,
       "transform": {
         "scale": "40"
-      }
+      },
+      "unit": "mV",
+      "evidence_basis": "inferred",
+      "warnings": []
     },
     {
       "name": "meter_temperature",
       "presence": "present",
+      "value": 35,
       "byte_range": [
         34,
         35
       ],
       "bit_range": null,
       "raw_hex": "23",
+      "raw_value": 35,
+      "transform": null,
       "unit": "Cel",
-      "verification": "verified",
-      "warnings": [],
-      "value": 35,
-      "raw_value": 35
+      "evidence_basis": "inferred",
+      "warnings": []
     }
   ],
   "timestamps": [
@@ -383,7 +401,7 @@
         "quality_flags": [
           "clock_deviation_exceeds_policy"
         ],
-        "policy_version": "clock_validity/v1 (example: |deviation| > 48 h)"
+        "policy_version": "clock_validity/v1"
       }
     },
     {
@@ -401,7 +419,7 @@
         },
         "utc_candidate": null,
         "conversion_status": "convention_unknown",
-        "reference_time": "2026-11-19T09:00:53.271000+00:00",
+        "reference_time": "2026-11-19T09:00:53.271000Z",
         "deviation_seconds": null,
         "quality_flags": [
           "clock_convention_unknown"
@@ -417,17 +435,18 @@
       "register_code": null,
       "value": "7760",
       "unit": "mV",
-      "unit_verification": "verified",
+      "unit_evidence_basis": "inferred",
       "source_field": "battery_mv",
       "time": {
         "basis": "timestamp_field",
-        "verification": "inferred",
         "timestamp_field": "device_time",
         "derivation": null,
-        "utc_candidate": "2026-09-03T03:19:36Z"
+        "evidence_basis": "inferred",
+        "utc_candidate": "2026-09-03T03:19:36Z",
+        "conversion_status": "converted"
       },
       "interval": null,
-      "verification": "verified",
+      "evidence_basis": "inferred",
       "warnings": []
     },
     {
@@ -436,17 +455,18 @@
       "register_code": null,
       "value": 35,
       "unit": "Cel",
-      "unit_verification": "verified",
+      "unit_evidence_basis": "inferred",
       "source_field": "meter_temperature",
       "time": {
         "basis": "timestamp_field",
-        "verification": "inferred",
         "timestamp_field": "device_time",
         "derivation": null,
-        "utc_candidate": "2026-09-03T03:19:36Z"
+        "evidence_basis": "inferred",
+        "utc_candidate": "2026-09-03T03:19:36Z",
+        "conversion_status": "converted"
       },
       "interval": null,
-      "verification": "verified",
+      "evidence_basis": "inferred",
       "warnings": []
     },
     {
@@ -455,11 +475,11 @@
       "register_code": null,
       "value": "21",
       "unit": null,
-      "unit_verification": null,
+      "unit_evidence_basis": null,
       "source_field": "valve_opens_count",
       "time": null,
       "interval": null,
-      "verification": "verified",
+      "evidence_basis": "inferred",
       "warnings": []
     },
     {
@@ -468,17 +488,16 @@
       "register_code": null,
       "value": 17,
       "unit": null,
-      "unit_verification": null,
+      "unit_evidence_basis": null,
       "source_field": "firmware_version",
       "time": null,
       "interval": null,
-      "verification": "verified",
+      "evidence_basis": "inferred",
       "warnings": []
     }
   ],
   "unmapped_fields": [
     "protocol_version",
-    "device_time",
     "cpu_hw_address",
     "firmware_hw_version",
     "firmware_revision",
