@@ -1,6 +1,6 @@
 # Client View and Reconciliation: Logical Design v0.1
 
-Status: **draft for review (D-47)**. Design only: no SQL, no migrations, no code. Nothing here is a decision until approved; proposals are numbered CV-P1 to CV-P12 and questions CV-Q1 to CV-Q6 (§12). It builds on the approved Stage 1a architecture and does not change it.
+Status: **approved 2026-12-19 (D-49)**; CV-Q1..CV-Q6 still open, built as settings with the proposed defaults. Originally drafted under D-47. Design only: no SQL, no migrations, no code. Nothing here is a decision until approved; proposals are numbered CV-P1 to CV-P12 and questions CV-Q1 to CV-Q6 (§12). It builds on the approved Stage 1a architecture and does not change it.
 
 ## 1. What this stage must do
 
