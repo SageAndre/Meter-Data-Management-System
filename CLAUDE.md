@@ -23,6 +23,7 @@ The product must never feel designed around one supplier's meters.
 - **Current work:** client view build. Steps 1 (clients, sites, measurement points, installations), 2 (meter summary, client overview), 3 (feeds hierarchy), 4 (usage calculation), 5 (utility figures) and 6 (reconciliation) built: the client view stage is complete in code. All merged (PRs 5 to 10). Manufacturer documentation still needed for DF-U1/U2/U4/U5.
 - **Merged:** PR 1 (database), PR 3 (decoding engine and intake), PR 4 (client view design). Stage 1a code is complete on `main`.
 - **Next (chosen 2026-12-19):** API and admin screens. Plan v0.1 merged (`docs/design/api-and-admin-ui-plan-v0.1.md`), questions answered (D-51..D-56: OIDC/Entra, no passwords; private S3 storage; English first; plain tokens-based UI; staff and decoder screens first). Building starts on Sage's go-ahead. The relational work has covered plan step 1 (domain model).
+- **API stage:** A1 skeleton merged (PR 13); answers D-51..D-56 merged (PR 12). A2 sign-in in review: Microsoft Entra by default with each customer organization trusting its own tenant (D-57, A2-P1..P5 proposed).
 
 ## Working rules
 
@@ -66,7 +67,7 @@ The product must never feel designed around one supplier's meters.
 - `db/migrations/0014_utility_figures.sql` and `mdms/client/utility.py`: utility documents, figures (author from session, second-person verification, corrections supersede), OCR suggestions kept apart, and usage from figures. Tests in `tests/db/test_utility_figures.py`.
 - `db/migrations/0015_reconciliation.sql` and `mdms/client/reconciliation.py`: versioned reconciliation templates, runs with stored inputs and evidence, exact totals, tolerance assessment, finalize rules (CV-P4, CV-Q6) and supersession. Tests in `tests/db/test_reconciliation.py`.
 - `mdms/api/`: the HTTP API (FastAPI), thin over the database: per-request verified session as `mdms_app`, database refusal codes passed to clients, refuses privileged login roles. Run `uvicorn mdms.api.app:create_app --factory` with `MDMS_DATABASE_URL`. Notes: `docs/design/api-implementation-notes.md`. Tests in `tests/api/` (need PostgreSQL 18 like `tests/db/`).
-- `mdms/api/auth.py`, `oidc.py`, `users.py` and `db/migrations/0016_auth.sql`: sign-in (OIDC code flow with PKCE, one configured provider, invited users bound on first sign-in), organization choice, sign-out, CSRF double submit, dev login behind `MDMS_DEV_LOGIN`, users and roles API through audited `user.manage` functions. Tests in `tests/api/test_auth.py` with a stand-in provider.
+- `mdms/api/auth.py`, `oidc.py`, `users.py` and `db/migrations/0016_auth.sql`: sign-in (OIDC code flow with PKCE; Entra multi-tenant by default, organizations trust their own tenants in `tenancy.organization_identity_provider`; invited users bound on first sign-in), organization choice, sign-out, CSRF double submit, dev login behind `MDMS_DEV_LOGIN`, users and roles API through audited `user.manage` functions. Tests in `tests/api/test_auth.py` with a stand-in provider.
 - Never commit the real sample payload files (gateway names and locations); tests use synthetic data.
 
 ## Core principles
