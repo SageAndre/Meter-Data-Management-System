@@ -44,6 +44,7 @@ The product must never feel designed around one supplier's meters.
 - `docs/database/implementation-stages.md`: stages 1a to 1d, Stage 1a acceptance criteria and dependencies.
 - `docs/analysis/sample-payloads-2026-12-18.md`: findings from three real device histories (sample files live in project files, not the repo).
 - `docs/requirements/operational-requirements-2026-12-19.md`: Sage's operational requirements (users, clients, meter summary, reconciliation), glossary, fit-gap against v0.3.1, open questions.
+- `docs/design/client-view-reconciliation-v0.1.md`: client view and reconciliation logical design v0.1 (draft for review, D-47): clients, sites, measurement points, feeds hierarchy, utility figures, usage calculation, meter summary, reconciliation templates and runs. Proposals CV-P1..P12, questions CV-Q1..Q6.
 - `docs/decoding/decoding-definition-format-v1.0.md`: decoding definition format spec v1.0 (approved 2026-12-19), with JSON Schemas (`schema/`), two example supplier definitions (`examples/`), worked decoded outputs (`examples/worked/`) and test vectors (`test-vectors/`). Examples use anonymized "Family A/B" names.
 
 ## Code layout and commands
