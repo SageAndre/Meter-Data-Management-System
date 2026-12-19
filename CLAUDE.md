@@ -15,7 +15,7 @@ The product must never feel designed around one supplier's meters.
 - **Phase:** Foundation / design. No application code yet.
 - **Approved:** Relational model v0.3.1 is logically approved (2026-12-18). This authorizes only the Stage 1a physical database specification. No SQL migrations, implementation or deployment.
 - **Approved:** Decoding Definition Format Specification v1.0 including DF-P1 (2026-12-19, D-26): decoder frames live in the immutable version JSON, no decoder_frame tables in Stage 1a.
-- **Current work:** Stage 1a physical database specification (spec only; no SQL migrations, implementation or deployment). Unresolved DF-U1..U7 and proposal TS-P1 (timestamps) are in the decision register. Sample-analysis proposals P-26..P-31 still await confirmation. Operational requirements OR-01..07 (users, client overview, meter summary, reconciliation) recorded 2026-12-19 with gaps G1-G7, awaiting Sage's answers before any model change.
+- **Current work:** Stage 1a physical database specification v0.1 drafted (`docs/database/stage-1a-physical-spec.md`), awaiting review; proposals PS-P1..P6. Spec only; no SQL migrations, implementation or deployment. Unresolved DF-U1..U7 and proposal TS-P1 (timestamps) are in the decision register. Sample-analysis proposals P-26..P-31 still await confirmation. Operational requirements OR-01..07 (users, client overview, meter summary, reconciliation) recorded 2026-12-19 with gaps G1-G7, awaiting Sage's answers before any model change.
 - **Next (proposed):** review of the Stage 1a physical spec. The relational work has covered plan step 1 (domain model).
 
 ## Working rules
@@ -34,6 +34,7 @@ The product must never feel designed around one supplier's meters.
 
 - `docs/database/relational-model.md`: logical relational model v0.3.1 (tables, diagrams, temporal uncertainty, tenant integrity, handover envelope, correlation, decoder selection, constraints vs business rules).
 - `docs/database/decision-register.md`: approved, proposed, deferred and unresolved decisions. **Keep this current.**
+- `docs/database/stage-1a-physical-spec.md`: Stage 1a physical database specification v0.1 (draft): PostgreSQL 18 types, keys, constraints, RLS roles, indexes, immutability, partitioning proposal.
 - `docs/database/validation-scenarios.md`: scenarios A to E walked through the model.
 - `docs/database/implementation-stages.md`: stages 1a to 1d, Stage 1a acceptance criteria and dependencies.
 - `docs/analysis/sample-payloads-2026-12-18.md`: findings from three real device histories (sample files live in project files, not the repo).
