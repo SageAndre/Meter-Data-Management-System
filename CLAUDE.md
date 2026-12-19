@@ -44,13 +44,15 @@ The product must never feel designed around one supplier's meters.
 - `docs/database/implementation-stages.md`: stages 1a to 1d, Stage 1a acceptance criteria and dependencies.
 - `docs/analysis/sample-payloads-2026-12-18.md`: findings from three real device histories (sample files live in project files, not the repo).
 - `docs/requirements/operational-requirements-2026-12-19.md`: Sage's operational requirements (users, clients, meter summary, reconciliation), glossary, fit-gap against v0.3.1, open questions.
-- `docs/decoding/decoding-definition-format-v1.0.md`: decoding definition format spec v1.0 (approved 2026-12-19), with JSON Schemas (`schema/`), two example supplier definitions (`examples/`), worked decoded outputs (`examples/worked/`) and test vectors (`test-vectors/`). Examples use anonymized "Family A/B" names.
+- `docs/decoding/decoding-definition-format-v1.0.md`: decoding definition format spec v1.0 (approved 2026-12-19), amended by DF-A1 and DF-A2 (§14, evidence basis), with JSON Schemas (`schema/`), two example supplier definitions (`examples/`), worked decoded outputs (`examples/worked/`) and test vectors (`test-vectors/`). Examples use anonymized "Family A/B" names.
 
 ## Code layout and commands
 
 - `db/migrations/NNNN_*.sql`: ordered SQL migrations (append-only once merged). Apply with `python -m mdms.db.migrate <dsn>`.
 - `tests/db/`: database tests (tenant isolation, registration, ingest, decoder lifecycle, observations). They need PostgreSQL 18: `MDMS_TEST_ADMIN_DSN=postgresql://postgres:dev@127.0.0.1:55432/postgres pytest -q`.
 - `docs/database/stage-1a-implementation-notes.md`: where the implementation is stricter than or refines the approved spec.
+- `mdms/decoding/`: the generic decoding engine (no supplier code): validation, field operations, selection, decoded output, timestamp normalization, test-vector runs. Notes: `docs/decoding/engine-implementation-notes.md`. Packaged schemas in `mdms/decoding/schema/` must stay identical to `docs/decoding/schema/` (a test checks).
+- `tests/decoding/`: engine tests, no database needed: `pytest -q tests/decoding`. Set `MDMS_SAMPLE_DIR` to a folder with the real sample histories to also decode every sample record locally.
 - Never commit the real sample payload files (gateway names and locations); tests use synthetic data.
 
 ## Core principles

@@ -13,34 +13,37 @@
   "decoder": {
     "definition_key": "family-a.lorawan.app",
     "version": "0.1.0-example",
-    "content_sha256": "9954105ec8ae8885f649e575c5b9868cae614c899622adc47d941b4d15dc1ba4"
+    "content_sha256": "103252a8b4a5fa46d0e377addfc79ec202dbe14d259c485fbd94bfce752f1255"
   },
-  "engine_version": "spec-check-harness (not the MDMS engine)",
+  "engine_version": "mdms-decoding-engine/1.0.0",
   "selection": {
     "assignment_basis": null,
     "frame_id": "a.225.short",
-    "discriminators": {}
+    "discriminators": {},
+    "candidates": []
   },
   "outcome": "ok",
   "fields": [
     {
       "name": "alarm_flags",
       "presence": "present",
+      "value": 4,
       "byte_range": [
         0,
         4
       ],
       "bit_range": null,
       "raw_hex": "04000000",
+      "raw_value": 4,
+      "transform": null,
       "unit": null,
-      "verification": "inferred",
-      "warnings": [],
-      "value": 4,
-      "raw_value": 4
+      "evidence_basis": "inferred",
+      "warnings": []
     },
     {
       "name": "burst_flag",
       "presence": "present",
+      "value": 1,
       "byte_range": [
         0,
         4
@@ -50,11 +53,11 @@
         1
       ],
       "raw_hex": "04000000",
+      "raw_value": 1,
+      "transform": null,
       "unit": null,
-      "verification": "inferred",
-      "warnings": [],
-      "value": 1,
-      "raw_value": 1
+      "evidence_basis": "inferred",
+      "warnings": []
     }
   ],
   "timestamps": [],
@@ -65,11 +68,11 @@
       "register_code": null,
       "value": 1,
       "unit": null,
-      "unit_verification": null,
+      "unit_evidence_basis": null,
       "source_field": "burst_flag",
       "time": null,
       "interval": null,
-      "verification": "inferred",
+      "evidence_basis": "inferred",
       "warnings": []
     }
   ],

@@ -13,247 +13,263 @@
   "decoder": {
     "definition_key": "family-a.lorawan.app",
     "version": "0.1.0-example",
-    "content_sha256": "9954105ec8ae8885f649e575c5b9868cae614c899622adc47d941b4d15dc1ba4"
+    "content_sha256": "103252a8b4a5fa46d0e377addfc79ec202dbe14d259c485fbd94bfce752f1255"
   },
-  "engine_version": "spec-check-harness (not the MDMS engine)",
+  "engine_version": "mdms-decoding-engine/1.0.0",
   "selection": {
     "assignment_basis": null,
     "frame_id": "a.119.v4",
     "discriminators": {
       "protocol_version": 4
-    }
+    },
+    "candidates": []
   },
   "outcome": "ok",
   "fields": [
     {
       "name": "protocol_version",
       "presence": "present",
+      "value": 4,
       "byte_range": [
         0,
         1
       ],
       "bit_range": null,
       "raw_hex": "04",
+      "raw_value": 4,
+      "transform": null,
       "unit": null,
-      "verification": "verified",
-      "warnings": [],
-      "value": 4,
-      "raw_value": 4
+      "evidence_basis": "experimentally_verified",
+      "warnings": []
     },
     {
       "name": "ops_flags",
       "presence": "present",
+      "value": 135,
       "byte_range": [
         1,
         2
       ],
       "bit_range": null,
       "raw_hex": "87",
+      "raw_value": 135,
+      "transform": null,
       "unit": null,
-      "verification": "verified",
-      "warnings": [],
-      "value": 135,
-      "raw_value": 135
+      "evidence_basis": "experimentally_verified",
+      "warnings": []
     },
     {
       "name": "reserved_2_4",
       "presence": "present",
+      "value": "000000",
       "byte_range": [
         2,
         5
       ],
       "bit_range": null,
       "raw_hex": "000000",
+      "raw_value": "000000",
+      "transform": null,
       "unit": null,
-      "verification": "unverified",
+      "evidence_basis": "unverified",
       "warnings": [
         "meaning_or_layout_unverified"
-      ],
-      "value": "000000",
-      "raw_value": "000000"
+      ]
     },
     {
       "name": "device_time",
       "presence": "present",
+      "value": "2024-12-20T00:44:50",
       "byte_range": [
         5,
         9
       ],
       "bit_range": null,
       "raw_hex": "02be6467",
+      "raw_value": 1734655490,
+      "transform": null,
       "unit": null,
-      "verification": "inferred",
-      "warnings": [],
-      "value": "2024-12-20T00:44:50",
-      "raw_value": 1734655490
+      "evidence_basis": "inferred",
+      "warnings": []
     },
     {
       "name": "totaliser",
       "presence": "present",
+      "value": 14185,
       "byte_range": [
         9,
         13
       ],
       "bit_range": null,
       "raw_hex": "69370000",
+      "raw_value": 14185,
+      "transform": null,
       "unit": null,
-      "verification": "verified",
-      "warnings": [],
-      "value": 14185,
-      "raw_value": 14185
+      "evidence_basis": "experimentally_verified",
+      "warnings": []
     },
     {
       "name": "leak_totaliser",
       "presence": "present",
+      "value": 2158,
       "byte_range": [
         13,
         17
       ],
       "bit_range": null,
       "raw_hex": "6e080000",
+      "raw_value": 2158,
+      "transform": null,
       "unit": null,
-      "verification": "verified",
-      "warnings": [],
-      "value": 2158,
-      "raw_value": 2158
+      "evidence_basis": "experimentally_verified",
+      "warnings": []
     },
     {
       "name": "hw_serial_low",
       "presence": "present",
+      "value": 1687621083,
       "byte_range": [
         17,
         21
       ],
       "bit_range": null,
       "raw_hex": "db0d9764",
+      "raw_value": 1687621083,
+      "transform": null,
       "unit": null,
-      "verification": "verified",
-      "warnings": [],
-      "value": 1687621083,
-      "raw_value": 1687621083
+      "evidence_basis": "experimentally_verified",
+      "warnings": []
     },
     {
       "name": "hw_serial_high",
       "presence": "present",
+      "value": 613133573,
       "byte_range": [
         21,
         25
       ],
       "bit_range": null,
       "raw_hex": "05ad8b24",
+      "raw_value": 613133573,
+      "transform": null,
       "unit": null,
-      "verification": "verified",
-      "warnings": [],
-      "value": 613133573,
-      "raw_value": 613133573
+      "evidence_basis": "experimentally_verified",
+      "warnings": []
     },
     {
       "name": "device_serial",
       "presence": "present",
+      "value": "SPMC250001453612",
       "byte_range": [
         25,
         41
       ],
       "bit_range": null,
       "raw_hex": "53504d43323530303031343533363132",
+      "raw_value": "53504d43323530303031343533363132",
+      "transform": null,
       "unit": null,
-      "verification": "inferred",
-      "warnings": [],
-      "value": "SPMC250001453612",
-      "raw_value": "53504d43323530303031343533363132"
+      "evidence_basis": "inferred",
+      "warnings": []
     },
     {
       "name": "hw_feature",
       "presence": "present",
+      "value": 25,
       "byte_range": [
         41,
         42
       ],
       "bit_range": null,
       "raw_hex": "19",
+      "raw_value": 25,
+      "transform": null,
       "unit": null,
-      "verification": "verified",
-      "warnings": [],
-      "value": 25,
-      "raw_value": 25
+      "evidence_basis": "experimentally_verified",
+      "warnings": []
     },
     {
       "name": "sw_feature",
       "presence": "present",
+      "value": 16,
       "byte_range": [
         42,
         43
       ],
       "bit_range": null,
       "raw_hex": "10",
+      "raw_value": 16,
+      "transform": null,
       "unit": null,
-      "verification": "verified",
-      "warnings": [],
-      "value": 16,
-      "raw_value": 16
+      "evidence_basis": "experimentally_verified",
+      "warnings": []
     },
     {
       "name": "battery_percent",
       "presence": "present",
+      "value": 100,
       "byte_range": [
         43,
         44
       ],
       "bit_range": null,
       "raw_hex": "64",
+      "raw_value": 100,
+      "transform": null,
       "unit": "%",
-      "verification": "verified",
-      "warnings": [],
-      "value": 100,
-      "raw_value": 100
+      "evidence_basis": "experimentally_verified",
+      "warnings": []
     },
     {
       "name": "sw_version",
       "presence": "present",
+      "value": 7,
       "byte_range": [
         44,
         45
       ],
       "bit_range": null,
       "raw_hex": "07",
+      "raw_value": 7,
+      "transform": null,
       "unit": null,
-      "verification": "verified",
-      "warnings": [],
-      "value": 7,
-      "raw_value": 7
+      "evidence_basis": "experimentally_verified",
+      "warnings": []
     },
     {
       "name": "restart_reason_code",
       "presence": "present",
+      "value": {
+        "code": 64,
+        "label": "software_reset"
+      },
       "byte_range": [
         45,
         46
       ],
       "bit_range": null,
       "raw_hex": "40",
+      "raw_value": 64,
+      "transform": null,
       "unit": null,
-      "verification": "inferred",
-      "warnings": [],
-      "value": {
-        "code": 64,
-        "label": "software_reset"
-      },
-      "raw_value": 64
+      "evidence_basis": "inferred",
+      "warnings": []
     },
     {
       "name": "compile_time",
       "presence": "present",
+      "value": "2024-11-23T21:16:55",
       "byte_range": [
         46,
         50
       ],
       "bit_range": null,
       "raw_hex": "47464267",
+      "raw_value": 1732396615,
+      "transform": null,
       "unit": null,
-      "verification": "verified",
-      "warnings": [],
-      "value": "2024-11-23T21:16:55",
-      "raw_value": 1732396615
+      "evidence_basis": "experimentally_verified",
+      "warnings": []
     }
   ],
   "timestamps": [
@@ -275,9 +291,9 @@
         "utc_candidate": "2024-12-19T22:44:50Z",
         "conversion_status": "converted",
         "reference_time": "2024-12-19T22:47:09.891627Z",
-        "deviation_seconds": -139.892,
+        "deviation_seconds": -139.891627,
         "quality_flags": [],
-        "policy_version": "clock_validity/v1 (example: |deviation| > 48 h)"
+        "policy_version": "clock_validity/v1"
       }
     },
     {
@@ -295,7 +311,7 @@
         },
         "utc_candidate": null,
         "conversion_status": "convention_unknown",
-        "reference_time": "2024-12-19T22:47:09.891627+00:00",
+        "reference_time": "2024-12-19T22:47:09.891627Z",
         "deviation_seconds": null,
         "quality_flags": [
           "clock_convention_unknown"
@@ -311,17 +327,18 @@
       "register_code": "forward",
       "value": 14185,
       "unit": null,
-      "unit_verification": "unverified",
+      "unit_evidence_basis": "unverified",
       "source_field": "totaliser",
       "time": {
         "basis": "timestamp_field",
-        "verification": "inferred",
         "timestamp_field": "device_time",
         "derivation": null,
-        "utc_candidate": "2024-12-19T22:44:50Z"
+        "evidence_basis": "inferred",
+        "utc_candidate": "2024-12-19T22:44:50Z",
+        "conversion_status": "converted"
       },
       "interval": null,
-      "verification": "verified",
+      "evidence_basis": "experimentally_verified",
       "warnings": [
         "unit_unverified"
       ]
@@ -332,17 +349,18 @@
       "register_code": "leak",
       "value": 2158,
       "unit": null,
-      "unit_verification": "unverified",
+      "unit_evidence_basis": "unverified",
       "source_field": "leak_totaliser",
       "time": {
         "basis": "timestamp_field",
-        "verification": "inferred",
         "timestamp_field": "device_time",
         "derivation": null,
-        "utc_candidate": "2024-12-19T22:44:50Z"
+        "evidence_basis": "inferred",
+        "utc_candidate": "2024-12-19T22:44:50Z",
+        "conversion_status": "converted"
       },
       "interval": null,
-      "verification": "verified",
+      "evidence_basis": "experimentally_verified",
       "warnings": [
         "unit_unverified"
       ]
@@ -353,17 +371,18 @@
       "register_code": null,
       "value": 100,
       "unit": "%",
-      "unit_verification": "verified",
+      "unit_evidence_basis": "experimentally_verified",
       "source_field": "battery_percent",
       "time": {
         "basis": "timestamp_field",
-        "verification": "inferred",
         "timestamp_field": "device_time",
         "derivation": null,
-        "utc_candidate": "2024-12-19T22:44:50Z"
+        "evidence_basis": "inferred",
+        "utc_candidate": "2024-12-19T22:44:50Z",
+        "conversion_status": "converted"
       },
       "interval": null,
-      "verification": "verified",
+      "evidence_basis": "experimentally_verified",
       "warnings": []
     },
     {
@@ -372,11 +391,11 @@
       "register_code": null,
       "value": "SPMC250001453612",
       "unit": null,
-      "unit_verification": null,
+      "unit_evidence_basis": null,
       "source_field": "device_serial",
       "time": null,
       "interval": null,
-      "verification": "inferred",
+      "evidence_basis": "inferred",
       "warnings": []
     },
     {
@@ -385,11 +404,11 @@
       "register_code": null,
       "value": 7,
       "unit": null,
-      "unit_verification": null,
+      "unit_evidence_basis": null,
       "source_field": "sw_version",
       "time": null,
       "interval": null,
-      "verification": "verified",
+      "evidence_basis": "experimentally_verified",
       "warnings": []
     }
   ],
@@ -397,7 +416,6 @@
     "protocol_version",
     "ops_flags",
     "reserved_2_4",
-    "device_time",
     "hw_serial_low",
     "hw_serial_high",
     "hw_feature",

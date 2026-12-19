@@ -13,45 +13,38 @@
   "decoder": {
     "definition_key": "family-a.lorawan.app",
     "version": "0.1.0-example",
-    "content_sha256": "9954105ec8ae8885f649e575c5b9868cae614c899622adc47d941b4d15dc1ba4"
+    "content_sha256": "103252a8b4a5fa46d0e377addfc79ec202dbe14d259c485fbd94bfce752f1255"
   },
-  "engine_version": "spec-check-harness (not the MDMS engine)",
+  "engine_version": "mdms-decoding-engine/1.0.0",
   "selection": {
     "assignment_basis": null,
     "frame_id": "a.59.v1",
     "discriminators": {
       "protocol_version": 1
-    }
+    },
+    "candidates": []
   },
   "outcome": "ok",
   "fields": [
     {
       "name": "protocol_version",
       "presence": "present",
+      "value": 1,
       "byte_range": [
         0,
         1
       ],
       "bit_range": null,
       "raw_hex": "01",
+      "raw_value": 1,
+      "transform": null,
       "unit": null,
-      "verification": "verified",
-      "warnings": [],
-      "value": 1,
-      "raw_value": 1
+      "evidence_basis": "experimentally_verified",
+      "warnings": []
     },
     {
       "name": "hourly_values",
       "presence": "present",
-      "byte_range": [
-        1,
-        25
-      ],
-      "bit_range": null,
-      "raw_hex": "606164625e6e645d5f5d616a6c60645f605e6c5e5e5f5e5e",
-      "unit": null,
-      "verification": "verified",
-      "warnings": [],
       "value": [
         "320",
         "330",
@@ -78,7 +71,123 @@
         "300",
         "300"
       ],
-      "raw_value": null
+      "byte_range": [
+        1,
+        25
+      ],
+      "bit_range": [
+        [
+          0,
+          6
+        ],
+        [
+          6,
+          2
+        ]
+      ],
+      "raw_hex": "606164625e6e645d5f5d616a6c60645f605e6c5e5e5f5e5e",
+      "raw_value": [
+        {
+          "mantissa": 32,
+          "exponent": 1
+        },
+        {
+          "mantissa": 33,
+          "exponent": 1
+        },
+        {
+          "mantissa": 36,
+          "exponent": 1
+        },
+        {
+          "mantissa": 34,
+          "exponent": 1
+        },
+        {
+          "mantissa": 30,
+          "exponent": 1
+        },
+        {
+          "mantissa": 46,
+          "exponent": 1
+        },
+        {
+          "mantissa": 36,
+          "exponent": 1
+        },
+        {
+          "mantissa": 29,
+          "exponent": 1
+        },
+        {
+          "mantissa": 31,
+          "exponent": 1
+        },
+        {
+          "mantissa": 29,
+          "exponent": 1
+        },
+        {
+          "mantissa": 33,
+          "exponent": 1
+        },
+        {
+          "mantissa": 42,
+          "exponent": 1
+        },
+        {
+          "mantissa": 44,
+          "exponent": 1
+        },
+        {
+          "mantissa": 32,
+          "exponent": 1
+        },
+        {
+          "mantissa": 36,
+          "exponent": 1
+        },
+        {
+          "mantissa": 31,
+          "exponent": 1
+        },
+        {
+          "mantissa": 32,
+          "exponent": 1
+        },
+        {
+          "mantissa": 30,
+          "exponent": 1
+        },
+        {
+          "mantissa": 44,
+          "exponent": 1
+        },
+        {
+          "mantissa": 30,
+          "exponent": 1
+        },
+        {
+          "mantissa": 30,
+          "exponent": 1
+        },
+        {
+          "mantissa": 31,
+          "exponent": 1
+        },
+        {
+          "mantissa": 30,
+          "exponent": 1
+        },
+        {
+          "mantissa": 30,
+          "exponent": 1
+        }
+      ],
+      "transform": null,
+      "unit": null,
+      "evidence_basis": "experimentally_verified",
+      "warnings": []
     }
   ],
   "timestamps": [],
@@ -114,18 +223,22 @@
         "300"
       ],
       "unit": null,
-      "unit_verification": "unverified",
+      "unit_evidence_basis": "unverified",
       "source_field": "hourly_values",
       "time": {
         "basis": "none",
-        "verification": "unverified"
+        "timestamp_field": null,
+        "derivation": null,
+        "evidence_basis": "unverified",
+        "utc_candidate": null,
+        "conversion_status": "not_applicable"
       },
       "interval": {
         "duration": "PT1H",
         "anchor": "unknown",
-        "verification": "unverified"
+        "evidence_basis": "unverified"
       },
-      "verification": "verified",
+      "evidence_basis": "experimentally_verified",
       "warnings": [
         "unit_unverified",
         "time_semantics_unverified"
