@@ -1,0 +1,60 @@
+# Operational Requirements and Fit-Gap (2026-12-19)
+
+Status: **requirements recorded; gaps and questions awaiting Sage's answers.** Nothing in the relational model has been changed. Proposals below are not decisions.
+
+## 1. Requirements as stated
+
+| ID | Requirement (Sage, 2026-12-19) |
+|---|---|
+| OR-01 | Create users in the system. |
+| OR-02 | See all my clients as a whole (client list / overview). |
+| OR-03 | Open a client and see the meters assigned to that client, with a summary per meter. |
+| OR-04 | Per-meter summary: serial number, RSSI, SNR, usage, status. A meter that sent today is online. Basic information for every meter of the client. |
+| OR-05 | Reconciliation per client, choosing what to compare. |
+| OR-06 | Large client (e.g. a school): compare usage through our bulk meter with the water utility's supply meter (main use). Zonal meters confirm the water reached the points where they are placed (bulk vs zonal). |
+| OR-07 | Residential client with only a domestic zonal (small) meter: calculate usage from that meter alone, without the upstream bulk meter. |
+
+### Glossary (Sage's terms)
+
+| Term | Meaning | Model term |
+|---|---|---|
+| Client | A customer of the operating company (school, residential household) | `customer` (not a tenant/organization) |
+| Supplier (in reconciliation) | The water utility that supplies the client, not the meter manufacturer | Not modelled yet (G3) |
+| Bulk meter | Our meter at the client's inlet, downstream of the utility meter | `measurement_point` purpose `bulk_supply` |
+| Zonal meter / domestic zonal meter | Our smaller meter at a building, zone or household | `measurement_point` purpose `customer_consumption` or `check`; not the model's `zone` table |
+
+## 2. Fit against relational model v0.3.1
+
+| Req | Covered by | Fit | Stage today |
+|---|---|---|---|
+| OR-01 | app_user, membership, role, permission, membership_role, audit_log | Covered for operating-company staff. Client-portal users not modelled (G7). | 1a |
+| OR-02 | customer, service_account, service_agreement | Covered. | 1c |
+| OR-03 | customer → service_agreement → service_point → service_point_measurement → measurement_point → meter_position → meter_installation → meter | Path exists, but only meters linked to a client service point appear (G2). | 1b + 1c |
+| OR-04 serial | meter.manufacturer_serial_as_printed | Covered | 1a |
+| OR-04 RSSI/SNR | gateway_reception (per gateway per uplink) | Data covered; display rule for several gateways and projection column missing (G6) | 1a |
+| OR-04 usage | meter_reading → consumption_interval | Needs a defined period (G6); consumption_interval is 1d | 1a/1d |
+| OR-04 status / online | meter_current_state.communication_condition, last_reading_at | Field exists; "online" rule not defined (G6) | 1b |
+| OR-05 | — | **Not modelled** (G5) | — |
+| OR-06 bulk vs utility | measurement_point purposes exist; utility meter and its data source not modelled | **Gap** (G3, G4, G5) | — |
+| OR-06 bulk vs zonal | dma + dma_boundary_measurement could express inflow vs consumers | Partial; no simple upstream/downstream relation between a client's meters (G4) | 1d |
+| OR-07 zonal only | readings of one measurement point | Covered once usage is defined | 1b |
+
+## 3. Gaps
+
+| ID | Gap | Option (proposal only) |
+|---|---|---|
+| G1 | **Staging.** The client view needs customers (1c), installations (1b) and usage intervals (1d). Stage 1a has none of these. | Decide whether the client view moves earlier in the stage plan. |
+| G2 | **Which meters belong to a client.** A meter shows under a client only through a service point of that client. Bulk and zonal meters that are not billing points need a `service_point_measurement` link with role `sub_meter` or `check`. | Use existing roles, plus a role for the utility supply meter; or link measurement points to the customer directly. |
+| G3 | **Utility (supplier) meter.** Not our meter, probably no radio, data comes from utility bills or manual reads. The registry requires a model and serial; a bill gives a volume over a period, not a register reading. | A third-party meter in the registry with the utility as owner, plus manual readings; and/or a new "utility billed volume" record (period, volume, bill reference, evidence). |
+| G4 | **Metering hierarchy.** No simple record that utility meter → bulk meter → zonal meters are upstream/downstream of each other at a client. DMA boundaries cover networks; the full network graph is deferred. | Effective-dated supply relationship between measurement points, or treat each client site as a DMA. |
+| G5 | **Reconciliation.** No reconciliation definition (which points on each side) or run (period, values, difference, data quality, frozen result). | `reconciliation_template` (per client: upstream side, downstream side, method) and `reconciliation_run` (period, inputs with source readings/estimates, totals, difference, % loss, data-quality flags, immutable once issued). Kept in analytics, separate from decoding. |
+| G6 | **Meter summary rules.** "Online" = sent today: tenant-local calendar day, or within the last 24 h? Which RSSI/SNR when several gateways heard the last uplink (best, or per gateway)? Usage over which period (today, this month, since install)? Last RSSI/SNR is not on any projection. | Policy-versioned communication-condition rule; add last signal values to `communication_device_current_state` (rebuildable projection). |
+| G7 | **Client-portal users.** If clients (e.g. the school) log in to see their own meters, users need access scoped to one customer, which the model does not have. | Customer-scoped membership, if wanted. |
+
+## 4. Questions for Sage
+
+1. Do clients themselves log in (G7), or only your staff?
+2. How do you get the utility meter's figures today: utility bill, manual read, photo? Is the utility meter ever on our network (G3)?
+3. "Online" = a message during today (local calendar day) or within the last 24 hours? Usage period on the summary (G6)?
+4. Should the client view and reconciliation move earlier in the stage plan (G1)?
+5. Is a simple upstream/downstream link between a client's meters acceptable for reconciliation, rather than DMAs (G4)?

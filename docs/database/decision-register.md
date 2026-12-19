@@ -121,3 +121,8 @@ Last updated: 2026-12-18 (v0.3.1 approved; sample payload analysis).
 | DF-U5 | Family B check-byte algorithm | Before checksum enforcement | Manufacturer documentation | Kept as unverified bytes |
 | DF-U6 | Roles that may approve decoder versions and tenant overrides | Stage 1a | Product owner decision | Separate approver role |
 | DF-U7 | Clock-validity threshold | Stage 1a | Policy decision | 48 h (example only) |
+| OR-Q1 | Do clients log in to see their own meters (customer-scoped access)? | Stage 1a roles | Product owner decision | Staff only |
+| OR-Q2 | Source of utility supply-meter figures (bill, manual read, telemetry) and how to model them | Reconciliation | Product owner; sample utility bill | Unknown |
+| OR-Q3 | "Online" rule (local calendar day vs last 24 h), signal display rule, usage period on meter summary | Client view | Product owner decision | Unknown |
+| OR-Q4 | Move client view and reconciliation earlier in the stage plan? | Stage plan | Product owner decision | Unchanged |
+| OR-Q5 | Upstream/downstream link between measurement points vs DMA for client reconciliation | Reconciliation | Product owner decision | Unknown |
