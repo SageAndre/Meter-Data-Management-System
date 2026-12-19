@@ -96,6 +96,8 @@ def _seed(dsn: str) -> World:
         def tenant(name: str) -> Tenant:
             party = q("INSERT INTO tenancy.party (party_kind, legal_name) VALUES ('company',%s) RETURNING id", name)["id"]
             org = q("INSERT INTO tenancy.organization (party_id, name) VALUES (%s,%s) RETURNING id", party, name)["id"]
+            q("INSERT INTO tenancy.organization_identity_provider (organization_id, provider_key, protocol, issuer, display_name) "
+              "VALUES (%s,'test','oidc','https://idp.example.test/tenant-1/v2.0','Test provider') RETURNING id", org)
             users = {}
             for who, rlist in {"admin": ["admin", "decoder_author"], "author": ["decoder_author", "platform_catalog"],
                                "approver": ["decoder_approver", "platform_catalog"]}.items():

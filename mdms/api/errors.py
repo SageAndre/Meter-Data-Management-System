@@ -24,11 +24,13 @@ def db_error_code(exc: psycopg.Error) -> str | None:
 def classify(exc: psycopg.Error) -> tuple[int, str]:
     code = db_error_code(exc)
     e = psycopg.errors
+    if isinstance(exc, e.NoDataFound):
+        return 404, code or "not_found"
     if isinstance(exc, e.InsufficientPrivilege):
         return 403, code or "permission_denied"
     if isinstance(exc, (e.CheckViolation, e.NotNullViolation, e.InvalidTextRepresentation, e.DataException)):
         return 422, code or exc.__class__.__name__.lower()
-    if isinstance(exc, (e.IntegrityConstraintViolation, e.RaiseException, e.ExclusionViolation)):
+    if isinstance(exc, (psycopg.IntegrityError, e.RaiseException)):   # class 23: unique, FK, exclusion
         return 409, code or exc.__class__.__name__.lower()
     if isinstance(exc, e.ProgramLimitExceeded):
         return 422, code or "limit_exceeded"

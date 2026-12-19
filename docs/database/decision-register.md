@@ -7,7 +7,7 @@ Status meanings:
 - **Rejected:** considered and replaced; kept so the reasoning isn't lost.
 - **Unresolved:** needs evidence or a stakeholder decision, named below.
 
-Last updated: 2026-12-19 (D-26..D-56; D-08 and D-29 clarified).
+Last updated: 2026-12-19 (D-26..D-57; D-08 and D-29 clarified).
 
 This register is the authoritative record of product-owner decisions. Recommendations from discussion are not decisions until recorded here as approved.
 
@@ -71,6 +71,7 @@ This register is the authoritative record of product-owner decisions. Recommenda
 | D-54 | English only for the initial release; localization stays architecturally possible. | Product owner, 2026-12-19 (UI-Q4) |
 | D-55 | Plain professional interface first, built on reusable design tokens and components so branding can be added later. | Product owner, 2026-12-19 (UI-Q5) |
 | D-56 | Screen order: staff workflow and decoder visibility first, then client installation, summaries and reconciliation in the same end-to-end workflow. Customer portal and client accounts deferred. Acceptance target: the end-to-end staff workflow. | Product owner, 2026-12-19 (UI-Q6) |
+| D-57 | No in-house staff yet: the product is sold to customer organizations that use Microsoft 365, and sign-in must be a seamless Microsoft integration. Microsoft Entra ID is the default sign-in. | Product owner, 2026-12-19 ("the idea is to sell the product to an organization that utilizes Microsoft 365 and it will be a seamless integration") |
 
 ## Proposed (awaiting approval)
 
@@ -97,6 +98,11 @@ This register is the authoritative record of product-owner decisions. Recommenda
 | P-25 | Stage plan 1a to 1d with the 1a acceptance criteria. | implementation-stages.md |
 | P-30 | Device clock convention recorded per communication device model, with per-device override. | analysis F6 |
 | U-CV | Defaults pending CV-Q1..CV-Q6, built as settings: suspect readings included and flagged (Q1); utility bills may be prorated, marked (Q2); summary signal = best gateway of the last uplink (Q3); tolerances 2 % utility vs bulk, 5 % bulk vs zones (Q4); missing-uplink limit 26 h (Q5); any user with the permission may finalize (Q6). Not business rules until confirmed. | client-view-reconciliation-v0.1.md §12 |
+| A2-P1 | An invited user is bound to their identity-provider subject on first sign-in by matching the invited email, only when the ID token vouches for the email (`email_verified` true, or a provider configured as trusted, such as a tenant-specific Entra issuer using `preferred_username`). An email already bound to another subject is refused (`identity_conflict`), never rebound. No self-registration. | api-implementation-notes.md, A2 |
+| A2-P2 | One person has one identity per provider: inviting an email that already exists reuses that user, so one person can belong to several organizations and chooses one at sign-in. | api-implementation-notes.md, A2 |
+| A2-P3 | Sign-out ends all of the user's sessions (UI-P2); switching organization ends only the current one. Sessions last 8 hours by default (database cap 24 hours). | api-implementation-notes.md, A2 |
+| A2-P4 | Role changes and ending memberships only through audited functions that check `user.manage`; nobody can remove their own `user.manage` or end their own membership. | 0016_auth.sql |
+| A2-P5 | One multi-tenant Entra app registration serves all customers. Each organization registers the Entra tenant(s) it trusts (`organization_identity_provider`); an organization admits only identities from its registered providers, enforced in `open_session`. Tokens from unregistered tenants are refused; disabling a provider ends its sessions in that organization. A new customer's first tenant is registered at onboarding. | api-implementation-notes.md, A2 |
 
 ## Deferred
 

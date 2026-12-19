@@ -20,7 +20,7 @@ def test_health(client):
 def test_me_requires_a_verified_session(client, world):
     assert client.get("/api/me").status_code == 401
     with signed_in(client, "0" * 64):
-        assert client.get("/api/me").json()["detail"] == "session_invalid"
+        assert client.get("/api/me").json()["error"] == "session_invalid"
 
 
 def test_me_reports_user_organization_and_permissions(client, world):

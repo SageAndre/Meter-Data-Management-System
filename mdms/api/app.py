@@ -5,19 +5,25 @@ from __future__ import annotations
 import contextlib
 import uuid
 
+import httpx
 import psycopg
 from fastapi import Depends, FastAPI, Request
+from fastapi.exceptions import HTTPException
 from fastapi.responses import JSONResponse
 
+from mdms.api import auth, users
 from mdms.api.config import Settings
 from mdms.api.db import Database
 from mdms.api.deps import tenant_tx
 from mdms.api.errors import database_error_handler
+from mdms.api.oidc import OidcClient
+from mdms.api.signing import Signer
 
 API_VERSION = "0.1.0"
 
 
-def create_app(settings: Settings | None = None, db: Database | None = None) -> FastAPI:
+def create_app(settings: Settings | None = None, db: Database | None = None,
+               oidc_http: httpx.Client | None = None) -> FastAPI:
     settings = settings or Settings.from_env()
     db = db or Database(settings.database_url, settings.pool_min, settings.pool_max, settings.allow_privileged_login)
 
@@ -31,7 +37,19 @@ def create_app(settings: Settings | None = None, db: Database | None = None) -> 
                   openapi_url="/api/openapi.json", docs_url="/api/docs", redoc_url=None)
     app.state.settings = settings
     app.state.db = db
+    app.state.signer = Signer(settings.secret_key) if settings.secret_key else None
+    if settings.oidc and app.state.signer is None:
+        raise RuntimeError("OIDC sign-in needs MDMS_SECRET_KEY")
+    app.state.oidc = OidcClient(settings.oidc, oidc_http) if settings.oidc else None
     app.add_exception_handler(psycopg.Error, database_error_handler)
+
+    @app.exception_handler(HTTPException)
+    async def http_error(request: Request, exc: HTTPException) -> JSONResponse:
+        # One error shape for the whole API: {"error": code}.
+        code = exc.detail if isinstance(exc.detail, str) else "http_error"
+        return JSONResponse(status_code=exc.status_code, content={"error": code}, headers=exc.headers)
+
+    app.middleware("http")(auth.csrf_middleware)
 
     @app.middleware("http")
     async def headers(request: Request, call_next):
@@ -62,4 +80,6 @@ def create_app(settings: Settings | None = None, db: Database | None = None) -> 
                                  "time_zone": row["time_zone"]},
                 "permissions": perms}
 
+    app.include_router(auth.router)
+    app.include_router(users.router)
     return app
