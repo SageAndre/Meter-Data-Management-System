@@ -16,6 +16,7 @@ Clients are of any kind: a school, an industrial site, a warehouse, a residentia
 | OR-04 | Per-meter summary: serial number, RSSI, SNR, usage, status. A meter that sent today is online. Basic information for every meter of the client. |
 | OR-05 | Reconciliation per client, choosing what to compare. |
 | OR-06 | Client with a bulk meter (example: a school; equally an industrial site, warehouse or residential estate): compare usage through our bulk meter with the water utility's supply meter (main use). Zonal meters confirm the water reached the points where they are placed (bulk vs zonal). |
+| OR-08 | Usage is plotted by the meter's own timestamp (Family A calls it `DateSSE`: the time the meter is counting on), meaning "usage up to this time". Gateway times (when each gateway heard the packet, with its RSSI/SNR) are a separate record. |
 | OR-07 | Client with only a domestic zonal (small) meter (example: a single household): calculate usage from that meter alone, without the upstream bulk meter. |
 
 ### Glossary (Sage's terms)
@@ -54,6 +55,21 @@ Clients are of any kind: a school, an industrial site, a warehouse, a residentia
 | G5 | **Reconciliation.** Must work identically for every client type and every level. No reconciliation definition (which points on each side) or run (period, values, difference, data quality, frozen result). | `reconciliation_template` (per client: upstream side, downstream side, method) and `reconciliation_run` (period, inputs with source readings/estimates, totals, difference, % loss, data-quality flags, immutable once issued). Kept in analytics, separate from decoding. |
 | G6 | **Meter summary rules.** "Online" = sent today: tenant-local calendar day, or within the last 24 h? Which RSSI/SNR when several gateways heard the last uplink (best, or per gateway)? Usage over which period (today, this month, since install)? Last RSSI/SNR is not on any projection. | Policy-versioned communication-condition rule; add last signal values to `communication_device_current_state` (rebuildable projection). |
 | G7 | **Client-portal users.** If clients (e.g. the school) log in to see their own meters, users need access scoped to one customer, which the model does not have. | Customer-scoped membership, if wanted. |
+
+## 3a. Timestamps (OR-08) checked against the samples
+
+| Time | Source | Use |
+|---|---|---|
+| Meter time | Inside the payload, set by the meter's clock (Family A `DateSSE`, Family B a date-time text) | Proposed: the time axis for usage plots ("usage up to this time"), after the checks below |
+| Gateway time | Each gateway that heard the packet, with RSSI/SNR | Online status, signal quality, checking the meter clock, matching duplicates |
+| Received time | When the MDMS received the delivery | Evidence and audit |
+
+Findings from the sample files that refine OR-08 (proposal TS-P1, not yet a decision):
+1. **The rule must be generic:** "the meter's own timestamp", whatever the supplier calls it. Each decoder definition marks which field is meter time. Family B has no `DateSSE` and some Family A frames (fPort 59) carry no meter time at all.
+2. **Local time, not UTC:** Family A `DateSSE` and Family B times are local time (UTC+2) written as if UTC. Before plotting they are converted with the clock convention (DF-U3), so usage lands on the right day.
+3. **"Up to this time" fits the data:** Family A daily frames (v6) carry 23:59:59 on 302 of 324 frames, i.e. usage up to the end of that day.
+4. **Meter clocks can be wrong:** one new meter's clock is about 77 days behind. Plotting by its meter time would put today's usage 77 days in the past. Proposed: when meter time fails the clock check, the reading is flagged and shown on gateway time, marked as such; never silently.
+5. **Frames with no meter time** need a stated convention (DF-U4).
 
 ## 4. Questions for Sage
 
