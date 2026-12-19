@@ -28,7 +28,13 @@
           "offset": 0,
           "hex": "68",
           "on_failure": "reject_frame",
-          "verification": "verified"
+          "evidence_basis": "experimentally_verified",
+          "citations": [
+            {
+              "kind": "codec_comparison",
+              "ref": "Network-server codec output in the 2026-12-18 sample histories (project files, not in the repository)"
+            }
+          ]
         },
         {
           "name": "function_code",
@@ -36,8 +42,14 @@
           "offset": 7,
           "size": 1,
           "endian": "little",
-          "verification": "verified",
-          "evidence": "Codec functionCode 0xc2 on every sample."
+          "evidence": "Codec functionCode 0xc2 on every sample.",
+          "evidence_basis": "experimentally_verified",
+          "citations": [
+            {
+              "kind": "codec_comparison",
+              "ref": "Network-server codec output in the 2026-12-18 sample histories (project files, not in the repository)"
+            }
+          ]
         }
       ]
     }
@@ -54,7 +66,6 @@
           "exact": 36
         }
       },
-      "verification": "verified",
       "fields": [
         {
           "name": "start_marker",
@@ -62,7 +73,13 @@
           "offset": 0,
           "hex": "68",
           "on_failure": "reject_frame",
-          "verification": "verified"
+          "evidence_basis": "experimentally_verified",
+          "citations": [
+            {
+              "kind": "codec_comparison",
+              "ref": "Network-server codec output in the 2026-12-18 sample histories (project files, not in the repository)"
+            }
+          ]
         },
         {
           "name": "device_type_code",
@@ -70,8 +87,8 @@
           "offset": 1,
           "size": 1,
           "endian": "little",
-          "verification": "unverified",
-          "evidence": "Always 0x20. Meaning not established."
+          "evidence": "Always 0x20. Meaning not established.",
+          "evidence_basis": "unverified"
         },
         {
           "name": "meter_address",
@@ -79,8 +96,14 @@
           "offset": 2,
           "size": 5,
           "digit_order": "as_stored",
-          "verification": "verified",
-          "evidence": "Codec deviceAddress (2509000028). Differs from the network-server device name."
+          "evidence": "Codec deviceAddress (2509000028). Differs from the network-server device name.",
+          "evidence_basis": "experimentally_verified",
+          "citations": [
+            {
+              "kind": "codec_comparison",
+              "ref": "Network-server codec output in the 2026-12-18 sample histories (project files, not in the repository)"
+            }
+          ]
         },
         {
           "name": "function_code",
@@ -88,7 +111,13 @@
           "offset": 7,
           "size": 1,
           "endian": "little",
-          "verification": "verified"
+          "evidence_basis": "experimentally_verified",
+          "citations": [
+            {
+              "kind": "codec_comparison",
+              "ref": "Network-server codec output in the 2026-12-18 sample histories (project files, not in the repository)"
+            }
+          ]
         },
         {
           "name": "current_flow",
@@ -100,8 +129,14 @@
             "scale": "0.001"
           },
           "unit": null,
-          "verification": "verified",
-          "evidence": "Codec currentFlow on all 8,647 frames. Unit not documented."
+          "evidence": "Codec currentFlow on all 8,647 frames. Unit not documented.",
+          "evidence_basis": "experimentally_verified",
+          "citations": [
+            {
+              "kind": "codec_comparison",
+              "ref": "Network-server codec output in the 2026-12-18 sample histories (project files, not in the repository)"
+            }
+          ]
         },
         {
           "name": "total_flow",
@@ -113,8 +148,14 @@
             "scale": "0.1"
           },
           "unit": null,
-          "verification": "verified",
-          "evidence": "Codec totalFlow on all frames. Unit not documented."
+          "evidence": "Codec totalFlow on all frames. Unit not documented.",
+          "evidence_basis": "experimentally_verified",
+          "citations": [
+            {
+              "kind": "codec_comparison",
+              "ref": "Network-server codec output in the 2026-12-18 sample histories (project files, not in the repository)"
+            }
+          ]
         },
         {
           "name": "voltage_radio_unit",
@@ -126,8 +167,14 @@
             "scale": "0.01"
           },
           "unit": "V",
-          "verification": "verified",
-          "evidence": "Codec voltageRTU."
+          "evidence": "Codec voltageRTU.",
+          "evidence_basis": "experimentally_verified",
+          "citations": [
+            {
+              "kind": "codec_comparison",
+              "ref": "Network-server codec output in the 2026-12-18 sample histories (project files, not in the repository)"
+            }
+          ]
         },
         {
           "name": "voltage_meter",
@@ -139,8 +186,14 @@
             "scale": "0.01"
           },
           "unit": "V",
-          "verification": "verified",
-          "evidence": "Codec voltageMeter."
+          "evidence": "Codec voltageMeter.",
+          "evidence_basis": "experimentally_verified",
+          "citations": [
+            {
+              "kind": "codec_comparison",
+              "ref": "Network-server codec output in the 2026-12-18 sample histories (project files, not in the repository)"
+            }
+          ]
         },
         {
           "name": "status_word",
@@ -148,8 +201,14 @@
           "offset": 19,
           "size": 2,
           "endian": "little",
-          "verification": "verified",
-          "evidence": "Codec status."
+          "evidence": "Codec status.",
+          "evidence_basis": "experimentally_verified",
+          "citations": [
+            {
+              "kind": "codec_comparison",
+              "ref": "Network-server codec output in the 2026-12-18 sample histories (project files, not in the repository)"
+            }
+          ]
         },
         {
           "name": "status_bit_6",
@@ -159,8 +218,14 @@
           "endian": "little",
           "bit_offset": 6,
           "bit_length": 1,
-          "verification": "inferred",
-          "evidence": "Codec labels 1 as valveStatus Open, 0 as Closed on all frames. The decoder reports the bit; its operational meaning is decided downstream."
+          "evidence": "Codec labels 1 as valveStatus Open, 0 as Closed on all frames. The decoder reports the bit; its operational meaning is decided downstream.",
+          "evidence_basis": "inferred",
+          "citations": [
+            {
+              "kind": "sample_analysis",
+              "ref": "Packet analysis of the 2026-12-18 sample histories (project files, not in the repository)"
+            }
+          ]
         },
         {
           "name": "status_bit_8",
@@ -170,8 +235,14 @@
           "endian": "little",
           "bit_offset": 8,
           "bit_length": 1,
-          "verification": "inferred",
-          "evidence": "Codec labels 1 as leakageAlarm Leakage (on 88% of hourly frames of a bulk meter). The decoder reports the bit; whether it is a fault is decided downstream."
+          "evidence": "Codec labels 1 as leakageAlarm Leakage (on 88% of hourly frames of a bulk meter). The decoder reports the bit; whether it is a fault is decided downstream.",
+          "evidence_basis": "inferred",
+          "citations": [
+            {
+              "kind": "sample_analysis",
+              "ref": "Packet analysis of the 2026-12-18 sample histories (project files, not in the repository)"
+            }
+          ]
         },
         {
           "name": "reverse_current_flow",
@@ -183,7 +254,13 @@
             "scale": "0.001"
           },
           "unit": null,
-          "verification": "verified"
+          "evidence_basis": "experimentally_verified",
+          "citations": [
+            {
+              "kind": "codec_comparison",
+              "ref": "Network-server codec output in the 2026-12-18 sample histories (project files, not in the repository)"
+            }
+          ]
         },
         {
           "name": "reverse_total_flow",
@@ -195,7 +272,13 @@
             "scale": "0.1"
           },
           "unit": null,
-          "verification": "verified"
+          "evidence_basis": "experimentally_verified",
+          "citations": [
+            {
+              "kind": "codec_comparison",
+              "ref": "Network-server codec output in the 2026-12-18 sample histories (project files, not in the repository)"
+            }
+          ]
         },
         {
           "name": "frame_time",
@@ -214,8 +297,14 @@
           "year_base": 2000,
           "semantics": "wall_clock",
           "clock_source": "unknown",
-          "verification": "verified",
-          "evidence": "Equals codec timestamp on all frames; about +2 h from gateway reception, so local wall-clock time. Whether the meter or the radio unit sets this clock is not established."
+          "evidence": "Equals codec timestamp on all frames; about +2 h from gateway reception, so local wall-clock time. Whether the meter or the radio unit sets this clock is not established.",
+          "evidence_basis": "experimentally_verified",
+          "citations": [
+            {
+              "kind": "codec_comparison",
+              "ref": "Network-server codec output in the 2026-12-18 sample histories (project files, not in the repository)"
+            }
+          ]
         },
         {
           "name": "check_byte",
@@ -223,8 +312,8 @@
           "offset": 34,
           "size": 1,
           "encoding": "hex",
-          "verification": "unverified",
-          "evidence": "Varies per frame. sum8, negated sum8, xor8, CRC-8/Maxim and the low byte of CRC-16/Modbus were tested over every contiguous byte range of the frame and none matched (best: 9 of 400 frames), so no integrity check is declared."
+          "evidence": "Varies per frame. sum8, negated sum8, xor8, CRC-8/Maxim and the low byte of CRC-16/Modbus were tested over every contiguous byte range of the frame and none matched (best: 9 of 400 frames), so no integrity check is declared.",
+          "evidence_basis": "unverified"
         },
         {
           "name": "end_marker",
@@ -232,7 +321,13 @@
           "offset": 35,
           "hex": "16",
           "on_failure": "reject_frame",
-          "verification": "verified"
+          "evidence_basis": "experimentally_verified",
+          "citations": [
+            {
+              "kind": "codec_comparison",
+              "ref": "Network-server codec output in the 2026-12-18 sample histories (project files, not in the repository)"
+            }
+          ]
         }
       ],
       "outputs": [
@@ -242,12 +337,12 @@
           "measurement_type": "cumulative_volume",
           "register_code": "forward",
           "unit": null,
-          "unit_verification": "unverified",
           "time": {
             "basis": "timestamp_field",
             "timestamp": "frame_time",
-            "verification": "verified"
-          }
+            "evidence_basis": "experimentally_verified"
+          },
+          "unit_evidence_basis": "unverified"
         },
         {
           "from": "reverse_total_flow",
@@ -255,55 +350,56 @@
           "measurement_type": "cumulative_volume",
           "register_code": "reverse",
           "unit": null,
-          "unit_verification": "unverified",
           "time": {
             "basis": "timestamp_field",
             "timestamp": "frame_time",
-            "verification": "verified"
-          }
+            "evidence_basis": "experimentally_verified"
+          },
+          "unit_evidence_basis": "unverified"
         },
         {
           "from": "current_flow",
           "kind": "measurement",
           "measurement_type": "flow_rate",
           "unit": null,
-          "unit_verification": "unverified",
           "time": {
             "basis": "timestamp_field",
             "timestamp": "frame_time",
-            "verification": "verified"
-          }
+            "evidence_basis": "experimentally_verified"
+          },
+          "unit_evidence_basis": "unverified"
         },
         {
           "from": "voltage_meter",
           "kind": "measurement",
           "measurement_type": "battery_voltage",
           "unit": "V",
-          "unit_verification": "verified",
           "time": {
             "basis": "timestamp_field",
             "timestamp": "frame_time",
-            "verification": "verified"
-          }
+            "evidence_basis": "experimentally_verified"
+          },
+          "unit_evidence_basis": "experimentally_verified"
         },
         {
           "from": "status_bit_6",
           "kind": "device_state",
           "measurement_type": "status_flag_valve",
-          "verification": "inferred"
+          "evidence_basis": "inferred"
         },
         {
           "from": "status_bit_8",
           "kind": "device_state",
           "measurement_type": "status_flag_leak",
-          "verification": "inferred"
+          "evidence_basis": "inferred"
         },
         {
           "from": "meter_address",
           "kind": "device_attribute",
           "measurement_type": "meter_protocol_address"
         }
-      ]
+      ],
+      "evidence_basis": "experimentally_verified"
     },
     {
       "id": "b.223",
@@ -313,7 +409,6 @@
           "exact": 6
         }
       },
-      "verification": "unverified",
       "description": "2,317 frames, none decoded by the codec ('Frame too short'). Pattern ff ff XX YY 00 ff. Bytes 2 and 3 behave like a signed RSSI and SNR, but this is a hypothesis only, so nothing is mapped.",
       "fields": [
         {
@@ -322,10 +417,11 @@
           "offset": 0,
           "size": 6,
           "encoding": "hex",
-          "verification": "unverified"
+          "evidence_basis": "unverified"
         }
       ],
-      "outputs": []
+      "outputs": [],
+      "evidence_basis": "unverified"
     }
   ]
 }

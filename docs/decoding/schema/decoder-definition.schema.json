@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://mdms.example/schemas/decoder-definition/1.0",
   "title": "MDMS decoder version content, format 1.0",
-  "description": "The immutable content of one decoder_version. Structural validation only; semantic validation rules are in the specification, section 4.",
+  "description": "The immutable content of one decoder_version. Structural validation only; semantic validation rules are in the specification, section 5.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -105,13 +105,6 @@
       "type": "integer",
       "minimum": 0,
       "maximum": 255
-    },
-    "verification": {
-      "enum": [
-        "verified",
-        "inferred",
-        "unverified"
-      ]
     },
     "limits": {
       "type": "object",
@@ -235,9 +228,6 @@
           "type": "string",
           "maxLength": 1000
         },
-        "verification": {
-          "$ref": "#/$defs/verification"
-        },
         "match": {
           "type": "object",
           "additionalProperties": false,
@@ -294,6 +284,9 @@
           "items": {
             "$ref": "#/$defs/output"
           }
+        },
+        "evidence_basis": {
+          "$ref": "#/$defs/evidence_basis"
         }
       }
     },
@@ -590,9 +583,6 @@
           ],
           "maxLength": 16
         },
-        "verification": {
-          "$ref": "#/$defs/verification"
-        },
         "evidence": {
           "type": "string",
           "maxLength": 1000
@@ -602,6 +592,16 @@
             "warn",
             "reject_frame"
           ]
+        },
+        "evidence_basis": {
+          "$ref": "#/$defs/evidence_basis"
+        },
+        "citations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/citation"
+          },
+          "maxItems": 16
         }
       },
       "additionalProperties": false,
@@ -935,9 +935,6 @@
           ],
           "maxLength": 16
         },
-        "unit_verification": {
-          "$ref": "#/$defs/verification"
-        },
         "time": {
           "type": "object",
           "additionalProperties": false,
@@ -962,8 +959,8 @@
                 "floor_hour"
               ]
             },
-            "verification": {
-              "$ref": "#/$defs/verification"
+            "evidence_basis": {
+              "$ref": "#/$defs/evidence_basis"
             }
           }
         },
@@ -990,13 +987,77 @@
                 "last_element_ends_at_time"
               ]
             },
-            "verification": {
-              "$ref": "#/$defs/verification"
+            "evidence_basis": {
+              "$ref": "#/$defs/evidence_basis"
             }
           }
         },
-        "verification": {
-          "$ref": "#/$defs/verification"
+        "evidence_basis": {
+          "$ref": "#/$defs/evidence_basis"
+        },
+        "unit_evidence_basis": {
+          "$ref": "#/$defs/evidence_basis"
+        },
+        "inferred_source_approval": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "reason"
+          ],
+          "description": "DF-A2: explicit per-field approval for a register_reading fed by an inferred field. Reviewed by the version approver (D-38), who is not the author.",
+          "properties": {
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000
+            },
+            "reference": {
+              "type": "string",
+              "maxLength": 200
+            }
+          }
+        }
+      }
+    },
+    "evidence_basis": {
+      "description": "DF-A2 (D-45): how the statement is known. documented = manufacturer documentation; inferred = from observed packets; experimentally_verified = confirmed by comparison or test; unverified = not established. Levels are distinct and never interchangeable (D-44).",
+      "enum": [
+        "documented",
+        "inferred",
+        "experimentally_verified",
+        "unverified"
+      ]
+    },
+    "citation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "ref"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "manufacturer_document",
+            "sample_analysis",
+            "codec_comparison",
+            "field_experiment",
+            "lab_experiment"
+          ]
+        },
+        "ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "locator": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Page, section, table, sample record or test run."
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 1000
         }
       }
     }
