@@ -12,12 +12,13 @@ The product must never feel designed around one supplier's meters.
 
 ## Status
 
-- **Phase:** Foundation / design. No application code yet.
+- **Phase:** Stage 1a implementation (authorized 2026-12-19, D-46).
 - **Approved:** Relational model v0.3.1 is logically approved (2026-12-18). This authorizes only the Stage 1a physical database specification. No SQL migrations, implementation or deployment.
 - **Approved:** Decoding Definition Format Specification v1.0 including DF-P1 (2026-12-19, D-26): decoder frames live in the immutable version JSON, no decoder_frame tables in Stage 1a.
 - **Approved:** Stage 1a Physical Database Specification v0.2 with all amendments (2026-12-19, D-27), and DF-A1 (D-28): decimals that need rounding are rejected, never rounded. This does not by itself authorize SQL migrations or implementation.
 - **Decided 2026-12-19 (D-29..D-44):** Sage answered all open product questions: duplicates, late messages, serials, ownership, adapters, clock conventions per meter/model (no universal zone), time fallback order, decoder approval, staff-only users, utility figures, online = rolling 24 h, feeds hierarchy, client view as the stage right after 1a, and three distinct evidence levels.
-- **Current work:** none in progress. Open: DF-A2 (evidence levels in the decoding spec) awaiting approval; manufacturer documentation needed for DF-U1/U2/U4/U5. Stage 1a implementation needs explicit authorization. See the decision register's 'Open items by stage'.
+- **Approved 2026-12-19:** DF-A2 evidence levels (D-45); **Stage 1a implementation authorized (D-46)**, delivered through pull requests, no production deployment; client view and reconciliation logical design may be drafted (D-47).
+- **Current work:** Stage 1a implementation (PRs) and the client view / reconciliation design draft. Manufacturer documentation still needed for DF-U1/U2/U4/U5.
 - **Next (proposed):** Stage 1a implementation once Sage authorizes it; then the client view and reconciliation stage (D-43), whose logical design is drafted for review first. The relational work has covered plan step 1 (domain model).
 
 ## Working rules

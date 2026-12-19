@@ -7,7 +7,7 @@ Status meanings:
 - **Rejected:** considered and replaced; kept so the reasoning isn't lost.
 - **Unresolved:** needs evidence or a stakeholder decision, named below.
 
-Last updated: 2026-12-19 (D-26..D-44; D-08 and D-29 clarified; DF-A2 proposed).
+Last updated: 2026-12-19 (D-26..D-47; D-08 and D-29 clarified).
 
 This register is the authoritative record of product-owner decisions. Recommendations from discussion are not decisions until recorded here as approved.
 
@@ -59,6 +59,9 @@ This register is the authoritative record of product-owner decisions. Recommenda
 | D-42 | Metering hierarchy (answers OR-Q5): record which meter feeds which, any depth, effective-dated, with flow direction and history; circular relationships prevented unless a documented physical arrangement requires one. **Design input (Sage, 2026-12-19):** must support real bulk-to-zonal reconciliation, not only a visual hierarchy: keep totalizer differences, unit conversions, missing-uplink tolerance, and upstream vs downstream discrepancies. | Product owner answers, 2026-12-19 (Q15) |
 | D-43 | Stage order (answers OR-Q4): client view and reconciliation are a distinct stage immediately after Stage 1a, built on Stage 1a's registration, ingestion, resolution, decoding and reading evidence. | Product owner answers, 2026-12-19 (Q16) |
 | D-44 | Evidence levels: what the manufacturer documents, what is inferred from observed packets, and what is experimentally verified are distinct and never interchangeable. No manufacturer-specific definitions are invented. | Product owner answers, 2026-12-19 |
+| D-45 | DF-A2 approved: decoding spec v1.0 replaces the single field `verification` with an evidence basis (`documented`, `inferred`, `experimentally_verified`, `unverified`), with citations. Only documented or experimentally verified fields feed register readings by default; inferred fields need explicit per-field approval. | Product owner, 2026-12-19 ("I approve") |
+| D-46 | Stage 1a implementation authorized, per the approved physical spec v0.2 (D-27) and decoding spec (D-26, D-28, D-45). Delivered through pull requests. Deployment to production not authorized. | Product owner, 2026-12-19 ("I approve") |
+| D-47 | Drafting the client view and reconciliation logical design authorized (design only, for review). | Product owner, 2026-12-19 ("I approve") |
 
 ## Proposed (awaiting approval)
 
@@ -127,13 +130,11 @@ This register is the authoritative record of product-owner decisions. Recommenda
 
 | Stage | Still open | What answers it |
 |---|---|---|
-| **Stage 1a** (registration, ingestion, resolution, decoding, readings) | None of the product-owner decisions. **DF-A2** (below) needs approval. | — |
+| **Stage 1a** (registration, ingestion, resolution, decoding, readings) | None. Implementation authorized (D-46). | — |
 | Stage 1a go-live data | DF-U1 units, DF-U2 field meanings, DF-U4 fPort 59 hours, DF-U5 check byte; clock conventions per model (D-35) | Manufacturer documentation, or field verification. Until then the affected fields stay unverified and don't feed readings. |
 | **Client view and reconciliation stage** (D-43) | Its logical design: which parts of 1b/1c it pulls forward (sites, measurement points, installations, customers), the feeds relation (D-42), utility figures (D-40), online and summary rules (D-41) | A logical design draft for that stage, for review |
 | Stage 1b | U-05 rejected delivery items | Procurement process |
 | Stage 1c | U-03 estimate approval roles, U-04 period boundary | Billing governance |
 | Stage 1d | U-02 late-message policy in transfers, U-10 envelope signature | Commercial and legal |
 
-| ID | Proposal (awaiting approval) | Why |
 |---|---|---|
-| DF-A2 | Amend decoding spec v1.0: replace the single field `verification` (verified / inferred / unverified) with a separate **evidence basis**: `documented` (manufacturer document, cited), `inferred` (from observed packets), `experimentally_verified` (matched against an independent reference on real payloads), `unverified`. A field can carry more than one basis with citations. Only `documented` or `experimentally_verified` fields may feed register readings; `inferred` needs explicit approval per field. | D-44: the current enum mixes "verified against the network server's codec" with documentation. In the examples, today's `verified` means experimentally verified against codec output; nothing is `documented` yet. |
