@@ -20,9 +20,9 @@ The product must never feel designed around one supplier's meters.
 - **Decided 2026-12-19 (D-48):** agreement with a network-server codec counts as **inferred**, per field; inferred fields feed register readings only after per-field product-owner approval. The example definitions therefore feed no register readings yet.
 - **Approved 2026-12-19:** DF-A2 evidence levels (D-45); **Stage 1a implementation authorized (D-46)**, delivered through pull requests, no production deployment; client view and reconciliation logical design may be drafted (D-47).
 - **Approved 2026-12-19 (D-49):** client view and reconciliation design v0.1 (CV-P1..P12); build authorized in CV-P12 order, one PR per step. CV-Q1..Q6 open, built as settings with proposed defaults.
-- **Current work:** client view build. Steps 1 (clients, sites, measurement points, installations), 2 (meter summary, client overview), 3 (feeds hierarchy) and 4 (usage calculation) built; their PRs follow PR 3 and PR 4. Manufacturer documentation still needed for DF-U1/U2/U4/U5.
-- **Merged:** PR 1 (database). The decoding engine (PR 2) was merged into the PR 1 branch after PR 1 had merged, so it reaches `main` with the intake PR.
-- **Next (proposed):** finish Stage 1a (intake PR); then the client view and reconciliation stage (D-43), whose logical design is drafted for review first. The relational work has covered plan step 1 (domain model).
+- **Current work:** client view build. Steps 1 (clients, sites, measurement points, installations), 2 (meter summary, client overview), 3 (feeds hierarchy), 4 (usage calculation) and 5 (utility figures) built. PR 5 (step 1) is open; later steps follow one PR at a time. Manufacturer documentation still needed for DF-U1/U2/U4/U5.
+- **Merged:** PR 1 (database), PR 3 (decoding engine and intake), PR 4 (client view design). Stage 1a code is complete on `main`.
+- **Next:** finish the client view stage (step 6, reconciliation). The relational work has covered plan step 1 (domain model).
 
 ## Working rules
 
@@ -62,6 +62,7 @@ The product must never feel designed around one supplier's meters.
 - `db/migrations/0011_meter_summary.sql`: organization time zone (validated, `tenancy.set_time_zone`), client-view policies with CV-Q defaults (`client.policy_parameters`), views `client.meter_last_uplink`, `client.meter_summary`, `client.client_overview`. Tests in `tests/db/test_meter_summary.py`. The shared constructed decoder fixture lives in `tests/db/conftest.py`.
 - `db/migrations/0012_hierarchy.sql`: feeds hierarchy `client.point_relationship` (effective-dated, database-enforced no cycles unless documented), `client.downstream_points`. Tests in `tests/db/test_hierarchy.py`.
 - `mdms/client/usage.py` and `db/migrations/0013_units.sql`: usage for a measurement point over a period (exact fractions, segments per installation, nearest/interpolated/open boundaries, rollover, exact unit factors, coverage and status), and the meter summary with usage today and month to date. Tests in `tests/db/test_usage.py` and `tests/decoding/test_usage_rules.py`.
+- `db/migrations/0014_utility_figures.sql` and `mdms/client/utility.py`: utility documents, figures (author from session, second-person verification, corrections supersede), OCR suggestions kept apart, and usage from figures. Tests in `tests/db/test_utility_figures.py`.
 - Never commit the real sample payload files (gateway names and locations); tests use synthetic data.
 
 ## Core principles
