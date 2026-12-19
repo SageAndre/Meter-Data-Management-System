@@ -97,6 +97,10 @@ This register is the authoritative record of product-owner decisions. Recommenda
 | P-25 | Stage plan 1a to 1d with the 1a acceptance criteria. | implementation-stages.md |
 | P-30 | Device clock convention recorded per communication device model, with per-device override. | analysis F6 |
 | U-CV | Defaults pending CV-Q1..CV-Q6, built as settings: suspect readings included and flagged (Q1); utility bills may be prorated, marked (Q2); summary signal = best gateway of the last uplink (Q3); tolerances 2 % utility vs bulk, 5 % bulk vs zones (Q4); missing-uplink limit 26 h (Q5); any user with the permission may finalize (Q6). Not business rules until confirmed. | client-view-reconciliation-v0.1.md §12 |
+| A2-P1 | An invited user is bound to their identity-provider subject on first sign-in by matching the invited email, only when the ID token vouches for the email (`email_verified` true, or a provider configured as trusted, such as a tenant-specific Entra issuer using `preferred_username`). An email already bound to another subject is refused (`identity_conflict`), never rebound. No self-registration. | api-implementation-notes.md, A2 |
+| A2-P2 | One person has one identity per provider: inviting an email that already exists reuses that user, so one person can belong to several organizations and chooses one at sign-in. | api-implementation-notes.md, A2 |
+| A2-P3 | Sign-out ends all of the user's sessions (UI-P2); switching organization ends only the current one. Sessions last 8 hours by default (database cap 24 hours). | api-implementation-notes.md, A2 |
+| A2-P4 | Role changes and ending memberships only through audited functions that check `user.manage`; nobody can remove their own `user.manage` or end their own membership. | 0016_auth.sql |
 
 ## Deferred
 

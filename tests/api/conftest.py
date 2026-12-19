@@ -37,7 +37,7 @@ def api_dsn(world) -> str:  # noqa: F811
 
 @pytest.fixture(scope="session")
 def client(api_dsn):
-    app = create_app(Settings(database_url=api_dsn, pool_min=1, pool_max=4))
+    app = create_app(Settings(database_url=api_dsn, pool_min=1, pool_max=4, cookie_secure=False))
     with TestClient(app) as c:
         yield c
 

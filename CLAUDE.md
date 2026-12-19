@@ -66,6 +66,7 @@ The product must never feel designed around one supplier's meters.
 - `db/migrations/0014_utility_figures.sql` and `mdms/client/utility.py`: utility documents, figures (author from session, second-person verification, corrections supersede), OCR suggestions kept apart, and usage from figures. Tests in `tests/db/test_utility_figures.py`.
 - `db/migrations/0015_reconciliation.sql` and `mdms/client/reconciliation.py`: versioned reconciliation templates, runs with stored inputs and evidence, exact totals, tolerance assessment, finalize rules (CV-P4, CV-Q6) and supersession. Tests in `tests/db/test_reconciliation.py`.
 - `mdms/api/`: the HTTP API (FastAPI), thin over the database: per-request verified session as `mdms_app`, database refusal codes passed to clients, refuses privileged login roles. Run `uvicorn mdms.api.app:create_app --factory` with `MDMS_DATABASE_URL`. Notes: `docs/design/api-implementation-notes.md`. Tests in `tests/api/` (need PostgreSQL 18 like `tests/db/`).
+- `mdms/api/auth.py`, `oidc.py`, `users.py` and `db/migrations/0016_auth.sql`: sign-in (OIDC code flow with PKCE, one configured provider, invited users bound on first sign-in), organization choice, sign-out, CSRF double submit, dev login behind `MDMS_DEV_LOGIN`, users and roles API through audited `user.manage` functions. Tests in `tests/api/test_auth.py` with a stand-in provider.
 - Never commit the real sample payload files (gateway names and locations); tests use synthetic data.
 
 ## Core principles
