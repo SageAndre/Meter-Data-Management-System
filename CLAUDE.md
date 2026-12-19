@@ -20,9 +20,9 @@ The product must never feel designed around one supplier's meters.
 - **Decided 2026-12-19 (D-48):** agreement with a network-server codec counts as **inferred**, per field; inferred fields feed register readings only after per-field product-owner approval. The example definitions therefore feed no register readings yet.
 - **Approved 2026-12-19:** DF-A2 evidence levels (D-45); **Stage 1a implementation authorized (D-46)**, delivered through pull requests, no production deployment; client view and reconciliation logical design may be drafted (D-47).
 - **Approved 2026-12-19 (D-49):** client view and reconciliation design v0.1 (CV-P1..P12); build authorized in CV-P12 order, one PR per step. CV-Q1..Q6 open, built as settings with proposed defaults.
-- **Current work:** client view build. Steps 1 (clients, sites, measurement points, installations), 2 (meter summary, client overview), 3 (feeds hierarchy), 4 (usage calculation) and 5 (utility figures) built. PR 5 (step 1) is open; later steps follow one PR at a time. Manufacturer documentation still needed for DF-U1/U2/U4/U5.
+- **Current work:** client view build. Steps 1 (clients, sites, measurement points, installations), 2 (meter summary, client overview), 3 (feeds hierarchy), 4 (usage calculation), 5 (utility figures) and 6 (reconciliation) built: the client view stage is complete in code. PR 5 (step 1) is open; later steps follow one PR at a time. Manufacturer documentation still needed for DF-U1/U2/U4/U5.
 - **Merged:** PR 1 (database), PR 3 (decoding engine and intake), PR 4 (client view design). Stage 1a code is complete on `main`.
-- **Next:** finish the client view stage (step 6, reconciliation). The relational work has covered plan step 1 (domain model).
+- **Next:** land steps 2 to 6 as PRs, one at a time; then decide the next stage with Sage (API/UI, object storage for utility documents). The relational work has covered plan step 1 (domain model).
 
 ## Working rules
 
@@ -63,6 +63,7 @@ The product must never feel designed around one supplier's meters.
 - `db/migrations/0012_hierarchy.sql`: feeds hierarchy `client.point_relationship` (effective-dated, database-enforced no cycles unless documented), `client.downstream_points`. Tests in `tests/db/test_hierarchy.py`.
 - `mdms/client/usage.py` and `db/migrations/0013_units.sql`: usage for a measurement point over a period (exact fractions, segments per installation, nearest/interpolated/open boundaries, rollover, exact unit factors, coverage and status), and the meter summary with usage today and month to date. Tests in `tests/db/test_usage.py` and `tests/decoding/test_usage_rules.py`.
 - `db/migrations/0014_utility_figures.sql` and `mdms/client/utility.py`: utility documents, figures (author from session, second-person verification, corrections supersede), OCR suggestions kept apart, and usage from figures. Tests in `tests/db/test_utility_figures.py`.
+- `db/migrations/0015_reconciliation.sql` and `mdms/client/reconciliation.py`: versioned reconciliation templates, runs with stored inputs and evidence, exact totals, tolerance assessment, finalize rules (CV-P4, CV-Q6) and supersession. Tests in `tests/db/test_reconciliation.py`.
 - Never commit the real sample payload files (gateway names and locations); tests use synthetic data.
 
 ## Core principles

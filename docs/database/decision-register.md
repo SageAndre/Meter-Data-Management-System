@@ -90,6 +90,7 @@ This register is the authoritative record of product-owner decisions. Recommenda
 | P-25 | Stage plan 1a to 1d with the 1a acceptance criteria. | implementation-stages.md |
 | P-30 | Device clock convention recorded per communication device model, with per-device override. | analysis F6 |
 | U-CV | Defaults pending CV-Q1..CV-Q6, built as settings: suspect readings included and flagged (Q1); utility bills may be prorated, marked (Q2); summary signal = best gateway of the last uplink (Q3); tolerances 2 % utility vs bulk, 5 % bulk vs zones (Q4); missing-uplink limit 26 h (Q5); any user with the permission may finalize (Q6). Not business rules until confirmed. | client-view-reconciliation-v0.1.md §12 |
+| U-CV2 | Implementation choices awaiting confirmation (asked 2026-12-19): a usage or reconciliation value with no finite decimal (e.g. after interpolation, or a percentage) is kept as an exact fraction `n/d` and flagged, never rounded; usage `minimum_coverage` defaults to 0.9 when the policy doesn't set it. | client-view-implementation-notes.md steps 4, 6 |
 
 ## Deferred
 
