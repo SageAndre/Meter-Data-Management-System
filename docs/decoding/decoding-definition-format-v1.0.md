@@ -14,6 +14,19 @@ Status: **draft for approval**. Specification only: no engine, no SQL, no migrat
 | 8. Worked examples from real payloads | §11, [examples/](examples/) and [examples/worked/](examples/worked/) |
 | Unresolved decisions and proposals | §13 (also in the decision register) |
 
+## Purpose and goal
+
+The MDMS must accept any meter and its application decoding without being written for any specific meter. A meter we did not plan for, years from now, is supported by **entering its decoding definition in the MDMS administration area**: its manufacturer, model, protocol version and, for each fPort, the payload layout and parameters (offsets, lengths, types, scaling, units, conditions). **No MDMS code is written or changed for that meter.**
+
+This specification defines that definition format. The engine interprets definitions generically; it contains no knowledge of any manufacturer, model or fPort.
+
+What does need engineering work, and why it is not meter-specific:
+
+- **A genuinely new kind of encoding** that the operation catalogue (§4) cannot express, such as payload encryption or a novel number format. This is added once as a generic operation available to every supplier, never as code for one meter, and existing definitions are unaffected.
+- **A new network-server envelope format** (for example a different LoRaWAN network server) needs an integration adapter (layer 1). This is network infrastructure, not a meter supplier (open question U-11).
+
+The two families in §11 are examples used to prove the format against real payloads. They are not built into the system.
+
 ## 1. Three-layer architecture
 
 | Layer | Responsibility | Must not |
