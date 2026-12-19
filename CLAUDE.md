@@ -19,7 +19,8 @@ The product must never feel designed around one supplier's meters.
 - **Decided 2026-12-19 (D-29..D-44):** Sage answered all open product questions: duplicates, late messages, serials, ownership, adapters, clock conventions per meter/model (no universal zone), time fallback order, decoder approval, staff-only users, utility figures, online = rolling 24 h, feeds hierarchy, client view as the stage right after 1a, and three distinct evidence levels.
 - **Decided 2026-12-19 (D-48):** agreement with a network-server codec counts as **inferred**, per field; inferred fields feed register readings only after per-field product-owner approval. The example definitions therefore feed no register readings yet.
 - **Approved 2026-12-19:** DF-A2 evidence levels (D-45); **Stage 1a implementation authorized (D-46)**, delivered through pull requests, no production deployment; client view and reconciliation logical design may be drafted (D-47).
-- **Current work:** Stage 1a implementation (PRs) and the client view / reconciliation design draft. Manufacturer documentation still needed for DF-U1/U2/U4/U5.
+- **Approved 2026-12-19 (D-49):** client view and reconciliation design v0.1 (CV-P1..P12); build authorized in CV-P12 order, one PR per step. CV-Q1..Q6 open, built as settings with proposed defaults.
+- **Current work:** client view build, step 1 (clients, sites, measurement points, meter installations). Manufacturer documentation still needed for DF-U1/U2/U4/U5.
 - **Merged:** PR 1 (database). The decoding engine (PR 2) was merged into the PR 1 branch after PR 1 had merged, so it reaches `main` with the intake PR.
 - **Next (proposed):** finish Stage 1a (intake PR); then the client view and reconciliation stage (D-43), whose logical design is drafted for review first. The relational work has covered plan step 1 (domain model).
 
@@ -45,7 +46,7 @@ The product must never feel designed around one supplier's meters.
 - `docs/database/validation-scenarios.md`: scenarios A to E walked through the model.
 - `docs/database/implementation-stages.md`: stages 1a to 1d, Stage 1a acceptance criteria and dependencies.
 - `docs/analysis/sample-payloads-2026-12-18.md`: findings from three real device histories (sample files live in project files, not the repo).
-- `docs/design/client-view-reconciliation-v0.1.md`: client view and reconciliation logical design v0.1 (draft for review, D-47): clients, sites, measurement points, feeds hierarchy, utility figures, usage calculation, meter summary, reconciliation templates and runs. Proposals CV-P1..P12, questions CV-Q1..Q6.
+- `docs/design/client-view-reconciliation-v0.1.md`: client view and reconciliation logical design v0.1 (approved, D-49): clients, sites, measurement points, feeds hierarchy, utility figures, usage calculation, meter summary, reconciliation templates and runs. Proposals CV-P1..P12, questions CV-Q1..Q6.
 - `docs/requirements/operational-requirements-2026-12-19.md`: Sage's operational requirements (users, clients, meter summary, reconciliation), glossary, fit-gap against v0.3.1, open questions.
 - `docs/decoding/decoding-definition-format-v1.0.md`: decoding definition format spec v1.0 (approved 2026-12-19), amended by DF-A1 and DF-A2 (§14, evidence basis), with JSON Schemas (`schema/`), two example supplier definitions (`examples/`), worked decoded outputs (`examples/worked/`) and test vectors (`test-vectors/`). Examples use anonymized "Family A/B" names.
 
@@ -57,6 +58,7 @@ The product must never feel designed around one supplier's meters.
 - `mdms/decoding/`: the generic decoding engine (no supplier code): validation, field operations, selection, decoded output, timestamp normalization, test-vector runs. Notes: `docs/decoding/engine-implementation-notes.md`. Packaged schemas in `mdms/decoding/schema/` must stay identical to `docs/decoding/schema/` (a test checks).
 - `tests/decoding/`: engine tests, no database needed: `pytest -q tests/decoding`. Set `MDMS_SAMPLE_DIR` to a folder with the real sample histories to also decode every sample record locally.
 - `mdms/intake/`: network-server adapters (ChirpStack v3, v4) and the processing worker (resolution, duplicate correlation, decoding, observations). Notes: `docs/database/stage-1a-intake-notes.md`. Tests in `tests/db/test_intake.py`.
+- `db/migrations/0010_clients.sql`: schema `client` (client view step 1): customers (client type is a label), sites, customer_site periods, measurement points, positions, meter installations with uncertainty bounds and database-enforced no-overlap and custody. Notes: `docs/design/client-view-implementation-notes.md`. Tests in `tests/db/test_clients.py`.
 - Never commit the real sample payload files (gateway names and locations); tests use synthetic data.
 
 ## Core principles
