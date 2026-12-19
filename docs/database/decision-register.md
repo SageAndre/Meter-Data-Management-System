@@ -38,6 +38,7 @@ Last updated: 2026-12-18 (v0.3.1 approved; sample payload analysis).
 | D-23 | Stage 1a registers assets without procurement, warehouse, stock or reservation functionality. | v0.3.1 brief §7 |
 | D-24 | Logical approval authorizes only the Stage 1a physical database specification. No migrations, implementation or deployment. | v0.3.1 brief |
 | D-25 | Relational model v0.3.1 is logically approved. | Product owner, 2026-12-18 |
+| D-26 | Decoding Definition Format Specification v1.0 approved, including DF-P1 (frames, fields and outputs live in the immutable decoder version JSON; no `decoder_frame` / `decoder_frame_output` tables in Stage 1a, amending v0.3.1) and the spec's content DF-P2..DF-P6. Authorizes the Stage 1a physical database specification; no engine, SQL or migrations. | Product owner decision card, 2026-12-19 |
 
 ## Proposed (awaiting approval)
 
@@ -69,12 +70,6 @@ Last updated: 2026-12-18 (v0.3.1 approved; sample payload analysis).
 | P-30 | Device clock convention recorded per communication device model, with per-device override. | analysis F6 |
 | TS-P1 | Usage is plotted on the meter's own timestamp (any supplier's meter-time field), converted by the clock convention; if it fails the clock check the reading is flagged and shown on gateway time, marked. Gateway time drives online status and signal quality. | Sage 2026-12-19 (OR-08), refined from samples |
 | P-31 | Integration types per network-server envelope format (`chirpstack_v3`, `chirpstack_v4`). | analysis F1 |
-| DF-P1 | Frames, fields and output mappings live in the immutable decoder version JSON; `decoder_frame` / `decoder_frame_output` are not separate tables in Stage 1a. **Amends approved v0.3.1 table list.** | decoding spec §2 |
-| DF-P2 | Decoding operation catalogue, modifiers and execution limits. | decoding spec §4 |
-| DF-P3 | Decoder selection: equal-weight specificity over six criteria; tenant override above platform; meter-specific above model; ties are `ambiguous_decoder` / `ambiguous_frame`. | decoding spec §3 |
-| DF-P4 | Decoder lifecycle Draft → Tested → Approved → Active → Superseded/Retired; content frozen at Tested; second-person approval. | decoding spec §8 |
-| DF-P5 | Only verified and inferred fields are asserted in test vectors; unverified fields can't feed register readings. | decoding spec §9 |
-| DF-P6 | Decimal values serialized as strings in decoded output. | decoding spec §5 |
 
 ## Deferred
 

@@ -1,6 +1,6 @@
 # MDMS Decoding Definition Format Specification v1.0
 
-Status: **draft for approval**. Specification only: no engine, no SQL, no migrations, no production decoders.
+Status: **approved 2026-12-19 (D-26), including DF-P1**. Specification only: no engine, no SQL, no migrations, no production decoders.
 
 | Deliverable | Where |
 |---|---|

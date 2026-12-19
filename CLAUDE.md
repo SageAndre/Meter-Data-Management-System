@@ -14,8 +14,9 @@ The product must never feel designed around one supplier's meters.
 
 - **Phase:** Foundation / design. No application code yet.
 - **Approved:** Relational model v0.3.1 is logically approved (2026-12-18). This authorizes only the Stage 1a physical database specification. No SQL migrations, implementation or deployment.
-- **Current work:** Decoding Definition Format Specification v1.0 drafted (`docs/decoding/`), awaiting review. Proposals DF-P1..P6 and unresolved DF-U1..U7 are in the decision register. Sample-analysis proposals P-26..P-31 still await confirmation. Operational requirements OR-01..07 (users, client overview, meter summary, reconciliation) recorded 2026-12-19 with gaps G1-G7, awaiting Sage's answers before any model change.
-- **Next (proposed):** after approval of the decoding spec, the Stage 1a physical database specification. The relational work has covered plan step 1 (domain model).
+- **Approved:** Decoding Definition Format Specification v1.0 including DF-P1 (2026-12-19, D-26): decoder frames live in the immutable version JSON, no decoder_frame tables in Stage 1a.
+- **Current work:** Stage 1a physical database specification (spec only; no SQL migrations, implementation or deployment). Unresolved DF-U1..U7 and proposal TS-P1 (timestamps) are in the decision register. Sample-analysis proposals P-26..P-31 still await confirmation. Operational requirements OR-01..07 (users, client overview, meter summary, reconciliation) recorded 2026-12-19 with gaps G1-G7, awaiting Sage's answers before any model change.
+- **Next (proposed):** review of the Stage 1a physical spec. The relational work has covered plan step 1 (domain model).
 
 ## Working rules
 
@@ -37,7 +38,7 @@ The product must never feel designed around one supplier's meters.
 - `docs/database/implementation-stages.md`: stages 1a to 1d, Stage 1a acceptance criteria and dependencies.
 - `docs/analysis/sample-payloads-2026-12-18.md`: findings from three real device histories (sample files live in project files, not the repo).
 - `docs/requirements/operational-requirements-2026-12-19.md`: Sage's operational requirements (users, clients, meter summary, reconciliation), glossary, fit-gap against v0.3.1, open questions.
-- `docs/decoding/decoding-definition-format-v1.0.md`: decoding definition format spec v1.0 (draft), with JSON Schemas (`schema/`), two example supplier definitions (`examples/`), worked decoded outputs (`examples/worked/`) and test vectors (`test-vectors/`). Examples use anonymized "Family A/B" names.
+- `docs/decoding/decoding-definition-format-v1.0.md`: decoding definition format spec v1.0 (approved 2026-12-19), with JSON Schemas (`schema/`), two example supplier definitions (`examples/`), worked decoded outputs (`examples/worked/`) and test vectors (`test-vectors/`). Examples use anonymized "Family A/B" names.
 
 ## Core principles
 
