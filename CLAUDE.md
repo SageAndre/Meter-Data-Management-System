@@ -17,9 +17,11 @@ The product must never feel designed around one supplier's meters.
 - **Approved:** Decoding Definition Format Specification v1.0 including DF-P1 (2026-12-19, D-26): decoder frames live in the immutable version JSON, no decoder_frame tables in Stage 1a.
 - **Approved:** Stage 1a Physical Database Specification v0.2 with all amendments (2026-12-19, D-27), and DF-A1 (D-28): decimals that need rounding are rejected, never rounded. This does not by itself authorize SQL migrations or implementation.
 - **Decided 2026-12-19 (D-29..D-44):** Sage answered all open product questions: duplicates, late messages, serials, ownership, adapters, clock conventions per meter/model (no universal zone), time fallback order, decoder approval, staff-only users, utility figures, online = rolling 24 h, feeds hierarchy, client view as the stage right after 1a, and three distinct evidence levels.
+- **Decided 2026-12-19 (D-48):** agreement with a network-server codec counts as **inferred**, per field; inferred fields feed register readings only after per-field product-owner approval. The example definitions therefore feed no register readings yet.
 - **Approved 2026-12-19:** DF-A2 evidence levels (D-45); **Stage 1a implementation authorized (D-46)**, delivered through pull requests, no production deployment; client view and reconciliation logical design may be drafted (D-47).
 - **Current work:** Stage 1a implementation (PRs) and the client view / reconciliation design draft. Manufacturer documentation still needed for DF-U1/U2/U4/U5.
-- **Next (proposed):** Stage 1a implementation once Sage authorizes it; then the client view and reconciliation stage (D-43), whose logical design is drafted for review first. The relational work has covered plan step 1 (domain model).
+- **Merged:** PR 1 (database). The decoding engine (PR 2) was merged into the PR 1 branch after PR 1 had merged, so it reaches `main` with the intake PR.
+- **Next (proposed):** finish Stage 1a (intake PR); then the client view and reconciliation stage (D-43), whose logical design is drafted for review first. The relational work has covered plan step 1 (domain model).
 
 ## Working rules
 
@@ -53,6 +55,7 @@ The product must never feel designed around one supplier's meters.
 - `docs/database/stage-1a-implementation-notes.md`: where the implementation is stricter than or refines the approved spec.
 - `mdms/decoding/`: the generic decoding engine (no supplier code): validation, field operations, selection, decoded output, timestamp normalization, test-vector runs. Notes: `docs/decoding/engine-implementation-notes.md`. Packaged schemas in `mdms/decoding/schema/` must stay identical to `docs/decoding/schema/` (a test checks).
 - `tests/decoding/`: engine tests, no database needed: `pytest -q tests/decoding`. Set `MDMS_SAMPLE_DIR` to a folder with the real sample histories to also decode every sample record locally.
+- `mdms/intake/`: network-server adapters (ChirpStack v3, v4) and the processing worker (resolution, duplicate correlation, decoding, observations). Notes: `docs/database/stage-1a-intake-notes.md`. Tests in `tests/db/test_intake.py`.
 - Never commit the real sample payload files (gateway names and locations); tests use synthetic data.
 
 ## Core principles
