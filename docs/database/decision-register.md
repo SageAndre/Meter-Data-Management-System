@@ -41,6 +41,22 @@ Last updated: 2026-12-18 (v0.3.1 approved; sample payload analysis).
 | D-26 | Decoding Definition Format Specification v1.0 approved, including DF-P1 (frames, fields and outputs live in the immutable decoder version JSON; no `decoder_frame` / `decoder_frame_output` tables in Stage 1a, amending v0.3.1) and the spec's content DF-P2..DF-P6. Authorizes the Stage 1a physical database specification; no engine, SQL or migrations. | Product owner decision card, 2026-12-19 |
 | D-27 | Stage 1a Physical Database Specification v0.2 approved, including all amendments in the v0.2 amendment register (C-01..C-04, S-01..S-05 with S-02 r2 and S-04 r2, R-01..R-10 with R-02 r2) and PS-P1..PS-P6 as amended. Does not by itself authorize SQL migrations, implementation or deployment. | Product owner, 2026-12-19 ("I approve of this") |
 | D-28 | DF-A1: amends decoding spec v1.0 §4.3. A decimal result that would need rounding, or falls outside 19 integer / 9 fractional digits, is rejected (presence invalid, exact string kept in evidence), never rounded. | Product owner, 2026-12-19 (approval of v0.2 §14) |
+| D-29 | Duplicate receptions (answers U-01): identical packets within 60 s with matching meter identity, frame counter (same epoch) and payload are duplicate receptions. All arrivals and gateway receptions are kept; nothing is deleted. | Product owner answers, 2026-12-19 (Q1) |
+| D-30 | Probable duplicates (answers U-09): kept and flagged; uncertain evidence is never silently discarded or suppressed. | Product owner answers, 2026-12-19 (Q2) |
+| D-31 | Late messages (answers U-06): default max delivery delay 2 h, configurable per network, held in a versioned policy so past decisions stay explainable. | Product owner answers, 2026-12-19 (Q3) |
+| D-32 | Serial normalization (answers U-08): trim surrounding spaces, remove permitted formatting spaces, upper-case, keep leading zeros; remove other characters only where the model's serial format explicitly allows. | Product owner answers, 2026-12-19 (Q4) |
+| D-33 | Registration (answers U-07): operating organization (custody) required; legal owner optional; operator and owner are distinct, and a change of operator implies no change of ownership. | Product owner answers, 2026-12-19 (Q5) |
+| D-34 | Network-server adapters (answers U-11): a separate adapter per network-server envelope format (e.g. ChirpStack v3, v4); network-specific parsing stays out of core ingestion and the decoding engine. | Product owner answers, 2026-12-19 (Q6) |
+| D-35 | Clock conventions (answers DF-U3): **no universal assumption.** Conventions are established per meter or model (UTC, local, other); unknown clocks stay `unknown_unverified` until verified. Africa/Gaborone is the default display/reporting zone for Botswana organizations only. | Product owner answers, 2026-12-19 (Q7) |
+| D-36 | Clock check (answers DF-U7): initial configurable deviation threshold 48 h, comparing meter time (after its convention) with a trusted reference. | Product owner answers, 2026-12-19 (Q8) |
+| D-37 | Time placement (approves TS-P1 with refinement): valid meter time first; if invalid or beyond policy, gateway time; if unavailable, trustworthy network time; otherwise received time with an uncertainty flag. Every fallback is marked; never a silent substitution. | Product owner answers, 2026-12-19 (Q9) |
+| D-38 | Decoder approval (answers DF-U6): a user with decoder-approver permission, not the author, approves, referencing a passing test run. | Product owner answers, 2026-12-19 (Q10) |
+| D-39 | Users (answers OR-Q1): staff only for now; authorization designed so client accounts can be added later without restructuring tenancy. | Product owner answers, 2026-12-19 (Q11) |
+| D-40 | Utility meter figures (answers OR-Q2): three sources: utility bill (primary for reconciliation: reading, billing period, meter identifier, units, bill reference), manual reading (value, date/time, source), photograph (supporting evidence; OCR may suggest, a person verifies). Original document, entered value, recorder, time and corrections all kept. | Product owner answers, 2026-12-19 (Q12) |
+| D-41 | Online status and meter summary (answers OR-Q3): online = reported within a rolling 24 h; summary shows today's and month-to-date usage with calendar boundaries in the organization's time zone. | Product owner answers, 2026-12-19 (Q13, Q14) |
+| D-42 | Metering hierarchy (answers OR-Q5): record which meter feeds which, any depth, effective-dated, with flow direction and history; circular relationships prevented unless a documented physical arrangement requires one. | Product owner answers, 2026-12-19 (Q15) |
+| D-43 | Stage order (answers OR-Q4): client view and reconciliation are a distinct stage immediately after Stage 1a, built on Stage 1a's registration, ingestion, resolution, decoding and reading evidence. | Product owner answers, 2026-12-19 (Q16) |
+| D-44 | Evidence levels: what the manufacturer documents, what is inferred from observed packets, and what is experimentally verified are distinct and never interchangeable. No manufacturer-specific definitions are invented. | Product owner answers, 2026-12-19 |
 
 ## Proposed (awaiting approval)
 
@@ -65,13 +81,7 @@ Last updated: 2026-12-18 (v0.3.1 approved; sample payload analysis).
 | P-23 | Derived tables partitioned by `recorded_at`; evidence tables by `received_at`. | Model §11 |
 | P-24 | Firmware history (`communication_device_firmware`) for reproducible decoder selection. | Model §4C |
 | P-25 | Stage plan 1a to 1d with the 1a acceptance criteria. | implementation-stages.md |
-| P-26 | U-01 answer from samples: confirmed-uplink profiles, same device + frame counter + epoch + payload within 60 s = confirmed device retransmission. | analysis F4 |
-| P-27 | U-06 answer: starting `max_delivery_delay` 2 h for ChirpStack integrations. | analysis F7 |
-| P-28 | U-08 answer: trim and upper-case serials, keep leading zeros; in-payload meter address is its own namespace. | analysis F8 |
-| P-29 | U-09 answer: probable correlations don't suppress readings for the sample profiles. | analysis F10 |
 | P-30 | Device clock convention recorded per communication device model, with per-device override. | analysis F6 |
-| TS-P1 | Usage is plotted on the meter's own timestamp (any supplier's meter-time field), converted by the clock convention; if it fails the clock check the reading is flagged and shown on gateway time, marked. Gateway time drives online status and signal quality. | Sage 2026-12-19 (OR-08), refined from samples |
-| P-31 | Integration types per network-server envelope format (`chirpstack_v3`, `chirpstack_v4`). | analysis F1 |
 
 ## Deferred
 
@@ -101,26 +111,27 @@ Last updated: 2026-12-18 (v0.3.1 approved; sample payload analysis).
 
 | ID | Question | Needed before | Evidence or decision needed | Working assumption |
 |---|---|---|---|---|
-| U-01 | Exact definition of the agreed 60-second rule: which profiles, which fields must match, and does it give `confirmed` or `probable`? | Stage 1a | The source review document, plus sample payloads showing real retransmissions per vendor | Same device, identical payload, ≤ 60 s apart → `probable` device retransmission, only for enabled profiles |
 | U-02 | Default late-message policy in transfers | Stage 1d | Commercial decision; contract templates with customers | `handover_to_previous`, `history_sharing = none` |
 | U-03 | Who may authorize and approve estimates; must they differ from the requester? | Stage 1c | Customer billing governance and regulator rules | Separate roles; requester can't approve |
 | U-04 | Monthly period boundary: calendar month or configurable read day | Stage 1c | Customers' billing cycles | Tenant local calendar month |
 | U-05 | Do rejected delivery items get a registry meter? | Stage 1b | Procurement process | Yes, so the rejection traces to a serial |
-| U-06 | Starting `max_delivery_delay` per integration type | Stage 1a | Measured delivery delays from sample data and network server replay behaviour | Policy parameter, set from samples |
-| U-07 | Is legal ownership required at registration, or only custody? | Stage 1a | Business decision on what a customer must provide when meters are registered | Custody required; ownership recorded when known |
-| U-08 | Which serial normalization rules apply per manufacturer | Stage 1a | Serial formats from the sample meters' labels and delivery files | Trim and upper-case; keep leading zeros |
-| U-09 | May `probable` correlations suppress readings for some profiles? | Stage 1a | Vendor behaviour in sample payloads | Only where a profile policy says so |
 | U-10 | Is a platform signature on sealed envelopes needed, or is a content hash enough? | Stage 1d | Legal or contractual requirement for evidence | Hash plus signature |
-| U-11 | Is code per network-server envelope format (ChirpStack v3, v4, TTS) acceptable, given decoding of meter payloads stays data-driven? | Stage 1a | Product owner decision | Yes: envelope formats are network infrastructure, not meter suppliers |
 | DF-U1 | Units for Family A totalisers, credit, hourly values and Family B flows/totals | Before unit-bearing readings | Manufacturer documentation or reference-meter comparison | Unknown; values kept unitless |
 | DF-U2 | Meaning of Family A `daily_delta_b`, fPort 60 vs 61, packed counters | Before those fields feed readings | Manufacturer documentation | Unverified |
-| DF-U3 | Device clock convention: local time UTC+2 as `fixed_offset +02:00` or `named_zone Africa/Gaborone` | Stage 1a | Product owner decision; manufacturer/installer confirmation | `fixed_offset +02:00`, basis inferred |
 | DF-U4 | Which hours Family A fPort 59 values cover | Before interval readings | Manufacturer documentation | Intervals unanchored |
 | DF-U5 | Family B check-byte algorithm | Before checksum enforcement | Manufacturer documentation | Kept as unverified bytes |
-| DF-U6 | Roles that may approve decoder versions and tenant overrides | Stage 1a | Product owner decision | Separate approver role |
-| DF-U7 | Clock-validity threshold | Stage 1a | Policy decision | 48 h (example only) |
-| OR-Q1 | Do clients log in to see their own meters (customer-scoped access)? | Stage 1a roles | Product owner decision | Staff only |
-| OR-Q2 | Source of utility supply-meter figures (bill, manual read, telemetry) and how to model them | Reconciliation | Product owner; sample utility bill | Unknown |
-| OR-Q3 | "Online" rule (local calendar day vs last 24 h), signal display rule, usage period on meter summary | Client view | Product owner decision | Unknown |
-| OR-Q4 | Move client view and reconciliation earlier in the stage plan? | Stage plan | Product owner decision | Unchanged |
-| OR-Q5 | Generic any-depth "feeds" tree between measurement points (any client type) vs DMA as the basis for reconciliation | Reconciliation | Product owner decision | Unknown |
+
+## Open items by stage (2026-12-19)
+
+| Stage | Still open | What answers it |
+|---|---|---|
+| **Stage 1a** (registration, ingestion, resolution, decoding, readings) | None of the product-owner decisions. **DF-A2** (below) needs approval. | — |
+| Stage 1a go-live data | DF-U1 units, DF-U2 field meanings, DF-U4 fPort 59 hours, DF-U5 check byte; clock conventions per model (D-35) | Manufacturer documentation, or field verification. Until then the affected fields stay unverified and don't feed readings. |
+| **Client view and reconciliation stage** (D-43) | Its logical design: which parts of 1b/1c it pulls forward (sites, measurement points, installations, customers), the feeds relation (D-42), utility figures (D-40), online and summary rules (D-41) | A logical design draft for that stage, for review |
+| Stage 1b | U-05 rejected delivery items | Procurement process |
+| Stage 1c | U-03 estimate approval roles, U-04 period boundary | Billing governance |
+| Stage 1d | U-02 late-message policy in transfers, U-10 envelope signature | Commercial and legal |
+
+| ID | Proposal (awaiting approval) | Why |
+|---|---|---|
+| DF-A2 | Amend decoding spec v1.0: replace the single field `verification` (verified / inferred / unverified) with a separate **evidence basis**: `documented` (manufacturer document, cited), `inferred` (from observed packets), `experimentally_verified` (matched against an independent reference on real payloads), `unverified`. A field can carry more than one basis with citations. Only `documented` or `experimentally_verified` fields may feed register readings; `inferred` needs explicit approval per field. | D-44: the current enum mixes "verified against the network server's codec" with documentation. In the examples, today's `verified` means experimentally verified against codec output; nothing is `documented` yet. |

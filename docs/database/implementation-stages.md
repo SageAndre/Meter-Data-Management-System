@@ -39,7 +39,15 @@ The whole of [relational-model.md](relational-model.md) is design scope. Impleme
 
 **Must not depend on:** meter_delivery, meter_delivery_item, stock_location, inventory_movement, meter_status_history, site, measurement_point, meter_position, meter_installation, reading_attribution, service points, customers, consumption periods, estimates, releases, meter_ownership (optional), meter_transfer, data_access_grant, evidence_share, network graph. In 1a readings tie to the meter and register only; attribution to places starts in 1b.
 
-**Decisions needed first:** U-01, U-06, U-07, U-08, U-09.
+**Decisions needed first:** answered 2026-12-19 (D-29..D-38).
+
+## Next stage after 1a: Client view and reconciliation (D-43)
+
+Ordered immediately after Stage 1a. It is a distinct stage, built on 1a's evidence. Its content comes from:
+- operational requirements OR-02..OR-08;
+- decisions D-39..D-42: staff users, utility figures from bill / manual / photo, rolling 24 h online status, today and month-to-date usage, and the any-depth feeds hierarchy.
+
+It needs parts of 1b and 1c (sites, measurement points, installations, customers). **Re-sequencing 1b to 1d around it is a proposal still to be drafted and approved.**
 
 ## Stage 1b: Assets and deployment
 

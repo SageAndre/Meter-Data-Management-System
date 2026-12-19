@@ -16,8 +16,9 @@ The product must never feel designed around one supplier's meters.
 - **Approved:** Relational model v0.3.1 is logically approved (2026-12-18). This authorizes only the Stage 1a physical database specification. No SQL migrations, implementation or deployment.
 - **Approved:** Decoding Definition Format Specification v1.0 including DF-P1 (2026-12-19, D-26): decoder frames live in the immutable version JSON, no decoder_frame tables in Stage 1a.
 - **Approved:** Stage 1a Physical Database Specification v0.2 with all amendments (2026-12-19, D-27), and DF-A1 (D-28): decimals that need rounding are rejected, never rounded. This does not by itself authorize SQL migrations or implementation.
-- **Current work:** none in progress; awaiting Sage's direction on the next step (Phase 1 / Stage 1a implementation needs explicit authorization). Unresolved DF-U1..U7 and proposal TS-P1 (timestamps) are in the decision register. Sample-analysis proposals P-26..P-31 still await confirmation. Operational requirements OR-01..07 (users, client overview, meter summary, reconciliation) recorded 2026-12-19 with gaps G1-G7, awaiting Sage's answers before any model change.
-- **Next (proposed):** with plan steps 1 to 3 approved, Stage 1a implementation (migrations, decoding engine, ingestion), once Sage authorizes it. The relational work has covered plan step 1 (domain model).
+- **Decided 2026-12-19 (D-29..D-44):** Sage answered all open product questions: duplicates, late messages, serials, ownership, adapters, clock conventions per meter/model (no universal zone), time fallback order, decoder approval, staff-only users, utility figures, online = rolling 24 h, feeds hierarchy, client view as the stage right after 1a, and three distinct evidence levels.
+- **Current work:** none in progress. Open: DF-A2 (evidence levels in the decoding spec) awaiting approval; manufacturer documentation needed for DF-U1/U2/U4/U5. Stage 1a implementation needs explicit authorization. See the decision register's 'Open items by stage'.
+- **Next (proposed):** Stage 1a implementation once Sage authorizes it; then the client view and reconciliation stage (D-43), whose logical design is drafted for review first. The relational work has covered plan step 1 (domain model).
 
 ## Working rules
 
@@ -59,6 +60,8 @@ The product must never feel designed around one supplier's meters.
 | Extensibility | New manufacturers are supported without redesigning the core |
 
 **Rule (Sage, 2026-12-19):** the MDMS is not designed around any one client type either. Clients may be schools, industrial sites, warehouses, residential estates or anything else; client type is data, and metering layouts (utility → bulk → zones → houses) can have any depth.
+
+**Rule (Sage, 2026-12-19, D-44):** manufacturer-documented, inferred-from-packets and experimentally verified knowledge are distinct evidence levels and never interchangeable. Never invent manufacturer definitions.
 
 **Rule:** the MDMS never uses a manufacturer's payload format as its internal data model. Everything is translated into a common representation.
 
