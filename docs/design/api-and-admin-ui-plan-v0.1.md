@@ -1,6 +1,6 @@
 # API and Admin Screens: Plan v0.1
 
-Status: **draft for review**. Plan only: no code until approved. Chosen by the product owner on 2026-12-19 as the next stage ("API and admin screens"). Proposals are numbered UI-P1.., questions UI-Q1...
+Status: **v0.1 merged 2026-12-19; questions UI-Q1..Q6 answered by the product owner the same day (D-51..D-56, §10)**. Building starts on the product owner's go-ahead. Chosen by the product owner on 2026-12-19 as the next stage ("API and admin screens"). Proposals are numbered UI-P1.., questions UI-Q1...
 
 ## 1. Purpose
 
@@ -101,3 +101,16 @@ Client portal logins (CV-P11 later), billing and prepaid, alerts and notificatio
 | UI-Q4 | Languages: English only for now? |
 | UI-Q5 | Is a branded look needed now (logo, colours), or plain until later? |
 | UI-Q6 | Should the build start with the client screens (A5) before the decoder workbench (A4), if operations staff are the first users? |
+
+## 10. Answers (product owner, 2026-12-19)
+
+| ID | Answer | Effect on the plan |
+|---|---|---|
+| UI-Q1 (D-51) | OIDC, preferably Microsoft Entra ID if staff accounts are managed through Microsoft 365. No application-managed passwords. | Sign-in is generic OIDC with Entra ID as the first configured provider; any OIDC provider can be configured instead, so the open Microsoft 365 check does not block. No password storage anywhere. Local development uses Keycloak in Docker. |
+| UI-Q2 (D-52) | The network server used by the first deployment; its exact product and version are to be confirmed before the adapter is finalized. | The webhook accepts the existing ChirpStack v3 and v4 adapters now. The first deployment's adapter is confirmed (or added) once product and version are known. |
+| UI-Q3 (D-53) | Private S3-compatible object storage. PostgreSQL stores metadata, references and hashes, not the image binaries. | Matches `client.utility_document` (storage key + SHA-256). Uploads go to a private bucket through the API; files are served through short-lived signed URLs after a permission check. MinIO locally. |
+| UI-Q4 (D-54) | English only for the initial release, localization kept possible architecturally. | All screen text goes through a message catalog from the start; dates, numbers and units are formatted through one locale layer. Only English is shipped. |
+| UI-Q5 (D-55) | Plain professional interface initially, with reusable design tokens and components so branding can come later. | A small token set (colour, type, spacing) and shared components; no hard-coded colours in screens. |
+| UI-Q6 (D-56) | Staff workflow and decoder visibility first; client installation, summaries and reconciliation follow as part of the same end-to-end workflow. Customer portal and client accounts stay deferred. | The build order in §7 stands: sign-in, meters and message explorer, decoder workbench, then clients, layouts and installations, utility figures and reconciliation. |
+
+**Acceptance target (unchanged, confirmed):** an end-to-end staff workflow on screen: register a meter, receive and decode its data, install it at a client, see its readings in the summary and finalize a reconciliation.

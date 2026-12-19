@@ -7,7 +7,7 @@ Status meanings:
 - **Rejected:** considered and replaced; kept so the reasoning isn't lost.
 - **Unresolved:** needs evidence or a stakeholder decision, named below.
 
-Last updated: 2026-12-19 (D-26..D-50; D-08 and D-29 clarified).
+Last updated: 2026-12-19 (D-26..D-56; D-08 and D-29 clarified).
 
 This register is the authoritative record of product-owner decisions. Recommendations from discussion are not decisions until recorded here as approved.
 
@@ -65,6 +65,12 @@ This register is the authoritative record of product-owner decisions. Recommenda
 | D-48 | Network-server codec agreement is classified as **inferred**, not experimentally verified (amends DF-A2). It establishes implementation agreement only; both decoders could share a wrong assumption. Evidence is classified per field. Inferred fields feed register readings only after product-owner approval per field. Experimental verification needs independent evidence (reference meter, controlled testing, or another independently established measurement). Codec agreement never implies manufacturer documentation. | Product owner, 2026-12-19 ("I agree with your recommendation: Option 1 — Inferred") |
 | D-49 | Client view and reconciliation logical design v0.1 approved, proposals CV-P1..CV-P12, and its build authorized in the CV-P12 order through pull requests. Questions CV-Q1..CV-Q6 stay open; until answered they are built as organization settings with the proposed defaults (see U-CV below). | Product owner, 2026-12-19 ("Approved, continue") |
 | D-50 | A usage or reconciliation value with no finite decimal (e.g. after interpolation, or a percentage) is kept as an exact fraction `n/d` and flagged `inexact_decimal`, never rounded. Usage `minimum_coverage` defaults to 0.9 (below it, usage is `partial`). | Product owner, 2026-12-19 ("Approved and merged" on PR 8, in reply to the message asking about both choices) |
+| D-51 | Staff sign in with OIDC, preferably Microsoft Entra ID if staff accounts are in Microsoft 365. No application-managed passwords. | Product owner, 2026-12-19 (UI-Q1) |
+| D-52 | The first network integration is the network server used by the first deployment; its product and version are confirmed before its adapter is finalized. | Product owner, 2026-12-19 (UI-Q2) |
+| D-53 | Bill photographs and documents live in private S3-compatible object storage; PostgreSQL keeps metadata, references and hashes only. | Product owner, 2026-12-19 (UI-Q3) |
+| D-54 | English only for the initial release; localization stays architecturally possible. | Product owner, 2026-12-19 (UI-Q4) |
+| D-55 | Plain professional interface first, built on reusable design tokens and components so branding can be added later. | Product owner, 2026-12-19 (UI-Q5) |
+| D-56 | Screen order: staff workflow and decoder visibility first, then client installation, summaries and reconciliation in the same end-to-end workflow. Customer portal and client accounts deferred. Acceptance target: the end-to-end staff workflow. | Product owner, 2026-12-19 (UI-Q6) |
 
 ## Proposed (awaiting approval)
 
