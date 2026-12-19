@@ -151,8 +151,10 @@ def test_policy_defaults_and_organization_override(world):
         pid = c.execute("INSERT INTO catalog.policy (organization_id, policy_type, code) VALUES (%s,'usage','default') "
                         "RETURNING id", (world.a.org_id,)).fetchone()["id"]
         c.execute("INSERT INTO catalog.policy_version (policy_id, version, parameters, valid_during, status) "
-                  "VALUES (%s,1,'{\"missing_uplink_tolerance\": \"PT2H\"}',tstzrange('2026-01-01',NULL),'active')", (pid,))
-        p = c.execute("SELECT client.policy_parameters('usage') AS p").fetchone()["p"]
+                  "VALUES (%s,1,'{\"missing_uplink_tolerance\": \"PT2H\"}',tstzrange('2030-01-01',NULL),'active')", (pid,))
+        # Future-dated so other tests keep the platform defaults; versions apply by time.
+        assert c.execute("SELECT client.policy_parameters('usage') AS p").fetchone()["p"]["missing_uplink_tolerance"] == "PT26H"
+        p = c.execute("SELECT client.policy_parameters('usage', '2030-06-01') AS p").fetchone()["p"]
         assert p["missing_uplink_tolerance"] == "PT2H" and p["include_suspect"] is True
     with as_app(world, world.b.tokens["admin"]) as c:
         assert c.execute("SELECT client.policy_parameters('usage') AS p").fetchone()["p"]["missing_uplink_tolerance"] == "PT26H"
