@@ -65,6 +65,7 @@ The product must never feel designed around one supplier's meters.
 - `mdms/client/usage.py` and `db/migrations/0013_units.sql`: usage for a measurement point over a period (exact fractions, segments per installation, nearest/interpolated/open boundaries, rollover, exact unit factors, coverage and status), and the meter summary with usage today and month to date. Tests in `tests/db/test_usage.py` and `tests/decoding/test_usage_rules.py`.
 - `db/migrations/0014_utility_figures.sql` and `mdms/client/utility.py`: utility documents, figures (author from session, second-person verification, corrections supersede), OCR suggestions kept apart, and usage from figures. Tests in `tests/db/test_utility_figures.py`.
 - `db/migrations/0015_reconciliation.sql` and `mdms/client/reconciliation.py`: versioned reconciliation templates, runs with stored inputs and evidence, exact totals, tolerance assessment, finalize rules (CV-P4, CV-Q6) and supersession. Tests in `tests/db/test_reconciliation.py`.
+- `mdms/api/`: the HTTP API (FastAPI), thin over the database: per-request verified session as `mdms_app`, database refusal codes passed to clients, refuses privileged login roles. Run `uvicorn mdms.api.app:create_app --factory` with `MDMS_DATABASE_URL`. Notes: `docs/design/api-implementation-notes.md`. Tests in `tests/api/` (need PostgreSQL 18 like `tests/db/`).
 - Never commit the real sample payload files (gateway names and locations); tests use synthetic data.
 
 ## Core principles
