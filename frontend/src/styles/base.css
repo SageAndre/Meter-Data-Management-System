@@ -1,0 +1,57 @@
+*, *::before, *::after { box-sizing: border-box; }
+html, body, #root { height: 100%; }
+body {
+  margin: 0; font-family: var(--font-family); font-size: var(--font-size-md); line-height: var(--line-height);
+  color: var(--color-text); background: var(--color-bg);
+}
+h1 { font-size: var(--font-size-xl); margin: 0 0 var(--space-4); }
+h2 { font-size: var(--font-size-lg); margin: var(--space-6) 0 var(--space-3); }
+a { color: var(--color-primary); }
+:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+code, .mono { font-family: var(--font-mono); font-size: var(--font-size-sm); }
+
+.btn {
+  display: inline-flex; align-items: center; gap: var(--space-2); cursor: pointer;
+  padding: var(--space-2) var(--space-4); border-radius: var(--radius-sm); border: 1px solid var(--color-border);
+  background: var(--color-surface); color: var(--color-text); font: inherit; text-decoration: none;
+}
+.btn:hover { border-color: var(--color-text-muted); }
+.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.btn-primary { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-primary-text); }
+.btn-primary:hover { background: var(--color-primary-hover); }
+.btn-danger { color: var(--color-danger); }
+
+.field { display: flex; flex-direction: column; gap: var(--space-1); margin-bottom: var(--space-4); }
+.field label { font-weight: var(--font-weight-strong); font-size: var(--font-size-sm); }
+.field input, .field select {
+  font: inherit; padding: var(--space-2) var(--space-3); border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm); background: var(--color-surface); color: var(--color-text);
+}
+.field .hint { color: var(--color-text-muted); font-size: var(--font-size-sm); }
+
+.notice { padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); margin-bottom: var(--space-4); }
+.notice-error { background: var(--color-danger-bg); color: var(--color-danger); }
+.notice-warning { background: var(--color-warning-bg); color: var(--color-warning); }
+.notice-success { background: var(--color-success-bg); color: var(--color-success); }
+.notice-info { background: var(--color-surface); border: 1px solid var(--color-border); }
+
+.card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card); padding: var(--space-6); }
+
+table.data { width: 100%; border-collapse: collapse; background: var(--color-surface); }
+table.data th, table.data td { text-align: left; padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--color-border); vertical-align: top; }
+table.data th { font-size: var(--font-size-sm); color: var(--color-text-muted); font-weight: var(--font-weight-strong); }
+
+.shell { display: grid; grid-template-columns: var(--nav-width) 1fr; min-height: 100%; }
+.shell nav { background: var(--color-surface); border-right: 1px solid var(--color-border); padding: var(--space-4); }
+.shell nav .brand { font-weight: var(--font-weight-strong); margin-bottom: var(--space-6); }
+.shell nav a, .shell nav span.soon { display: block; padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm); text-decoration: none; color: var(--color-text); }
+.shell nav a.active { background: var(--color-bg); font-weight: var(--font-weight-strong); }
+.shell nav span.soon { color: var(--color-text-muted); }
+.shell main { padding: var(--space-8); max-width: 72rem; }
+.topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-6); color: var(--color-text-muted); font-size: var(--font-size-sm); }
+.centered { min-height: 100%; display: flex; align-items: center; justify-content: center; padding: var(--space-6); }
+.centered .card { width: 100%; max-width: 26rem; }
+.muted { color: var(--color-text-muted); }
+.row { display: flex; gap: var(--space-3); align-items: center; flex-wrap: wrap; }
+.tag { display: inline-block; padding: 0 var(--space-2); border-radius: var(--radius-sm); background: var(--color-bg); border: 1px solid var(--color-border); font-size: var(--font-size-sm); margin-right: var(--space-1); }
