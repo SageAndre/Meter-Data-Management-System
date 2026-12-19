@@ -13,11 +13,14 @@ from cryptography.hazmat.primitives.asymmetric import rsa
 
 ISSUER = "https://idp.example.test/tenant-1/v2.0"
 CLIENT_ID = "mdms-test-client"
+AUTHORITY = "https://idp.example.test"           # multi-tenant mode: Entra-style /organizations/v2.0
 
 
 class FakeIdP:
-    def __init__(self, issuer: str = ISSUER, client_id: str = CLIENT_ID):
-        self.issuer, self.client_id = issuer, client_id
+    def __init__(self, issuer: str = ISSUER, client_id: str = CLIENT_ID, multi_tenant: bool = False):
+        self.multi_tenant = multi_tenant
+        self.issuer = f"{AUTHORITY}/{{tenantid}}/v2.0" if multi_tenant else issuer
+        self.client_id = client_id
         self.key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
         self.kid = "k1"
         self.codes: dict[str, dict] = {}       # code -> claims to issue
@@ -34,7 +37,8 @@ class FakeIdP:
 
     def id_token(self, claims: dict, key=None, kid: str | None = None, alg: str = "RS256") -> str:
         now = int(time.time())
-        body = {"iss": self.issuer, "aud": self.client_id, "iat": now, "exp": now + 300, **claims}
+        iss = self.issuer.replace("{tenantid}", claims.get("tid", "missing")) if self.multi_tenant else self.issuer
+        body = {"iss": iss, "aud": self.client_id, "iat": now, "exp": now + 300, **claims}
         return jwt.encode(body, key or self.key, algorithm=alg, headers={"kid": kid or self.kid})
 
     # -- the provider's endpoints ------------------------------------------------------------------

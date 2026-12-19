@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import uuid
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
 from mdms.api.deps import tenant_tx
@@ -58,12 +58,16 @@ class Invite(BaseModel):
 
 
 @router.post("/users", status_code=201)
-def invite(body: Invite, request: Request, conn=Depends(tenant_tx)) -> dict:
+def invite(body: Invite, conn=Depends(tenant_tx)) -> dict:
     """Invite a staff user (D-39). They are bound to their identity on first sign-in."""
-    oidc = request.app.state.settings.oidc
-    provider = body.identity_provider or (oidc.provider if oidc else None)
+    provider = body.identity_provider
     if not provider:
-        raise HTTPException(status_code=422, detail="identity_provider_required")
+        # Default: the organization's only active provider (typically its Entra tenant).
+        keys = [r["provider_key"] for r in conn.execute(
+            "SELECT provider_key FROM tenancy.organization_identity_provider WHERE status = 'active'")]
+        if len(keys) != 1:
+            raise HTTPException(status_code=422, detail="identity_provider_required")
+        provider = keys[0]
     uid = conn.execute("SELECT tenancy.invite_user(%s, %s, %s, %s) AS u",
                        (body.email.strip(), body.display_name.strip(), provider, body.roles)).fetchone()["u"]
     return {"id": str(uid), "status": "invited"}
@@ -88,3 +92,39 @@ def end_membership(user_id: uuid.UUID, body: EndMembership, conn=Depends(tenant_
     """Remove the user from this organization. Their sessions here end in the same transaction."""
     conn.execute("SELECT tenancy.end_membership(%s, %s)", (user_id, body.reason))
     return {"id": str(user_id), "status": "ended"}
+
+
+# -- identity providers the organization trusts (A2-P5) -----------------------------------------------
+
+@router.get("/organization/identity-providers")
+def list_identity_providers(conn=Depends(tenant_tx)) -> dict:
+    rows = conn.execute("SELECT id, provider_key, protocol, issuer, display_name, status, created_at "
+                        "FROM tenancy.organization_identity_provider ORDER BY created_at, id").fetchall()
+    return {"identity_providers": [{**{k: r[k] for k in ("provider_key", "protocol", "issuer", "display_name", "status")},
+                                    "id": str(r["id"]), "created_at": r["created_at"].isoformat()} for r in rows]}
+
+
+class NewIdentityProvider(BaseModel):
+    protocol: str = Field(pattern="^(entra|oidc)$")
+    tenant_id: str | None = None          # Entra: the customer's directory (tenant) id
+    provider_key: str | None = None       # oidc: the key users of this provider are stored under
+    issuer: str | None = None             # oidc: the provider's exact issuer
+    display_name: str = Field(min_length=1, max_length=200)
+
+
+@router.post("/organization/identity-providers", status_code=201)
+def add_identity_provider(body: NewIdentityProvider, conn=Depends(tenant_tx)) -> dict:
+    """Connect a customer's Microsoft Entra tenant (or another OIDC provider) to this organization."""
+    key = body.tenant_id if body.protocol == "entra" else body.provider_key
+    if not key:
+        raise HTTPException(status_code=422, detail="tenant_id_required" if body.protocol == "entra" else "provider_key_required")
+    pid = conn.execute("SELECT tenancy.add_identity_provider(%s, %s, %s, %s) AS id",
+                       (body.protocol, key.strip(), body.issuer, body.display_name.strip())).fetchone()["id"]
+    return {"id": str(pid), "status": "active"}
+
+
+@router.post("/organization/identity-providers/{provider_id}/disable")
+def disable_identity_provider(provider_id: uuid.UUID, body: EndMembership, conn=Depends(tenant_tx)) -> dict:
+    """Stop trusting a provider. Sessions it opened in this organization end in the same transaction."""
+    conn.execute("SELECT tenancy.disable_identity_provider(%s, %s)", (provider_id, body.reason))
+    return {"id": str(provider_id), "status": "disabled"}

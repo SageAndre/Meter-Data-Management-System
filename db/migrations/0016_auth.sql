@@ -1,4 +1,4 @@
--- Sign-in and user administration (API plan step A2, UI-P2, D-51).
+-- Sign-in, per-organization identity providers and user administration (API plan step A2, UI-P2, D-51).
 --
 -- 1. Identity resolution for the sign-in service (mdms_auth): an OIDC identity (provider, subject) maps
 --    to an app_user. An invited user is bound to their subject on first sign-in, by email, only when the
@@ -11,6 +11,125 @@
 CREATE UNIQUE INDEX app_user_provider_email ON tenancy.app_user (identity_provider, lower(email));
 
 -- ---------------------------------------------------------------------------
+-- Identity providers an organization trusts (A2-P5). Each customer connects its own provider, typically
+-- its Microsoft Entra tenant (provider key 'entra:<tenant id>'). An organization admits only identities
+-- from providers it registered: no session can be opened there with any other identity.
+-- ---------------------------------------------------------------------------
+CREATE TABLE tenancy.organization_identity_provider (
+  id uuid PRIMARY KEY DEFAULT uuidv7(),
+  organization_id uuid NOT NULL REFERENCES tenancy.organization(id),
+  provider_key text NOT NULL CHECK (provider_key ~ '^[a-z][a-z0-9_-]{1,31}(:[A-Za-z0-9._-]{1,128})?$'),
+  protocol text NOT NULL CHECK (protocol IN ('entra','oidc')),
+  issuer text NOT NULL,
+  display_name text NOT NULL,
+  status text NOT NULL DEFAULT 'active' CHECK (status IN ('active','disabled')),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  created_by uuid NULL REFERENCES tenancy.app_user(id),
+  UNIQUE (organization_id, provider_key),
+  CHECK (protocol <> 'entra' OR provider_key ~ '^entra:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$')
+);
+CREATE INDEX organization_identity_provider_key ON tenancy.organization_identity_provider (provider_key) WHERE status = 'active';
+CREATE TRIGGER organization_identity_provider_immutable BEFORE UPDATE ON tenancy.organization_identity_provider
+  FOR EACH ROW EXECUTE FUNCTION ops.allow_update_only('status', 'display_name');
+
+CREATE FUNCTION tenancy.org_trusts_provider(p_org uuid, p_provider text) RETURNS boolean
+  LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, tenancy
+  RETURN EXISTS (SELECT 1 FROM tenancy.organization_identity_provider
+                  WHERE organization_id = p_org AND provider_key = p_provider AND status = 'active');
+
+-- Disabling a provider ends the sessions it opened in that organization.
+CREATE FUNCTION tenancy.revoke_on_provider_disable() RETURNS trigger
+  LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, tenancy AS $$
+BEGIN
+  IF NEW.status = 'disabled' AND OLD.status = 'active' THEN
+    UPDATE tenancy.db_session s SET revoked_at = now(), revoked_reason = 'identity_provider_disabled'
+      FROM tenancy.app_user u
+     WHERE s.user_id = u.id AND u.identity_provider = NEW.provider_key
+       AND s.organization_id = NEW.organization_id AND s.revoked_at IS NULL;
+  END IF;
+  RETURN NEW;
+END $$;
+CREATE TRIGGER organization_identity_provider_revoke AFTER UPDATE ON tenancy.organization_identity_provider
+  FOR EACH ROW EXECUTE FUNCTION tenancy.revoke_on_provider_disable();
+
+-- An organization admin (organization.manage) connects or disables providers for their own organization.
+-- A new customer's first provider is registered at onboarding by the operator (SQL as owner), because
+-- nobody can sign in to the organization before it trusts a provider.
+CREATE FUNCTION tenancy.add_identity_provider(p_protocol text, p_tenant_or_key text, p_issuer text, p_display_name text)
+  RETURNS uuid
+  LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, tenancy AS $$
+DECLARE v_org uuid := tenancy.current_org(); v_key text; v_issuer text; v_id uuid;
+BEGIN
+  IF v_org IS NULL OR NOT tenancy.has_permission('organization.manage') THEN
+    RAISE EXCEPTION 'not_allowed' USING ERRCODE = 'insufficient_privilege';
+  END IF;
+  IF p_protocol = 'entra' THEN
+    IF lower(coalesce(p_tenant_or_key, '')) !~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' THEN
+      RAISE EXCEPTION 'invalid_tenant_id: an Entra tenant id is a GUID' USING ERRCODE = 'check_violation';
+    END IF;
+    v_key := 'entra:' || lower(p_tenant_or_key);
+    v_issuer := 'https://login.microsoftonline.com/' || lower(p_tenant_or_key) || '/v2.0';
+  ELSE
+    IF p_issuer IS NULL OR p_issuer !~ '^https://' THEN
+      RAISE EXCEPTION 'invalid_issuer: an https issuer is required' USING ERRCODE = 'check_violation';
+    END IF;
+    v_key := p_tenant_or_key;
+    v_issuer := p_issuer;
+  END IF;
+  INSERT INTO tenancy.organization_identity_provider (organization_id, provider_key, protocol, issuer, display_name, created_by)
+  VALUES (v_org, v_key, p_protocol, v_issuer, p_display_name, tenancy.current_user_id()) RETURNING id INTO v_id;
+  PERFORM audit.write('identity_provider.add', 'tenancy', 'organization_identity_provider', v_id,
+                      jsonb_build_object('provider_key', v_key, 'protocol', p_protocol, 'issuer', v_issuer));
+  RETURN v_id;
+END $$;
+
+CREATE FUNCTION tenancy.disable_identity_provider(p_id uuid, p_reason text)
+  RETURNS void
+  LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, tenancy AS $$
+DECLARE v_key text;
+BEGIN
+  IF tenancy.current_org() IS NULL OR NOT tenancy.has_permission('organization.manage') THEN
+    RAISE EXCEPTION 'not_allowed' USING ERRCODE = 'insufficient_privilege';
+  END IF;
+  SELECT provider_key INTO v_key FROM tenancy.organization_identity_provider
+   WHERE id = p_id AND organization_id = tenancy.current_org() AND status = 'active';
+  IF v_key IS NULL THEN
+    RAISE EXCEPTION 'not_found' USING ERRCODE = 'no_data_found';
+  END IF;
+  -- Nobody can cut off the provider they are signed in with.
+  IF v_key = (SELECT identity_provider FROM tenancy.app_user WHERE id = tenancy.current_user_id()) THEN
+    RAISE EXCEPTION 'cannot_disable_own_provider' USING ERRCODE = 'check_violation';
+  END IF;
+  UPDATE tenancy.organization_identity_provider SET status = 'disabled' WHERE id = p_id;
+  PERFORM audit.write('identity_provider.disable', 'tenancy', 'organization_identity_provider', p_id,
+                      jsonb_build_object('provider_key', v_key), p_reason);
+END $$;
+
+-- open_session also requires that the organization trusts the user's identity provider.
+CREATE OR REPLACE FUNCTION tenancy.open_session(p_user_id uuid, p_organization_id uuid, p_lifetime interval DEFAULT interval '8 hours')
+  RETURNS text
+  LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, tenancy AS $$
+DECLARE
+  v_membership uuid;
+  v_token text;
+BEGIN
+  SELECT m.id INTO v_membership
+    FROM tenancy.membership m JOIN tenancy.app_user u ON u.id = m.user_id
+   WHERE m.user_id = p_user_id AND m.organization_id = p_organization_id
+     AND m.status = 'active' AND m.valid_during @> now() AND u.status = 'active'
+     AND tenancy.org_trusts_provider(p_organization_id, u.identity_provider);
+  IF v_membership IS NULL THEN
+    RAISE EXCEPTION 'no_active_membership' USING ERRCODE = 'insufficient_privilege';
+  END IF;
+  -- 2 x 122 random bits from the server's cryptographic generator.
+  v_token := encode(uuid_send(gen_random_uuid()) || uuid_send(gen_random_uuid()), 'hex');
+  INSERT INTO tenancy.db_session (token_hash, user_id, organization_id, membership_id, expires_at)
+  VALUES (sha256(convert_to(v_token, 'UTF8')), p_user_id, p_organization_id, v_membership,
+          now() + least(p_lifetime, interval '24 hours'));
+  RETURN v_token;   -- returned once; never stored
+END $$;
+
+-- ---------------------------------------------------------------------------
 -- Inviting reuses the person's existing identity, so one person can belong to several organizations.
 -- ---------------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION tenancy.invite_user(p_email text, p_display_name text, p_identity_provider text, p_role_codes text[])
@@ -20,6 +139,10 @@ DECLARE v_org uuid := tenancy.current_org(); v_user uuid; v_status text; v_membe
 BEGIN
   IF v_org IS NULL OR NOT tenancy.has_permission('user.manage') THEN
     RAISE EXCEPTION 'not_allowed' USING ERRCODE = 'insufficient_privilege';
+  END IF;
+  IF NOT tenancy.org_trusts_provider(v_org, p_identity_provider) THEN
+    RAISE EXCEPTION 'provider_not_registered: connect this identity provider to the organization first'
+      USING ERRCODE = 'check_violation';
   END IF;
   IF p_email IS NULL OR p_email !~ '^[^@\s]+@[^@\s]+$' THEN
     RAISE EXCEPTION 'invalid_email' USING ERRCODE = 'check_violation';
@@ -66,6 +189,10 @@ BEGIN
   IF p_provider IS NULL OR p_subject IS NULL OR p_subject = '' THEN
     RAISE EXCEPTION 'not_invited' USING ERRCODE = 'insufficient_privilege';
   END IF;
+  -- Identities from a provider no organization trusts (e.g. an unconnected Entra tenant) stop here.
+  IF NOT EXISTS (SELECT 1 FROM tenancy.organization_identity_provider WHERE provider_key = p_provider AND status = 'active') THEN
+    RAISE EXCEPTION 'provider_not_registered' USING ERRCODE = 'insufficient_privilege';
+  END IF;
   SELECT id, status INTO v_user, v_status FROM tenancy.app_user
    WHERE identity_provider = p_provider AND identity_provider_subject = p_subject FOR UPDATE;
   IF v_user IS NULL AND p_email IS NOT NULL THEN
@@ -105,6 +232,7 @@ CREATE FUNCTION tenancy.user_organizations(p_user uuid)
     JOIN tenancy.app_user u ON u.id = m.user_id
    WHERE m.user_id = p_user AND m.status = 'active' AND m.valid_during @> now()
      AND o.status = 'active' AND u.status = 'active'
+     AND tenancy.org_trusts_provider(o.id, u.identity_provider)
    ORDER BY o.name, o.id;
 $$;
 
@@ -205,7 +333,10 @@ DECLARE f text;
 BEGIN
   FOREACH f IN ARRAY ARRAY['tenancy.resolve_identity(text,text,text)', 'tenancy.user_organizations(uuid)',
                            'tenancy.end_current_session(text)', 'tenancy.current_membership_of(uuid)',
-                           'tenancy.set_member_roles(uuid,text[])', 'tenancy.end_membership(uuid,text)'] LOOP
+                           'tenancy.set_member_roles(uuid,text[])', 'tenancy.end_membership(uuid,text)',
+                           'tenancy.org_trusts_provider(uuid,text)', 'tenancy.revoke_on_provider_disable()',
+                           'tenancy.add_identity_provider(text,text,text,text)',
+                           'tenancy.disable_identity_provider(uuid,text)'] LOOP
     EXECUTE format('ALTER FUNCTION %s OWNER TO mdms_definer', f);
     EXECUTE format('REVOKE ALL ON FUNCTION %s FROM PUBLIC', f);
   END LOOP;
@@ -214,6 +345,15 @@ GRANT DELETE ON tenancy.membership_role TO mdms_definer;
 GRANT EXECUTE ON FUNCTION tenancy.resolve_identity(text, text, text), tenancy.user_organizations(uuid) TO mdms_auth;
 GRANT EXECUTE ON FUNCTION tenancy.end_current_session(text) TO mdms_app;
 GRANT EXECUTE ON FUNCTION tenancy.set_member_roles(uuid, text[]), tenancy.end_membership(uuid, text) TO mdms_app;
+GRANT EXECUTE ON FUNCTION tenancy.add_identity_provider(text, text, text, text),
+                          tenancy.disable_identity_provider(uuid, text) TO mdms_app;
+GRANT EXECUTE ON FUNCTION tenancy.org_trusts_provider(uuid, text) TO mdms_app, mdms_auth;
+GRANT ALL ON tenancy.organization_identity_provider TO mdms_definer;
+REVOKE DELETE, TRUNCATE ON tenancy.organization_identity_provider FROM mdms_definer;
+GRANT SELECT ON tenancy.organization_identity_provider TO mdms_app, mdms_readonly;
+SELECT ops.enable_rls('tenancy.organization_identity_provider');
+CREATE POLICY own_providers ON tenancy.organization_identity_provider
+  USING (organization_id = (SELECT tenancy.current_org())) WITH CHECK (false);
 
 -- Writes to memberships and roles only through the functions above.
 REVOKE INSERT, UPDATE, DELETE ON tenancy.membership, tenancy.membership_role, tenancy.role, tenancy.role_permission

@@ -13,13 +13,21 @@ def _flag(name: str, default: bool) -> bool:
     return raw.strip().lower() in ("1", "true", "yes", "on")
 
 
+ENTRA_AUTHORITY = "https://login.microsoftonline.com"
+
+
 @dataclass(frozen=True)
 class OidcSettings:
-    """One OpenID Connect provider (D-51: Microsoft Entra ID preferred, any standard provider works).
+    """The sign-in application (D-51: Microsoft Entra ID by default, any standard OIDC provider works).
 
-    ``provider`` is the key stored in ``app_user.identity_provider`` and used when inviting users.
-    ``issuer`` must be tenant-specific (for Entra: https://login.microsoftonline.com/<tenant id>/v2.0),
-    never a multi-tenant alias, because the issuer is what limits who can sign in.
+    Two modes:
+    - **Multi-tenant** (``tenant_claim`` set, the Entra default): one application registration serves every
+      customer. ``issuer`` is the provider's multi-tenant discovery address; each ID token's issuer must be
+      the template filled with its own tenant claim, and the identity's provider key is
+      ``<provider>:<tenant>``. Which tenants may sign in to which organization is data
+      (``tenancy.organization_identity_provider``), never configuration.
+    - **Single issuer** (``tenant_claim`` None): ``issuer`` is checked exactly and the provider key is
+      ``provider``. For local development (for example Keycloak) or a customer's own OIDC provider.
     """
 
     provider: str
@@ -28,13 +36,23 @@ class OidcSettings:
     redirect_uri: str
     client_secret: str | None = None
     scopes: str = "openid profile email"
-    subject_claim: str = "sub"          # Entra: "oid" (stable across apps in the tenant)
-    email_claim: str = "email"          # Entra: "preferred_username" for a single-tenant issuer
+    subject_claim: str = "sub"          # Entra: "oid" (stable for the user across apps in the tenant)
+    email_claim: str = "email"          # Entra: "preferred_username" (the work account's sign-in name)
+    tenant_claim: str | None = None     # Entra: "tid"
     # Binding an invited user by email requires email_verified=true in the ID token, unless the provider
-    # is trusted to assert the email claim (a tenant-specific Entra issuer whose usernames the tenant
-    # administers). See docs/design/api-implementation-notes.md, A2.
+    # is trusted to assert the email claim. For Entra this holds because the tenant is one the organization
+    # registered and administers. See docs/design/api-implementation-notes.md, A2.
     trust_email_claim: bool = False
     allowed_algorithms: tuple[str, ...] = ("RS256", "PS256", "ES256")
+
+    @classmethod
+    def entra(cls, client_id: str, redirect_uri: str, client_secret: str | None = None,
+              authority: str = ENTRA_AUTHORITY) -> "OidcSettings":
+        """Microsoft Entra ID, one multi-tenant app registration for all customers."""
+        return cls(provider="entra", issuer=f"{authority.rstrip('/')}/organizations/v2.0", client_id=client_id,
+                   redirect_uri=redirect_uri, client_secret=client_secret, scopes="openid profile email",
+                   subject_claim="oid", email_claim="preferred_username", tenant_claim="tid",
+                   trust_email_claim=True, allowed_algorithms=("RS256",))
 
 
 @dataclass(frozen=True)
@@ -61,7 +79,13 @@ class Settings:
         if not url:
             raise RuntimeError("MDMS_DATABASE_URL is not set")
         oidc = None
-        if os.environ.get("MDMS_OIDC_ISSUER"):
+        if os.environ.get("MDMS_ENTRA_CLIENT_ID"):
+            if not os.environ.get("MDMS_ENTRA_REDIRECT_URI"):
+                raise RuntimeError("Entra sign-in is configured but MDMS_ENTRA_REDIRECT_URI is not set")
+            oidc = OidcSettings.entra(os.environ["MDMS_ENTRA_CLIENT_ID"], os.environ["MDMS_ENTRA_REDIRECT_URI"],
+                                      os.environ.get("MDMS_ENTRA_CLIENT_SECRET") or None,
+                                      os.environ.get("MDMS_ENTRA_AUTHORITY", ENTRA_AUTHORITY))
+        elif os.environ.get("MDMS_OIDC_ISSUER"):
             missing = [n for n in ("MDMS_OIDC_PROVIDER", "MDMS_OIDC_CLIENT_ID", "MDMS_OIDC_REDIRECT_URI")
                        if not os.environ.get(n)]
             if missing:

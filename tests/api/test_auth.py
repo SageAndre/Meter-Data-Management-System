@@ -7,6 +7,7 @@ import uuid
 
 import httpx
 import psycopg
+import psycopg.rows
 import pytest
 from cryptography.hazmat.primitives.asymmetric import rsa
 from fastapi.testclient import TestClient
@@ -98,8 +99,8 @@ def test_signed_values_reject_tampering_other_purposes_and_expiry():
 # -- OIDC flow -----------------------------------------------------------------------------------------
 
 def test_auth_config(auth_client, client):
-    assert auth_client.get("/api/auth/config").json() == {"oidc": True, "provider": PROVIDER, "dev_login": True}
-    assert client.get("/api/auth/config").json() == {"oidc": False, "provider": None, "dev_login": False}
+    assert auth_client.get("/api/auth/config").json() == {"oidc": True, "provider": PROVIDER, "multi_tenant": False, "dev_login": True}
+    assert client.get("/api/auth/config").json() == {"oidc": False, "provider": None, "multi_tenant": False, "dev_login": False}
 
 
 def test_invited_user_is_bound_on_first_sign_in(auth_client, idp, world):
@@ -352,3 +353,147 @@ def test_runtime_role_cannot_grant_itself_roles(world):
         with pytest.raises(psycopg.errors.InsufficientPrivilege):
             with as_app(world, world.a.tokens["author"]) as c:
                 c.execute(sql)
+
+
+# -- Microsoft Entra, one app for every customer, each organization trusting its own tenant -------------
+
+TENANT_A = "11111111-aaaa-4aaa-8aaa-111111111111"
+TENANT_B = "22222222-bbbb-4bbb-8bbb-222222222222"
+TENANT_X = "99999999-9999-4999-8999-999999999999"     # a tenant nobody connected
+
+
+@pytest.fixture(scope="module")
+def entra_idp():
+    return FakeIdP(multi_tenant=True)
+
+
+@pytest.fixture(scope="module")
+def entra_client(api_dsn, entra_idp, world):
+    with psycopg.connect(world.dsn, autocommit=True) as c:
+        c.execute("INSERT INTO tenancy.role_permission SELECT r.id, p.id FROM tenancy.role r, tenancy.permission p "
+                  "WHERE r.code = 'admin' AND p.code = 'organization.manage' ON CONFLICT DO NOTHING")
+    from .fake_idp import AUTHORITY
+    settings = Settings(database_url=api_dsn, pool_min=1, pool_max=4, secret_key=SECRET, cookie_secure=False,
+                        oidc=OidcSettings.entra(CLIENT_ID, "http://testserver/api/auth/callback", "s3cret",
+                                                authority=AUTHORITY))
+    app = create_app(settings, oidc_http=httpx.Client(transport=entra_idp.transport()))
+    with TestClient(app) as c:
+        yield c
+
+
+def connect_tenant(c: TestClient, admin_token: str, tenant: str) -> str:
+    with signed_in(fresh(c), admin_token):
+        r = c.post("/api/organization/identity-providers",
+                   json={"protocol": "entra", "tenant_id": tenant, "display_name": "Microsoft 365"}, headers=csrf(c))
+        assert r.status_code == 201, r.text
+        return r.json()["id"]
+
+
+def test_entra_settings_are_multi_tenant():
+    s = OidcSettings.entra("cid", "https://mdms.example/api/auth/callback")
+    assert s.issuer == "https://login.microsoftonline.com/organizations/v2.0"
+    assert (s.subject_claim, s.email_claim, s.tenant_claim, s.trust_email_claim) == ("oid", "preferred_username", "tid", True)
+
+
+def test_each_organization_signs_in_through_its_own_tenant(entra_client, entra_idp, world):
+    c = entra_client
+    assert c.get("/api/auth/config").json()["multi_tenant"] is True
+    connect_tenant(c, world.a.tokens["admin"], TENANT_A.upper())          # stored lower-case
+    connect_tenant(c, world.b.tokens["admin"], TENANT_B)
+    with signed_in(fresh(c), world.a.tokens["admin"]):
+        providers = c.get("/api/organization/identity-providers").json()["identity_providers"]
+        assert {p["provider_key"] for p in providers} == {"test", f"entra:{TENANT_A}"}
+        assert [p["issuer"] for p in providers if p["protocol"] == "entra"] == [
+            f"https://login.microsoftonline.com/{TENANT_A}/v2.0"]
+        # two providers now, so an invitation must say which one
+        r = c.post("/api/users", json={"email": "amy@alpha.example", "display_name": "Amy"}, headers=csrf(c))
+        assert r.status_code == 422 and r.json()["error"] == "identity_provider_required"
+        r = c.post("/api/users", json={"email": "amy@alpha.example", "display_name": "Amy", "roles": ["decoder_author"],
+                                       "identity_provider": f"entra:{TENANT_A}"}, headers=csrf(c))
+        assert r.status_code == 201
+        # alpha cannot invite people from beta's tenant
+        r = c.post("/api/users", json={"email": "bob@beta.example", "display_name": "Bob",
+                                       "identity_provider": f"entra:{TENANT_B}"}, headers=csrf(c))
+        assert r.status_code == 422 and r.json()["error"] == "provider_not_registered"
+    # Amy signs in with her work account in tenant A
+    r = sign_in(fresh(c), entra_idp, {"tid": TENANT_A, "oid": "oid-amy", "sub": "pairwise-amy",
+                                      "preferred_username": "amy@alpha.example"})
+    assert r.status_code == 303 and r.headers["location"] == "/meters", r.headers["location"]
+    me = c.get("/api/me").json()
+    assert me["organization"]["id"] == str(world.a.org_id) and me["user"]["email"] == "amy@alpha.example"
+    with psycopg.connect(world.dsn) as db:
+        assert db.execute("SELECT identity_provider, identity_provider_subject FROM tenancy.app_user "
+                          "WHERE email = 'amy@alpha.example'").fetchone() == (f"entra:{TENANT_A}", "oid-amy")
+
+
+def test_same_username_from_another_tenant_is_not_the_same_person(entra_client, entra_idp, world):
+    # tenant B is connected to beta, but no 'amy' was invited there under tenant B
+    r = sign_in(fresh(entra_client), entra_idp, {"tid": TENANT_B, "oid": "oid-amy", "sub": "x",
+                                                 "preferred_username": "amy@alpha.example"})
+    assert error_of(r) == "not_invited"
+
+
+def test_unconnected_tenant_is_refused(entra_client, entra_idp):
+    r = sign_in(fresh(entra_client), entra_idp, {"tid": TENANT_X, "oid": "o", "sub": "s",
+                                                 "preferred_username": "someone@else.example"})
+    assert error_of(r) == "provider_not_registered"
+
+
+def test_token_issuer_must_match_its_own_tenant(entra_client, entra_idp):
+    def other_issuer(claims, q):
+        return {**claims, "iss": f"https://idp.example.test/{TENANT_X}/v2.0"}
+    r = sign_in(fresh(entra_client), entra_idp, {"tid": TENANT_A, "oid": "oid-amy", "sub": "s"}, tamper=other_issuer)
+    assert error_of(r) == "id_token_invalid"
+    r = sign_in(fresh(entra_client), entra_idp, {"oid": "oid-amy", "sub": "s"})        # no tenant claim
+    assert error_of(r) == "no_tenant"
+
+
+def test_disabling_a_tenant_ends_its_sessions(entra_client, entra_idp, world):
+    c = entra_client
+    tenant = "33333333-cccc-4ccc-8ccc-333333333333"
+    pid = connect_tenant(c, world.b.tokens["admin"], tenant)
+    with signed_in(fresh(c), world.b.tokens["admin"]):
+        r = c.post("/api/users", json={"email": "cara@beta.example", "display_name": "Cara",
+                                       "identity_provider": f"entra:{tenant}"}, headers=csrf(c))
+        assert r.status_code == 201
+    sign_in(fresh(c), entra_idp, {"tid": tenant, "oid": "oid-cara", "sub": "s", "preferred_username": "cara@beta.example"})
+    cara = c.cookies["mdms_session"]
+    with signed_in(fresh(c), cara):
+        assert c.get("/api/me").status_code == 200
+    with signed_in(fresh(c), world.b.tokens["author"]):           # lacks organization.manage
+        r = c.post(f"/api/organization/identity-providers/{pid}/disable", json={"reason": "x"}, headers=csrf(c))
+        assert r.status_code == 403
+    with signed_in(fresh(c), world.a.tokens["admin"]):            # another organization's provider
+        r = c.post(f"/api/organization/identity-providers/{pid}/disable", json={"reason": "x"}, headers=csrf(c))
+        assert r.status_code == 404
+    with signed_in(fresh(c), world.b.tokens["admin"]):
+        r = c.post(f"/api/organization/identity-providers/{pid}/disable", json={"reason": "contract ended"}, headers=csrf(c))
+        assert r.status_code == 200
+    with signed_in(fresh(c), cara):
+        assert c.get("/api/me").status_code == 401
+    r = sign_in(fresh(c), entra_idp, {"tid": tenant, "oid": "oid-cara", "sub": "s"})
+    assert error_of(r) == "provider_not_registered"
+
+
+def test_bad_tenant_ids_and_own_provider(entra_client, world):
+    c = entra_client
+    with signed_in(fresh(c), world.a.tokens["admin"]):
+        r = c.post("/api/organization/identity-providers",
+                   json={"protocol": "entra", "tenant_id": "contoso.onmicrosoft.com", "display_name": "x"}, headers=csrf(c))
+        assert r.status_code == 422 and r.json()["error"] == "invalid_tenant_id"
+        own = [p for p in c.get("/api/organization/identity-providers").json()["identity_providers"]
+               if p["provider_key"] == "test"][0]
+        r = c.post(f"/api/organization/identity-providers/{own['id']}/disable", json={"reason": "x"}, headers=csrf(c))
+        assert r.status_code == 422 and r.json()["error"] == "cannot_disable_own_provider"
+
+
+def test_organization_admits_only_identities_from_providers_it_trusts(world):
+    """Even with an active membership, a session cannot open for an identity the organization does not trust."""
+    from tests.db.conftest import open_session as db_open_session
+    with psycopg.connect(world.dsn, autocommit=True, row_factory=psycopg.rows.dict_row) as c:
+        u = c.execute("INSERT INTO tenancy.app_user (identity_provider, identity_provider_subject, email, display_name, status) "
+                      "VALUES ('untrusted','u1','u1@x.test','u1','active') RETURNING id").fetchone()["id"]
+        c.execute("INSERT INTO tenancy.membership (organization_id, user_id, status, valid_during) "
+                  "VALUES (%s,%s,'active',tstzrange(now(), NULL))", (world.a.org_id, u))
+        with pytest.raises(psycopg.errors.InsufficientPrivilege):
+            db_open_session(c, u, world.a.org_id)

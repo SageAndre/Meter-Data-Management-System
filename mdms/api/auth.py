@@ -140,7 +140,8 @@ def auth_config(request: Request) -> dict:
     """Which sign-in methods are available, for the sign-in screen."""
     s = _settings(request)
     return {"oidc": s.oidc is not None and getattr(request.app.state, "signer", None) is not None,
-            "provider": s.oidc.provider if s.oidc else None, "dev_login": s.dev_login}
+            "provider": s.oidc.provider if s.oidc else None,
+            "multi_tenant": bool(s.oidc and s.oidc.tenant_claim), "dev_login": s.dev_login}
 
 
 @router.get("/login")
@@ -182,7 +183,7 @@ def callback(request: Request, db=Depends(database), code: str | None = None, st
     except OidcError as e:
         return done(_signin_redirect(str(e)))
     try:
-        user_id = _resolve(db, _settings(request).oidc.provider, subject, email)
+        user_id = _resolve(db, client.provider_key(claims), subject, email)
         token, orgs = _sign_in(request, db, user_id)
     except psycopg.errors.InsufficientPrivilege as e:
         return done(_signin_redirect(_refusal_code(e)))
