@@ -24,3 +24,13 @@ Where the build refines the approved design (D-49). Step numbers follow CV-P12.
 6. **Usage today and month to date** are not in the summary yet: they come with the usage calculation (step 4), so the summary never shows a usage figure computed by a different rule.
 7. **Client overview** (`client.client_overview`): sites, measurement points, meters installed, online, offline and with alarms, per client now. Last reconciliation and open data-quality issues come with step 6.
 8. All views are `security_invoker`, so tenant isolation is the underlying tables' row-level security (CV-P8: views first, projection only when volume needs it).
+
+## Step 3: feeds hierarchy (`0012_hierarchy.sql`)
+
+1. **One generic relationship** (`client.point_relationship`, CV-P2): upstream point, downstream point, effective period, flow direction (`forward`, `bidirectional`), relationship (`supplies`, `partial`), basis label with reference, who documented it, and an optional `cycle_exception_ref`.
+2. **Any depth, across sites and clients, never across tenants:** composite tenant keys; a utility supply point may feed several clients' bulk meters.
+3. **No self-links and no overlapping duplicates** of the same pair (check and `WITHOUT OVERLAPS`).
+4. **No cycles at any instant.** A trigger walks downstream from the new edge's downstream point, carrying the intersection of periods along each path; reaching the upstream point while that intersection still overlaps the new edge's period is a loop. Edges whose periods never coexist do not form a loop. A loop is accepted only if every edge in it, the new one included, carries a `cycle_exception_ref`. The walk is bounded at 256 levels and serialised per organization with an advisory lock, so two concurrent inserts can't together create a loop.
+5. **Layout changes** close the period (once) and add a new row; no other column changes. Closing only shrinks a period, so the cycle check runs on insert only.
+6. **`client.downstream_points(point, at)`** returns everything below a point at an instant with depth, relationship and path; it terminates on documented loops. Reconciliation (step 6) uses it to pick levels.
+7. Path enumeration is fine for tree-like water layouts. If very dense meshes appear, the check can move to a reachability walk without paths.
