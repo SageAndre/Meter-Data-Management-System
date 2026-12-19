@@ -1,6 +1,6 @@
 # Stage 1a Physical Database Specification v0.1 (draft for review)
 
-Status: **draft for review.** Authorized by D-24/D-25 (relational model v0.3.1) and D-26 (decoding spec v1.0, including DF-P1).
+Status: **superseded by [v0.2](stage-1a-physical-spec-v0.2.md)** (returned for targeted revision 2026-12-19). Kept for traceability. Authorized by D-24/D-25 (relational model v0.3.1) and D-26 (decoding spec v1.0, including DF-P1).
 
 This is a specification. It contains no SQL, no migrations and no deployment. Proposals made here are marked **PS-Pn** and are not decisions until approved (§12).
 

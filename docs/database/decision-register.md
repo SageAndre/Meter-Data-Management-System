@@ -70,6 +70,7 @@ Last updated: 2026-12-18 (v0.3.1 approved; sample payload analysis).
 | P-30 | Device clock convention recorded per communication device model, with per-device override. | analysis F6 |
 | TS-P1 | Usage is plotted on the meter's own timestamp (any supplier's meter-time field), converted by the clock convention; if it fails the clock check the reading is flagged and shown on gateway time, marked. Gateway time drives online status and signal quality. | Sage 2026-12-19 (OR-08), refined from samples |
 | P-31 | Integration types per network-server envelope format (`chirpstack_v3`, `chirpstack_v4`). | analysis F1 |
+| DF-A1 | Amends approved decoding spec §4.3: a decimal result that would need rounding, or falls outside the storage range (19 integer / 9 fractional digits), is rejected (presence invalid, exact string kept in evidence), not rounded half-even. | stage-1a v0.2 amendments R-02 r2 |
 | PS-P1 | Enumerations as `text` + CHECK rather than PostgreSQL enum types. | stage-1a-physical-spec §1 |
 | PS-P2 | decoder_version status draft/tested/approved/retired; active and superseded derived from assignments. | stage-1a-physical-spec §4.2 |
 | PS-P3 | Evidence and observation tables monthly range-partitioned from the first migration (departs from plain-first D-08 for these tables only). | stage-1a-physical-spec §5 |

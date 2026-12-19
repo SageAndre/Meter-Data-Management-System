@@ -272,3 +272,103 @@ v0.2 will state:
 1. C-01: do you accept that the decoded_message rule already complies, because it shares the raw message's partition key, with the pointer table kept only as the fallback?
 2. S-02: should the scope reference be one column with a trigger check, or four nullable FK columns with an exactly-one CK (pure FKs, more columns)?
 3. S-04: must an approved decoder pass the newest frozen suite before a new assignment?
+
+---
+
+## 7. Revision 2 (2026-12-19): Sage's response and the correction round
+
+Sage agreed with the direction of the register and asked for one correction round before v0.2. The decision column of Sage's approval table arrived empty. The positions below are taken from Sage's text, and **formal approval is pending until Sage confirms them**.
+
+| Item | Sage's stated position | Result in this round |
+|---|---|---|
+| C-01 | Accept, with conditions: §6 matches §4.6 exactly; compliance inventory included; raw message / delivery time relation enforced by composite FK; binding rule for all future partitioned constraints | All four conditions written into v0.2 §5 |
+| PS-P3 | Approve, subject to the C-01 conditions and R-08 | v0.2 §5 |
+| S-02 | Four nullable FK columns with an exactly-one check, a generated non-null scope key, sentinel forbidden as a real id, and the namespace's scope authoritative | Revised below (S-02 r2) |
+| S-04 | Newest-suite requirement accepted, with a separate qualification record that leaves the original approval evidence unchanged | Revised below (S-04 r2) |
+| R-02 | Must be resolved before approval | Resolved below (R-02 r2) |
+| C-02, C-03, C-04, S-01, S-05, R-08 | Additional conditions | Added below |
+| Others (C-03, C-04, S-01, S-03, S-05, R-01, R-03..R-10, PS-P1, P2, P4, P5, P6) | Approved in substance ("I would approve most of the proposed corrections") | Incorporated in v0.2, awaiting formal confirmation |
+
+### R-02 r2. Numeric precision without silent rounding
+
+**Finding confirmed.** In a throwaway PostgreSQL 16 instance, `numeric(28,9)` silently rounded 1.0123456789 to 1.012345679. Sage was right: the column type itself rounds.
+
+**Rule (proposed):**
+1. **Storage type:** observation values (`meter_reading.value`, `measurement.value_numeric`) are **unconstrained `numeric`**. This type never rounds on insert and keeps the decoded representation, including trailing zeros.
+2. **Supported range** (a CHECK constraint that rejects, never rounds):
+
+   | Limit | Rule |
+   |---|---|
+   | Integer part | At most 19 digits: abs(value) < 10^19 |
+   | Fractional part | At most 9 digits after trailing zeros are trimmed: scale(trim_scale(value)) ≤ 9 |
+   | Total | At most 28 digits, implied by the two limits above |
+
+   - "28 digits" here means **total precision**: digits before plus after the decimal point, ignoring leading integer zeros and trailing fractional zeros.
+   - **Maximum scale** is defined separately as 9.
+   - The same scratch instance confirmed that this CHECK rejects 1.0123456789 and 10^19, and keeps 1.123456789000 exactly.
+3. **Engine arithmetic:** exact decimal with 28 significant digits, as in decoding spec §4.3. Any operation that would need rounding, or any result outside the storage range, is **rejected**:
+   - The field's presence becomes `invalid`, with warning `precision_exceeded` or `range_exceeded`.
+   - `value` becomes null.
+   - The raw bytes, raw value and the exact intermediate decimal string are kept in the decoded output's evidence.
+   - No observation is created from that field.
+4. **Register ranges:**
+   - Cumulative registers with large integer parts are covered: 19 integer digits far exceeds any realistic water register.
+   - Values with small magnitudes but many decimals are covered up to 9 decimals. That is finer than 1 µL in m³, so it is enough for every unit in the samples.
+   - A model whose register needs more scale must declare it, which needs a schema change. It is not silently accepted.
+
+**Conflict with an approved document:** decoding spec v1.0 §4.3 (approved, D-26) says that when a result exceeds precision the engine rounds half-even and adds a `precision_rounded` warning. That rounding is visible, but it is still rounding. Rule 3 replaces it with rejection. This is proposed as **DF-A1, an amendment to the approved decoding spec**, and needs your explicit approval.
+
+### S-02 r2. Identity scope with real foreign keys
+
+device_identity columns:
+
+| Column | Rule |
+|---|---|
+| namespace_id | FK to identity_namespace |
+| uniqueness_scope | **Not selectable.** Filled by the composite FK (namespace_id, uniqueness_scope) → identity_namespace (id, uniqueness_scope). The insert path (registration function) always copies it from the namespace. A change to a namespace's scope is refused while identities reference it. |
+| global_scope | boolean NOT NULL DEFAULT false |
+| scope_manufacturer_id | NULL, FK to manufacturer |
+| scope_integration_id | NULL, FK to integration |
+| scope_organization_id | NULL, FK to organization |
+| scope_key | uuid, generated: coalesce of the three FK columns, or the reserved global sentinel when global_scope. NOT NULL. |
+
+CK constraints:
+- Exactly one of the following is set: global_scope = true, scope_manufacturer_id, scope_integration_id, scope_organization_id.
+- The one that is set matches uniqueness_scope: global ⇔ global_scope, manufacturer ⇔ scope_manufacturer_id, and so on.
+
+For manufacturer scope, a composite FK (communication_device_id, scope_manufacturer_id) → communication_device's model manufacturer makes the scope equal the device's manufacturer. This needs `manufacturer_id` carried on communication_device, filled from its model by composite FK.
+
+Exclusion: EX (namespace_id, scope_key, identity_value, valid_during). Every column is NOT NULL.
+
+**Sentinel protection:**
+- The reserved value is `00000000-0000-0000-0000-000000000000`.
+- organization, manufacturer and integration have CK id ≠ the sentinel.
+- `uuidv7()` can never produce it.
+
+### S-04 r2. Approval evidence separate from suite qualification
+
+- **decoder_version** keeps the original approval evidence, unchanged forever: approved_run_id, approved_content_sha256, approved_by, approved_at, with the composite FK to the run as in S-04.
+- **decoder_version_suite_qualification** (new, non-partitioned). It is immutable and append-only.
+
+  | Columns | Keys and constraints |
+  |---|---|
+  | id, decoder_version_id, content_sha256, suite_id, suite_revision, test_run_id, outcome (qualified, failed), qualified_at, recorded_by | Composite FK (test_run_id, decoder_version_id, content_sha256, suite_id) → decoder_test_run. Composite FK (suite_id, suite_revision) → frozen decoder_test_suite. UQ (decoder_version_id, suite_id) WHERE outcome = 'qualified'. |
+
+  - The approval run also creates a qualification row for its suite.
+- **New assignment rule:** a trigger on decoder_assignment INSERT requires a `qualified` row for the version against the **newest frozen suite** of its definition.
+  - Existing assignments are unaffected when a newer suite is frozen.
+  - A failed qualification blocks new assignments only.
+  - Decoder content never changes.
+
+### Additional conditions
+
+| ID | Condition added |
+|---|---|
+| C-02 | `tenancy.open_session` returns the raw token **once**, to the `mdms_auth` caller only, and stores only its SHA-256. The token is carried in memory, never in a URL, and is excluded from application logs. Parameter logging is disabled for the session-opening call (`log_parameter_max_length = 0` for `mdms_auth`, `log_statement` not `all`). The application sets it with `set_config(..., true)`, not interpolated SQL. Revocation sets `revoked_at`; logout, membership end and user disable revoke all of the user's sessions in the same transaction. `current_org()` **fails closed**: any error, missing, expired, revoked or unverifiable token returns NULL, and every policy treats NULL as no access. A token is bound to one transaction's use by the application and never reused across tenants. |
+| C-03 | `envelope_sha256 = sha256(envelope_raw)`. It is always computed over the received bytes, never over the parsed JSON. CK enforced in the database. |
+| C-04 | An empty payload is a **zero-length bytea**, not NULL: payload_status = empty, payload = '\x', payload_length = 0, and payload_sha256 = the SHA-256 of empty input. |
+| S-01 | A duplicate refusal for a meter held by another tenant reveals nothing: no meter id, serial echo, custodian, period or existence detail beyond "this serial can't be registered; contact support or request a transfer". The duplicate attempt is written to audit_log under the caller's tenant, and a platform-level alert row is created for support. |
+| S-02 | The sentinel is forbidden as a real id (CK on organization, manufacturer, integration). |
+| S-04 | Suite qualification as above. |
+| S-05 | Superseding a resolution and superseding its derived observations happen in one transaction, inside the `observation.supersede_resolution(...)` function. A DEFERRABLE INITIALLY DEFERRED constraint trigger checks at commit that no current observation references a superseded resolution. |
+| R-08 | If the DEFAULT partition holds any row: the daily check alerts, and partition creation for the affected range is blocked until recovery. **Recovery procedure:** create the missing partition as a standalone table; within one transaction move the matching rows out of DEFAULT into it (INSERT … SELECT, then DELETE from DEFAULT; mdms_owner only); attach it; verify row counts and hashes before and after; record the operation in audit_log. Evidence rows keep their ids and timestamps, so references stay valid. |
