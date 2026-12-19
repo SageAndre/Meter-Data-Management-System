@@ -7,7 +7,9 @@ Status meanings:
 - **Rejected:** considered and replaced; kept so the reasoning isn't lost.
 - **Unresolved:** needs evidence or a stakeholder decision, named below.
 
-Last updated: 2026-12-18 (v0.3.1 approved; sample payload analysis).
+Last updated: 2026-12-19 (D-26..D-44; D-08 and D-29 clarified; DF-A2 proposed).
+
+This register is the authoritative record of product-owner decisions. Recommendations from discussion are not decisions until recorded here as approved.
 
 ## Approved
 
@@ -20,7 +22,7 @@ Last updated: 2026-12-18 (v0.3.1 approved; sample payload analysis).
 | D-05 | Shared platform catalog with optional organization-specific entries. | v0.1 review |
 | D-06 | Identity uniqueness depends on identity type and namespace. | v0.1 review |
 | D-07 | The meter is the source identity of a reading; installation attribution is separate, with provenance. | v0.1 review |
-| D-08 | Start with plain PostgreSQL; partitioning or TimescaleDB chosen later from real volume. | v0.1 review |
+| D-08 | Start with plain PostgreSQL; partitioning or TimescaleDB chosen later from real volume. **Amended for Stage 1a by D-27 / PS-P3 (2026-12-19):** D-08 remains the general architectural preference; D-27 and PS-P3 establish monthly native PostgreSQL partitioning for the specified Stage 1a evidence and observation tables. This does not authorize TimescaleDB. | v0.1 review; amended 2026-12-19 |
 | D-09 | Effective-dated ownership and custody; immutable published decoder versions; deterministic decoder selection; positions separate from the hydraulic network; staged implementation. | v0.2 review |
 | D-10 | Physical meters and communication devices are separate, with effective-dated associations. | v0.3 brief |
 | D-11 | Measurement points independent of service points and meter positions. | v0.3 brief |
@@ -41,7 +43,7 @@ Last updated: 2026-12-18 (v0.3.1 approved; sample payload analysis).
 | D-26 | Decoding Definition Format Specification v1.0 approved, including DF-P1 (frames, fields and outputs live in the immutable decoder version JSON; no `decoder_frame` / `decoder_frame_output` tables in Stage 1a, amending v0.3.1) and the spec's content DF-P2..DF-P6. Authorizes the Stage 1a physical database specification; no engine, SQL or migrations. | Product owner decision card, 2026-12-19 |
 | D-27 | Stage 1a Physical Database Specification v0.2 approved, including all amendments in the v0.2 amendment register (C-01..C-04, S-01..S-05 with S-02 r2 and S-04 r2, R-01..R-10 with R-02 r2) and PS-P1..PS-P6 as amended. Does not by itself authorize SQL migrations, implementation or deployment. | Product owner, 2026-12-19 ("I approve of this") |
 | D-28 | DF-A1: amends decoding spec v1.0 §4.3. A decimal result that would need rounding, or falls outside 19 integer / 9 fractional digits, is rejected (presence invalid, exact string kept in evidence), never rounded. | Product owner, 2026-12-19 (approval of v0.2 §14) |
-| D-29 | Duplicate receptions (answers U-01): identical packets within 60 s with matching meter identity, frame counter (same epoch) and payload are duplicate receptions. All arrivals and gateway receptions are kept; nothing is deleted. | Product owner answers, 2026-12-19 (Q1) |
+| D-29 | Duplicate receptions (answers U-01), **only for profiles where duplicate-reception correlation is enabled (per D-13); there is no universal deduplication**: identical packets within 60 s with matching meter identity, frame counter (same epoch) and payload are duplicate receptions. All arrivals and gateway receptions are kept; nothing is deleted. | Product owner answers, 2026-12-19 (Q1) |
 | D-30 | Probable duplicates (answers U-09): kept and flagged; uncertain evidence is never silently discarded or suppressed. | Product owner answers, 2026-12-19 (Q2) |
 | D-31 | Late messages (answers U-06): default max delivery delay 2 h, configurable per network, held in a versioned policy so past decisions stay explainable. | Product owner answers, 2026-12-19 (Q3) |
 | D-32 | Serial normalization (answers U-08): trim surrounding spaces, remove permitted formatting spaces, upper-case, keep leading zeros; remove other characters only where the model's serial format explicitly allows. | Product owner answers, 2026-12-19 (Q4) |
@@ -54,7 +56,7 @@ Last updated: 2026-12-18 (v0.3.1 approved; sample payload analysis).
 | D-39 | Users (answers OR-Q1): staff only for now; authorization designed so client accounts can be added later without restructuring tenancy. | Product owner answers, 2026-12-19 (Q11) |
 | D-40 | Utility meter figures (answers OR-Q2): three sources: utility bill (primary for reconciliation: reading, billing period, meter identifier, units, bill reference), manual reading (value, date/time, source), photograph (supporting evidence; OCR may suggest, a person verifies). Original document, entered value, recorder, time and corrections all kept. | Product owner answers, 2026-12-19 (Q12) |
 | D-41 | Online status and meter summary (answers OR-Q3): online = reported within a rolling 24 h; summary shows today's and month-to-date usage with calendar boundaries in the organization's time zone. | Product owner answers, 2026-12-19 (Q13, Q14) |
-| D-42 | Metering hierarchy (answers OR-Q5): record which meter feeds which, any depth, effective-dated, with flow direction and history; circular relationships prevented unless a documented physical arrangement requires one. | Product owner answers, 2026-12-19 (Q15) |
+| D-42 | Metering hierarchy (answers OR-Q5): record which meter feeds which, any depth, effective-dated, with flow direction and history; circular relationships prevented unless a documented physical arrangement requires one. **Design input (Sage, 2026-12-19):** must support real bulk-to-zonal reconciliation, not only a visual hierarchy: keep totalizer differences, unit conversions, missing-uplink tolerance, and upstream vs downstream discrepancies. | Product owner answers, 2026-12-19 (Q15) |
 | D-43 | Stage order (answers OR-Q4): client view and reconciliation are a distinct stage immediately after Stage 1a, built on Stage 1a's registration, ingestion, resolution, decoding and reading evidence. | Product owner answers, 2026-12-19 (Q16) |
 | D-44 | Evidence levels: what the manufacturer documents, what is inferred from observed packets, and what is experimentally verified are distinct and never interchangeable. No manufacturer-specific definitions are invented. | Product owner answers, 2026-12-19 |
 

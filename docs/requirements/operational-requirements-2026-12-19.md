@@ -78,3 +78,13 @@ Findings from the sample files that refine OR-08 (proposal TS-P1, not yet a deci
 3. "Online" = a message during today (local calendar day) or within the last 24 hours? Usage period on the summary (G6)?
 4. Should the client view and reconciliation move earlier in the stage plan (G1)?
 5. Is one generic "feeds" tree between measurement points (any depth, any client type, effective-dated) the right foundation for reconciliation, rather than DMAs (G4)?
+
+## 5. Design input for the client view and reconciliation stage (Sage, 2026-12-19)
+
+The metering hierarchy (D-42) must support real bulk-to-zonal reconciliation, not only a visual parent-child view. Keep:
+- totalizer differences;
+- unit conversions;
+- tolerance for missing uplinks;
+- discrepancies between upstream and downstream consumption.
+
+The logical design for that stage is drafted only after Sage asks for it, and must not change the approved Stage 1a architecture.
