@@ -15,8 +15,9 @@ The product must never feel designed around one supplier's meters.
 - **Phase:** Foundation / design. No application code yet.
 - **Approved:** Relational model v0.3.1 is logically approved (2026-12-18). This authorizes only the Stage 1a physical database specification. No SQL migrations, implementation or deployment.
 - **Approved:** Decoding Definition Format Specification v1.0 including DF-P1 (2026-12-19, D-26): decoder frames live in the immutable version JSON, no decoder_frame tables in Stage 1a.
-- **Current work:** Stage 1a physical spec v0.2 (`docs/database/stage-1a-physical-spec-v0.2.md`) drafted after Sage's review of v0.1 and the amendment register correction round (revision 2). Awaiting Sage's formal confirmation of the amendments, R-02 r2 (numeric precision) and DF-A1 (amends decoding spec rounding rule). Spec only; no SQL migrations, implementation or deployment. Unresolved DF-U1..U7 and proposal TS-P1 (timestamps) are in the decision register. Sample-analysis proposals P-26..P-31 still await confirmation. Operational requirements OR-01..07 (users, client overview, meter summary, reconciliation) recorded 2026-12-19 with gaps G1-G7, awaiting Sage's answers before any model change.
-- **Next (proposed):** review of the Stage 1a physical spec. The relational work has covered plan step 1 (domain model).
+- **Approved:** Stage 1a Physical Database Specification v0.2 with all amendments (2026-12-19, D-27), and DF-A1 (D-28): decimals that need rounding are rejected, never rounded. This does not by itself authorize SQL migrations or implementation.
+- **Current work:** none in progress; awaiting Sage's direction on the next step (Phase 1 / Stage 1a implementation needs explicit authorization). Unresolved DF-U1..U7 and proposal TS-P1 (timestamps) are in the decision register. Sample-analysis proposals P-26..P-31 still await confirmation. Operational requirements OR-01..07 (users, client overview, meter summary, reconciliation) recorded 2026-12-19 with gaps G1-G7, awaiting Sage's answers before any model change.
+- **Next (proposed):** with plan steps 1 to 3 approved, Stage 1a implementation (migrations, decoding engine, ingestion), once Sage authorizes it. The relational work has covered plan step 1 (domain model).
 
 ## Working rules
 
@@ -34,7 +35,7 @@ The product must never feel designed around one supplier's meters.
 
 - `docs/database/relational-model.md`: logical relational model v0.3.1 (tables, diagrams, temporal uncertainty, tenant integrity, handover envelope, correlation, decoder selection, constraints vs business rules).
 - `docs/database/decision-register.md`: approved, proposed, deferred and unresolved decisions. **Keep this current.**
-- `docs/database/stage-1a-physical-spec-v0.2.md`: Stage 1a physical database specification v0.2 (draft for approval): PostgreSQL 18, verified tenant context, keys and constraints, partition compliance, immutability, traceability to v0.1.
+- `docs/database/stage-1a-physical-spec-v0.2.md`: Stage 1a physical database specification v0.2 (approved 2026-12-19): PostgreSQL 18, verified tenant context, keys and constraints, partition compliance, immutability, traceability to v0.1.
 - `docs/database/stage-1a-physical-spec.md`: v0.1, superseded.
 - `docs/database/stage-1a-physical-spec-v0.2-amendments.md`: v0.2 amendment register from Sage's review: finding, section, assessment, correction, impact, status.
 - `docs/database/validation-scenarios.md`: scenarios A to E walked through the model.

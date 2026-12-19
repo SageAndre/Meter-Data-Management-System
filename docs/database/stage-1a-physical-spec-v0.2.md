@@ -1,6 +1,6 @@
 # Stage 1a Physical Database Specification v0.2 (draft for approval)
 
-Status: **draft for approval.** Supersedes [v0.1](stage-1a-physical-spec.md). Every change from v0.1 is traced to the [amendment register](stage-1a-physical-spec-v0.2-amendments.md) (§13).
+Status: **approved 2026-12-19 (D-27), with DF-A1 (D-28).** Does not by itself authorize SQL, migrations or deployment. Supersedes [v0.1](stage-1a-physical-spec.md). Every change from v0.1 is traced to the [amendment register](stage-1a-physical-spec-v0.2-amendments.md) (§13).
 
 This is a specification only. It contains no SQL, migrations or deployment, and authorizes none.
 
@@ -419,7 +419,11 @@ The following are not in this specification: SQL, migration ordering, seed data 
 | §6 | decoded_message index matches §4.6 | C-01 |
 | §8 | Updated list | C-02..C-04, S-04 |
 
-## 14. Awaiting formal approval
+## 14. Approval record
+
+All items below were approved by the product owner on 2026-12-19 (D-27, D-28).
+
+### Items as they stood before approval
 
 | Item | State |
 |---|---|

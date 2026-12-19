@@ -116,7 +116,7 @@ Every field and output carries a `verification` status (`verified`, `inferred`, 
 | Total extracted values per message | ≤ 4,096 |
 | Integer width | ≤ 64 bits |
 | References | A field may only reference fields declared earlier in the same frame (no forward references, so no loops) |
-| Decimal arithmetic | Exact decimals, 28 significant digits, round half even only if a result exceeds precision (→ warning `precision_rounded`). No binary floating point anywhere |
+| Decimal arithmetic | Exact decimals, 28 significant digits. A result that would need rounding, or falls outside the storage range (19 integer / 9 fractional digits), is **rejected**: presence `invalid`, warning `precision_exceeded` / `range_exceeded`, exact decimal string kept in evidence. Never rounded (DF-A1, D-28, amends the original round-half-even rule). No binary floating point anywhere |
 | Time budget | 10,000 elementary operations per message; exceeding any limit → outcome `limit_exceeded`, no partial observations |
 
 ### 4.4 Not supported, by design

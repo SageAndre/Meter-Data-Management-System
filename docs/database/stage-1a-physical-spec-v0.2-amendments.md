@@ -1,6 +1,6 @@
 # Stage 1a Physical Database Specification: v0.2 Amendment Register
 
-Status: **proposed corrections, awaiting approval.** Source: Sage's technical review of [v0.1](stage-1a-physical-spec.md), 2026-12-19, verdict "return v0.1 for targeted revision; do not proceed to migrations".
+Status: **approved 2026-12-19 (D-27), integrated in [v0.2](stage-1a-physical-spec-v0.2.md).** Source: Sage's technical review of [v0.1](stage-1a-physical-spec.md), 2026-12-19, verdict "return v0.1 for targeted revision; do not proceed to migrations".
 
 This register is the controlled revision. v0.2 of the specification will be produced only after these corrections are approved. Nothing here is a decision until it is approved, and no SQL or migrations are authorized.
 

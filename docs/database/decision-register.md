@@ -39,6 +39,8 @@ Last updated: 2026-12-18 (v0.3.1 approved; sample payload analysis).
 | D-24 | Logical approval authorizes only the Stage 1a physical database specification. No migrations, implementation or deployment. | v0.3.1 brief |
 | D-25 | Relational model v0.3.1 is logically approved. | Product owner, 2026-12-18 |
 | D-26 | Decoding Definition Format Specification v1.0 approved, including DF-P1 (frames, fields and outputs live in the immutable decoder version JSON; no `decoder_frame` / `decoder_frame_output` tables in Stage 1a, amending v0.3.1) and the spec's content DF-P2..DF-P6. Authorizes the Stage 1a physical database specification; no engine, SQL or migrations. | Product owner decision card, 2026-12-19 |
+| D-27 | Stage 1a Physical Database Specification v0.2 approved, including all amendments in the v0.2 amendment register (C-01..C-04, S-01..S-05 with S-02 r2 and S-04 r2, R-01..R-10 with R-02 r2) and PS-P1..PS-P6 as amended. Does not by itself authorize SQL migrations, implementation or deployment. | Product owner, 2026-12-19 ("I approve of this") |
+| D-28 | DF-A1: amends decoding spec v1.0 §4.3. A decimal result that would need rounding, or falls outside 19 integer / 9 fractional digits, is rejected (presence invalid, exact string kept in evidence), never rounded. | Product owner, 2026-12-19 (approval of v0.2 §14) |
 
 ## Proposed (awaiting approval)
 
@@ -70,13 +72,6 @@ Last updated: 2026-12-18 (v0.3.1 approved; sample payload analysis).
 | P-30 | Device clock convention recorded per communication device model, with per-device override. | analysis F6 |
 | TS-P1 | Usage is plotted on the meter's own timestamp (any supplier's meter-time field), converted by the clock convention; if it fails the clock check the reading is flagged and shown on gateway time, marked. Gateway time drives online status and signal quality. | Sage 2026-12-19 (OR-08), refined from samples |
 | P-31 | Integration types per network-server envelope format (`chirpstack_v3`, `chirpstack_v4`). | analysis F1 |
-| DF-A1 | Amends approved decoding spec §4.3: a decimal result that would need rounding, or falls outside the storage range (19 integer / 9 fractional digits), is rejected (presence invalid, exact string kept in evidence), not rounded half-even. | stage-1a v0.2 amendments R-02 r2 |
-| PS-P1 | Enumerations as `text` + CHECK rather than PostgreSQL enum types. | stage-1a-physical-spec §1 |
-| PS-P2 | decoder_version status draft/tested/approved/retired; active and superseded derived from assignments. | stage-1a-physical-spec §4.2 |
-| PS-P3 | Evidence and observation tables monthly range-partitioned from the first migration (departs from plain-first D-08 for these tables only). | stage-1a-physical-spec §5 |
-| PS-P4 | New `clock_convention` table (meter model, meter, comm model, comm device scopes). | stage-1a-physical-spec §4.2 |
-| PS-P5 | Payloads over 512 bytes kept in the delivery, raw message marked oversize, not decoded. | stage-1a-physical-spec §4.5 |
-| PS-P6 | PostgreSQL 18 minimum; database schemas per module; UUIDv7 keys. | stage-1a-physical-spec §1 |
 
 ## Deferred
 
