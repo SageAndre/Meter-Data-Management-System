@@ -94,7 +94,7 @@ def end_membership(user_id: uuid.UUID, body: EndMembership, conn=Depends(tenant_
     return {"id": str(user_id), "status": "ended"}
 
 
-# -- identity providers the organization trusts (A2-P5) -----------------------------------------------
+# -- identity providers the organization trusts (D-62) -----------------------------------------------
 
 @router.get("/organization/identity-providers")
 def list_identity_providers(conn=Depends(tenant_tx)) -> dict:

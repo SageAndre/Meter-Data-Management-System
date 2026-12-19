@@ -1,0 +1,43 @@
+import type { ReactNode } from "react";
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { SessionProvider, useSession } from "./auth/session";
+import { Loading } from "./components/ui";
+import { ChooseOrganization } from "./screens/ChooseOrganization";
+import { Home } from "./screens/Home";
+import { IdentityProviders } from "./screens/IdentityProviders";
+import { Shell } from "./screens/Shell";
+import { SignIn } from "./screens/SignIn";
+import { Users } from "./screens/Users";
+
+function RequireSession({ children }: { children: ReactNode }) {
+  const { me, loading } = useSession();
+  const location = useLocation();
+  if (loading) return <div className="centered"><Loading /></div>;
+  if (!me) return <Navigate to={`/signin?return_to=${encodeURIComponent(location.pathname + location.search)}`} replace />;
+  return <>{children}</>;
+}
+
+export function AppRoutes() {
+  return (
+    <Routes>
+      <Route path="/signin" element={<SignIn />} />
+      <Route path="/choose-organization" element={<ChooseOrganization />} />
+      <Route element={<RequireSession><Shell /></RequireSession>}>
+        <Route index element={<Home />} />
+        <Route path="users" element={<Users />} />
+        <Route path="settings/sign-in" element={<IdentityProviders />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Route>
+    </Routes>
+  );
+}
+
+export function App() {
+  return (
+    <BrowserRouter>
+      <SessionProvider>
+        <AppRoutes />
+      </SessionProvider>
+    </BrowserRouter>
+  );
+}
