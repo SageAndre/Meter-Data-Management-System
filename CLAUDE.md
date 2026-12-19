@@ -53,6 +53,8 @@ The product must never feel designed around one supplier's meters.
 | Security | Tenant-scoped permissions |
 | Extensibility | New manufacturers are supported without redesigning the core |
 
+**Rule (Sage, 2026-12-19):** the MDMS is not designed around any one client type either. Clients may be schools, industrial sites, warehouses, residential estates or anything else; client type is data, and metering layouts (utility → bulk → zones → houses) can have any depth.
+
 **Rule:** the MDMS never uses a manufacturer's payload format as its internal data model. Everything is translated into a common representation.
 
 ## Decision: configurable decoding engine (agreed 2026-12-18)

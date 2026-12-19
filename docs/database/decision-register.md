@@ -125,4 +125,4 @@ Last updated: 2026-12-18 (v0.3.1 approved; sample payload analysis).
 | OR-Q2 | Source of utility supply-meter figures (bill, manual read, telemetry) and how to model them | Reconciliation | Product owner; sample utility bill | Unknown |
 | OR-Q3 | "Online" rule (local calendar day vs last 24 h), signal display rule, usage period on meter summary | Client view | Product owner decision | Unknown |
 | OR-Q4 | Move client view and reconciliation earlier in the stage plan? | Stage plan | Product owner decision | Unchanged |
-| OR-Q5 | Upstream/downstream link between measurement points vs DMA for client reconciliation | Reconciliation | Product owner decision | Unknown |
+| OR-Q5 | Generic any-depth "feeds" tree between measurement points (any client type) vs DMA as the basis for reconciliation | Reconciliation | Product owner decision | Unknown |
