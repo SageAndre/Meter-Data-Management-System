@@ -20,9 +20,9 @@ The product must never feel designed around one supplier's meters.
 - **Decided 2026-12-19 (D-48):** agreement with a network-server codec counts as **inferred**, per field; inferred fields feed register readings only after per-field product-owner approval. The example definitions therefore feed no register readings yet.
 - **Approved 2026-12-19:** DF-A2 evidence levels (D-45); **Stage 1a implementation authorized (D-46)**, delivered through pull requests, no production deployment; client view and reconciliation logical design may be drafted (D-47).
 - **Approved 2026-12-19 (D-49):** client view and reconciliation design v0.1 (CV-P1..P12); build authorized in CV-P12 order, one PR per step. CV-Q1..Q6 open, built as settings with proposed defaults.
-- **Current work:** client view build. Steps 1 (clients, sites, measurement points, installations), 2 (meter summary, client overview), 3 (feeds hierarchy), 4 (usage calculation), 5 (utility figures) and 6 (reconciliation) built: the client view stage is complete in code. PR 5 (step 1) is open; later steps follow one PR at a time. Manufacturer documentation still needed for DF-U1/U2/U4/U5.
+- **Current work:** client view build. Steps 1 (clients, sites, measurement points, installations), 2 (meter summary, client overview), 3 (feeds hierarchy), 4 (usage calculation), 5 (utility figures) and 6 (reconciliation) built: the client view stage is complete in code. All merged (PRs 5 to 10). Manufacturer documentation still needed for DF-U1/U2/U4/U5.
 - **Merged:** PR 1 (database), PR 3 (decoding engine and intake), PR 4 (client view design). Stage 1a code is complete on `main`.
-- **Next:** land steps 2 to 6 as PRs, one at a time; then decide the next stage with Sage (API/UI, object storage for utility documents). The relational work has covered plan step 1 (domain model).
+- **Next (chosen 2026-12-19):** API and admin screens. Plan v0.1 drafted for review (`docs/design/api-and-admin-ui-plan-v0.1.md`); no code until approved. The relational work has covered plan step 1 (domain model).
 
 ## Working rules
 
@@ -47,6 +47,7 @@ The product must never feel designed around one supplier's meters.
 - `docs/database/implementation-stages.md`: stages 1a to 1d, Stage 1a acceptance criteria and dependencies.
 - `docs/analysis/sample-payloads-2026-12-18.md`: findings from three real device histories (sample files live in project files, not the repo).
 - `docs/design/client-view-reconciliation-v0.1.md`: client view and reconciliation logical design v0.1 (approved, D-49): clients, sites, measurement points, feeds hierarchy, utility figures, usage calculation, meter summary, reconciliation templates and runs. Proposals CV-P1..P12, questions CV-Q1..Q6.
+- `docs/design/api-and-admin-ui-plan-v0.1.md`: API and admin screens plan v0.1 (draft for review): architecture, sign-in, API areas, screens, build order, questions UI-Q1..Q6.
 - `docs/requirements/operational-requirements-2026-12-19.md`: Sage's operational requirements (users, clients, meter summary, reconciliation), glossary, fit-gap against v0.3.1, open questions.
 - `docs/decoding/decoding-definition-format-v1.0.md`: decoding definition format spec v1.0 (approved 2026-12-19), amended by DF-A1 and DF-A2 (§14, evidence basis), with JSON Schemas (`schema/`), two example supplier definitions (`examples/`), worked decoded outputs (`examples/worked/`) and test vectors (`test-vectors/`). Examples use anonymized "Family A/B" names.
 
