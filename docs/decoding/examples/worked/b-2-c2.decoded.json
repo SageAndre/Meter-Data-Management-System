@@ -13,7 +13,7 @@
   "decoder": {
     "definition_key": "family-b.lorawan.bulk",
     "version": "0.1.0-example",
-    "content_sha256": "c87dc53fa6ff43a2c97a04f45296cd395d1a2359173c6f9b24bc9e532d375980"
+    "content_sha256": "de553cab621145afea71654893a3c5373cea03a79218ca70f77f10c05101604e"
   },
   "engine_version": "mdms-decoding-engine/1.0.0",
   "selection": {
@@ -39,7 +39,7 @@
       "raw_value": null,
       "transform": null,
       "unit": null,
-      "evidence_basis": "experimentally_verified",
+      "evidence_basis": "inferred",
       "warnings": []
     },
     {
@@ -73,7 +73,7 @@
       "raw_value": "2509000028",
       "transform": null,
       "unit": null,
-      "evidence_basis": "experimentally_verified",
+      "evidence_basis": "inferred",
       "warnings": []
     },
     {
@@ -89,7 +89,7 @@
       "raw_value": 194,
       "transform": null,
       "unit": null,
-      "evidence_basis": "experimentally_verified",
+      "evidence_basis": "inferred",
       "warnings": []
     },
     {
@@ -107,7 +107,7 @@
         "scale": "0.001"
       },
       "unit": null,
-      "evidence_basis": "experimentally_verified",
+      "evidence_basis": "inferred",
       "warnings": []
     },
     {
@@ -125,7 +125,7 @@
         "scale": "0.1"
       },
       "unit": null,
-      "evidence_basis": "experimentally_verified",
+      "evidence_basis": "inferred",
       "warnings": []
     },
     {
@@ -143,7 +143,7 @@
         "scale": "0.01"
       },
       "unit": "V",
-      "evidence_basis": "experimentally_verified",
+      "evidence_basis": "inferred",
       "warnings": []
     },
     {
@@ -161,7 +161,7 @@
         "scale": "0.01"
       },
       "unit": "V",
-      "evidence_basis": "experimentally_verified",
+      "evidence_basis": "inferred",
       "warnings": []
     },
     {
@@ -177,7 +177,7 @@
       "raw_value": 0,
       "transform": null,
       "unit": null,
-      "evidence_basis": "experimentally_verified",
+      "evidence_basis": "inferred",
       "warnings": []
     },
     {
@@ -233,7 +233,7 @@
         "scale": "0.001"
       },
       "unit": null,
-      "evidence_basis": "experimentally_verified",
+      "evidence_basis": "inferred",
       "warnings": []
     },
     {
@@ -251,7 +251,7 @@
         "scale": "0.1"
       },
       "unit": null,
-      "evidence_basis": "experimentally_verified",
+      "evidence_basis": "inferred",
       "warnings": []
     },
     {
@@ -267,7 +267,7 @@
       "raw_value": "090023041125",
       "transform": null,
       "unit": null,
-      "evidence_basis": "experimentally_verified",
+      "evidence_basis": "inferred",
       "warnings": []
     },
     {
@@ -301,7 +301,7 @@
       "raw_value": null,
       "transform": null,
       "unit": null,
-      "evidence_basis": "experimentally_verified",
+      "evidence_basis": "inferred",
       "warnings": []
     }
   ],
@@ -332,50 +332,6 @@
   ],
   "observations": [
     {
-      "kind": "register_reading",
-      "measurement_type": "cumulative_volume",
-      "register_code": "forward",
-      "value": "1.1",
-      "unit": null,
-      "unit_evidence_basis": "unverified",
-      "source_field": "total_flow",
-      "time": {
-        "basis": "timestamp_field",
-        "timestamp_field": "frame_time",
-        "derivation": null,
-        "evidence_basis": "experimentally_verified",
-        "utc_candidate": "2025-11-04T21:00:09Z",
-        "conversion_status": "converted"
-      },
-      "interval": null,
-      "evidence_basis": "experimentally_verified",
-      "warnings": [
-        "unit_unverified"
-      ]
-    },
-    {
-      "kind": "register_reading",
-      "measurement_type": "cumulative_volume",
-      "register_code": "reverse",
-      "value": "0",
-      "unit": null,
-      "unit_evidence_basis": "unverified",
-      "source_field": "reverse_total_flow",
-      "time": {
-        "basis": "timestamp_field",
-        "timestamp_field": "frame_time",
-        "derivation": null,
-        "evidence_basis": "experimentally_verified",
-        "utc_candidate": "2025-11-04T21:00:09Z",
-        "conversion_status": "converted"
-      },
-      "interval": null,
-      "evidence_basis": "experimentally_verified",
-      "warnings": [
-        "unit_unverified"
-      ]
-    },
-    {
       "kind": "measurement",
       "measurement_type": "flow_rate",
       "register_code": null,
@@ -387,12 +343,12 @@
         "basis": "timestamp_field",
         "timestamp_field": "frame_time",
         "derivation": null,
-        "evidence_basis": "experimentally_verified",
+        "evidence_basis": "inferred",
         "utc_candidate": "2025-11-04T21:00:09Z",
         "conversion_status": "converted"
       },
       "interval": null,
-      "evidence_basis": "experimentally_verified",
+      "evidence_basis": "inferred",
       "warnings": [
         "unit_unverified"
       ]
@@ -403,18 +359,18 @@
       "register_code": null,
       "value": "3.69",
       "unit": "V",
-      "unit_evidence_basis": "experimentally_verified",
+      "unit_evidence_basis": "inferred",
       "source_field": "voltage_meter",
       "time": {
         "basis": "timestamp_field",
         "timestamp_field": "frame_time",
         "derivation": null,
-        "evidence_basis": "experimentally_verified",
+        "evidence_basis": "inferred",
         "utc_candidate": "2025-11-04T21:00:09Z",
         "conversion_status": "converted"
       },
       "interval": null,
-      "evidence_basis": "experimentally_verified",
+      "evidence_basis": "inferred",
       "warnings": []
     },
     {
@@ -453,7 +409,7 @@
       "source_field": "meter_address",
       "time": null,
       "interval": null,
-      "evidence_basis": "experimentally_verified",
+      "evidence_basis": "inferred",
       "warnings": []
     }
   ],
@@ -461,9 +417,11 @@
     "start_marker",
     "device_type_code",
     "function_code",
+    "total_flow",
     "voltage_radio_unit",
     "status_word",
     "reverse_current_flow",
+    "reverse_total_flow",
     "check_byte",
     "end_marker"
   ],

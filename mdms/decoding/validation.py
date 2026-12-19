@@ -21,7 +21,9 @@ from .limits import MAX_CONDITION_DEPTH, MAX_NESTING
 
 STRONG_CITATIONS = {
     "documented": {"manufacturer_document"},
-    "experimentally_verified": {"codec_comparison", "field_experiment", "lab_experiment"},
+    # D-48: agreement with a network-server codec is implementation agreement only, so it supports
+    # `inferred`, never `experimentally_verified`.
+    "experimentally_verified": {"field_experiment", "lab_experiment"},
 }
 INTEGER_TYPES = {"uint", "int", "bits"}
 

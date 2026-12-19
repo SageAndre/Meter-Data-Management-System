@@ -13,7 +13,7 @@
   "decoder": {
     "definition_key": "family-a.lorawan.app",
     "version": "0.1.0-example",
-    "content_sha256": "103252a8b4a5fa46d0e377addfc79ec202dbe14d259c485fbd94bfce752f1255"
+    "content_sha256": "d890527db89d723a002345c6283d2334cfae5b9355c5efda7468a02e4d8b1b90"
   },
   "engine_version": "mdms-decoding-engine/1.0.0",
   "selection": {
@@ -39,7 +39,7 @@
       "raw_value": 6,
       "transform": null,
       "unit": null,
-      "evidence_basis": "experimentally_verified",
+      "evidence_basis": "inferred",
       "warnings": []
     },
     {
@@ -67,7 +67,7 @@
       },
       "transform": null,
       "unit": null,
-      "evidence_basis": "experimentally_verified",
+      "evidence_basis": "inferred",
       "warnings": []
     },
     {
@@ -99,7 +99,7 @@
       "raw_value": 3380476,
       "transform": null,
       "unit": null,
-      "evidence_basis": "experimentally_verified",
+      "evidence_basis": "inferred",
       "warnings": []
     },
     {
@@ -115,7 +115,7 @@
       "raw_value": 1591248,
       "transform": null,
       "unit": null,
-      "evidence_basis": "experimentally_verified",
+      "evidence_basis": "inferred",
       "warnings": []
     },
     {
@@ -143,7 +143,7 @@
       },
       "transform": null,
       "unit": null,
-      "evidence_basis": "experimentally_verified",
+      "evidence_basis": "inferred",
       "warnings": []
     },
     {
@@ -171,7 +171,7 @@
       },
       "transform": null,
       "unit": null,
-      "evidence_basis": "experimentally_verified",
+      "evidence_basis": "inferred",
       "warnings": []
     },
     {
@@ -187,7 +187,7 @@
       "raw_value": 100,
       "transform": null,
       "unit": "%",
-      "evidence_basis": "experimentally_verified",
+      "evidence_basis": "inferred",
       "warnings": []
     },
     {
@@ -203,7 +203,7 @@
       "raw_value": 20,
       "transform": null,
       "unit": "Cel",
-      "evidence_basis": "experimentally_verified",
+      "evidence_basis": "inferred",
       "warnings": []
     }
   ],
@@ -232,33 +232,12 @@
       }
     }
   ],
-  "observations": [
-    {
-      "kind": "register_reading",
-      "measurement_type": "cumulative_volume",
-      "register_code": "forward",
-      "value": 3380476,
-      "unit": null,
-      "unit_evidence_basis": "unverified",
-      "source_field": "midnight_totaliser",
-      "time": {
-        "basis": "timestamp_field",
-        "timestamp_field": "device_time",
-        "derivation": null,
-        "evidence_basis": "inferred",
-        "utc_candidate": "2025-11-29T21:59:59Z",
-        "conversion_status": "converted"
-      },
-      "interval": null,
-      "evidence_basis": "experimentally_verified",
-      "warnings": [
-        "unit_unverified"
-      ]
-    }
-  ],
+  "observations": [],
   "unmapped_fields": [
     "protocol_version",
     "credit_remaining",
+    "device_time",
+    "midnight_totaliser",
     "midnight_leak_totaliser",
     "daily_delta_a",
     "daily_delta_c",

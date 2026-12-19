@@ -13,7 +13,7 @@
   "decoder": {
     "definition_key": "family-a.lorawan.app",
     "version": "0.1.0-example",
-    "content_sha256": "103252a8b4a5fa46d0e377addfc79ec202dbe14d259c485fbd94bfce752f1255"
+    "content_sha256": "d890527db89d723a002345c6283d2334cfae5b9355c5efda7468a02e4d8b1b90"
   },
   "engine_version": "mdms-decoding-engine/1.0.0",
   "selection": {
@@ -39,7 +39,7 @@
       "raw_value": 5,
       "transform": null,
       "unit": null,
-      "evidence_basis": "experimentally_verified",
+      "evidence_basis": "inferred",
       "warnings": []
     },
     {
@@ -55,7 +55,7 @@
       "raw_value": 135,
       "transform": null,
       "unit": null,
-      "evidence_basis": "experimentally_verified",
+      "evidence_basis": "inferred",
       "warnings": []
     },
     {
@@ -83,7 +83,7 @@
       },
       "transform": null,
       "unit": null,
-      "evidence_basis": "experimentally_verified",
+      "evidence_basis": "inferred",
       "warnings": []
     },
     {
@@ -102,7 +102,7 @@
       "raw_value": 0,
       "transform": null,
       "unit": null,
-      "evidence_basis": "experimentally_verified",
+      "evidence_basis": "inferred",
       "warnings": []
     },
     {
@@ -124,7 +124,7 @@
       "raw_value": 2,
       "transform": null,
       "unit": null,
-      "evidence_basis": "experimentally_verified",
+      "evidence_basis": "inferred",
       "warnings": []
     },
     {
@@ -156,7 +156,7 @@
       "raw_value": 6009,
       "transform": null,
       "unit": null,
-      "evidence_basis": "experimentally_verified",
+      "evidence_basis": "inferred",
       "warnings": []
     },
     {
@@ -172,7 +172,7 @@
       "raw_value": 864,
       "transform": null,
       "unit": null,
-      "evidence_basis": "experimentally_verified",
+      "evidence_basis": "inferred",
       "warnings": []
     },
     {
@@ -200,7 +200,7 @@
       },
       "transform": null,
       "unit": null,
-      "evidence_basis": "experimentally_verified",
+      "evidence_basis": "inferred",
       "warnings": []
     },
     {
@@ -228,7 +228,7 @@
       },
       "transform": null,
       "unit": null,
-      "evidence_basis": "experimentally_verified",
+      "evidence_basis": "inferred",
       "warnings": []
     },
     {
@@ -256,7 +256,7 @@
       },
       "transform": null,
       "unit": null,
-      "evidence_basis": "experimentally_verified",
+      "evidence_basis": "inferred",
       "warnings": []
     },
     {
@@ -314,7 +314,7 @@
       },
       "transform": null,
       "unit": null,
-      "evidence_basis": "experimentally_verified",
+      "evidence_basis": "inferred",
       "warnings": []
     },
     {
@@ -360,7 +360,7 @@
       "raw_value": 100,
       "transform": null,
       "unit": "%",
-      "evidence_basis": "experimentally_verified",
+      "evidence_basis": "inferred",
       "warnings": []
     },
     {
@@ -407,54 +407,6 @@
   ],
   "observations": [
     {
-      "kind": "register_reading",
-      "measurement_type": "cumulative_volume",
-      "register_code": "forward",
-      "value": 6009,
-      "unit": null,
-      "unit_evidence_basis": "unverified",
-      "source_field": "midnight_totaliser",
-      "time": {
-        "basis": "derived_from_timestamp",
-        "timestamp_field": "device_time",
-        "derivation": "start_of_local_day",
-        "evidence_basis": "unverified",
-        "utc_candidate": "2024-12-15T22:00:00Z",
-        "derived_wall_clock": "2024-12-16T00:00:00",
-        "conversion_status": "converted"
-      },
-      "interval": null,
-      "evidence_basis": "experimentally_verified",
-      "warnings": [
-        "unit_unverified",
-        "time_semantics_unverified"
-      ]
-    },
-    {
-      "kind": "register_reading",
-      "measurement_type": "cumulative_leak_volume",
-      "register_code": "leak",
-      "value": 864,
-      "unit": null,
-      "unit_evidence_basis": "unverified",
-      "source_field": "midnight_leak_totaliser",
-      "time": {
-        "basis": "derived_from_timestamp",
-        "timestamp_field": "device_time",
-        "derivation": "start_of_local_day",
-        "evidence_basis": "unverified",
-        "utc_candidate": "2024-12-15T22:00:00Z",
-        "derived_wall_clock": "2024-12-16T00:00:00",
-        "conversion_status": "converted"
-      },
-      "interval": null,
-      "evidence_basis": "experimentally_verified",
-      "warnings": [
-        "unit_unverified",
-        "time_semantics_unverified"
-      ]
-    },
-    {
       "kind": "measurement",
       "measurement_type": "prepaid_credit_remaining",
       "register_code": null,
@@ -471,7 +423,7 @@
         "conversion_status": "converted"
       },
       "interval": null,
-      "evidence_basis": "experimentally_verified",
+      "evidence_basis": "inferred",
       "warnings": [
         "unit_unverified"
       ]
@@ -489,7 +441,7 @@
       "source_field": "mode",
       "time": null,
       "interval": null,
-      "evidence_basis": "experimentally_verified",
+      "evidence_basis": "inferred",
       "warnings": []
     },
     {
@@ -498,7 +450,7 @@
       "register_code": null,
       "value": 100,
       "unit": "%",
-      "unit_evidence_basis": "experimentally_verified",
+      "unit_evidence_basis": "inferred",
       "source_field": "battery_percent",
       "time": {
         "basis": "timestamp_field",
@@ -509,7 +461,7 @@
         "conversion_status": "converted"
       },
       "interval": null,
-      "evidence_basis": "experimentally_verified",
+      "evidence_basis": "inferred",
       "warnings": []
     }
   ],
@@ -517,6 +469,8 @@
     "protocol_version",
     "ops_flags",
     "credit_sign",
+    "midnight_totaliser",
+    "midnight_leak_totaliser",
     "leak_flow_0",
     "leak_flow_1",
     "daily_delta_a",

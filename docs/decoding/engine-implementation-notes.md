@@ -28,7 +28,7 @@ These are choices the specification leaves open. None changes an approved rule.
 9. **Checksums.** `crc16_ccitt` is CRC-16/CCITT-FALSE (poly 0x1021, init 0xFFFF). Stored 16-bit checksums default to little-endian for Modbus and big-endian for CCITT, overridable with `endian`. Algorithms are tested against the published check values for "123456789".
 10. **Deviation.** Computed in whole microseconds, emitted as a JSON number with at most six decimals.
 11. **Validator additions.** `enum` cannot be combined with `transform`; `repeat` needs exactly one of `count` or `count_field`; array elements need the parameters of their type.
-12. **Evidence mapping (DF-A2).** In the examples, agreement with the network server's codec over the samples is recorded as `experimentally_verified` with citation kind `codec_comparison`. If the product owner prefers to treat codec agreement as `inferred`, that is a data change in the definitions, not a code change.
+12. **Evidence mapping (DF-A2, D-48).** Agreement with the network server's codec is `inferred` (citation kind `codec_comparison`); the validator refuses `codec_comparison` as support for `experimentally_verified`. In the examples this withdrew the register-reading outputs until per-field approval.
 
 ## Running
 
@@ -42,4 +42,4 @@ The sample histories hold gateway names and locations and are never committed.
 
 ## Result over the real samples (2026-12-19)
 
-All 12,927 records of the three histories were decoded: 24 had an empty payload, 105 Family A records on fPorts 5, 37 and 66 gave `no_frame` (no layout defined, L4), and every other record selected its frame with outcome `ok`. No `failed`, `partial` or `limit_exceeded` outcomes. Field agreement with the network-server codec is identical to §11.1 of the specification: every experimentally verified field matches on every comparable record; the three known disagreements are on fields marked inferred or unverified (`device_serial`, `iot_uplinks`, `daily_delta_b`).
+All 12,927 records of the three histories were decoded: 24 had an empty payload, 105 Family A records on fPorts 5, 37 and 66 gave `no_frame` (no layout defined, L4), and every other record selected its frame with outcome `ok`. No `failed`, `partial` or `limit_exceeded` outcomes. Field agreement with the network-server codec is identical to §11.1 of the specification: every field recorded as codec agreement matches on every comparable record; the three known disagreements are `device_serial`, `iot_uplinks` and `daily_delta_b`, which were already marked as weaker evidence.

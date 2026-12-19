@@ -12,7 +12,7 @@
     }
   },
   "version": "0.1.0-example",
-  "notes": "Built only from the evidence in the sample history 004a7701240c08e0 (8,647 fPort 2 frames). The frame resembles a common 0x68 ... 0x16 meter-bus framing, but no standard is assumed: every field below rests on the sample evidence alone.",
+  "notes": "Built only from the evidence in the sample history 004a7701240c08e0 (8,647 fPort 2 frames). The frame resembles a common 0x68 ... 0x16 meter-bus framing, but no standard is assumed: every field below rests on the sample evidence alone. D-48 (2026-12-19): agreement with the network-server codec is classified as inferred. Register-reading outputs fed by these fields were withdrawn until the product owner approves them per field. Withdrawn: b.2.c2:total_flow, b.2.c2:reverse_total_flow.",
   "identification": [
     {
       "id": "framing",
@@ -28,7 +28,7 @@
           "offset": 0,
           "hex": "68",
           "on_failure": "reject_frame",
-          "evidence_basis": "experimentally_verified",
+          "evidence_basis": "inferred",
           "citations": [
             {
               "kind": "codec_comparison",
@@ -43,7 +43,7 @@
           "size": 1,
           "endian": "little",
           "evidence": "Codec functionCode 0xc2 on every sample.",
-          "evidence_basis": "experimentally_verified",
+          "evidence_basis": "inferred",
           "citations": [
             {
               "kind": "codec_comparison",
@@ -73,7 +73,7 @@
           "offset": 0,
           "hex": "68",
           "on_failure": "reject_frame",
-          "evidence_basis": "experimentally_verified",
+          "evidence_basis": "inferred",
           "citations": [
             {
               "kind": "codec_comparison",
@@ -97,7 +97,7 @@
           "size": 5,
           "digit_order": "as_stored",
           "evidence": "Codec deviceAddress (2509000028). Differs from the network-server device name.",
-          "evidence_basis": "experimentally_verified",
+          "evidence_basis": "inferred",
           "citations": [
             {
               "kind": "codec_comparison",
@@ -111,7 +111,7 @@
           "offset": 7,
           "size": 1,
           "endian": "little",
-          "evidence_basis": "experimentally_verified",
+          "evidence_basis": "inferred",
           "citations": [
             {
               "kind": "codec_comparison",
@@ -130,7 +130,7 @@
           },
           "unit": null,
           "evidence": "Codec currentFlow on all 8,647 frames. Unit not documented.",
-          "evidence_basis": "experimentally_verified",
+          "evidence_basis": "inferred",
           "citations": [
             {
               "kind": "codec_comparison",
@@ -149,7 +149,7 @@
           },
           "unit": null,
           "evidence": "Codec totalFlow on all frames. Unit not documented.",
-          "evidence_basis": "experimentally_verified",
+          "evidence_basis": "inferred",
           "citations": [
             {
               "kind": "codec_comparison",
@@ -168,7 +168,7 @@
           },
           "unit": "V",
           "evidence": "Codec voltageRTU.",
-          "evidence_basis": "experimentally_verified",
+          "evidence_basis": "inferred",
           "citations": [
             {
               "kind": "codec_comparison",
@@ -187,7 +187,7 @@
           },
           "unit": "V",
           "evidence": "Codec voltageMeter.",
-          "evidence_basis": "experimentally_verified",
+          "evidence_basis": "inferred",
           "citations": [
             {
               "kind": "codec_comparison",
@@ -202,7 +202,7 @@
           "size": 2,
           "endian": "little",
           "evidence": "Codec status.",
-          "evidence_basis": "experimentally_verified",
+          "evidence_basis": "inferred",
           "citations": [
             {
               "kind": "codec_comparison",
@@ -254,7 +254,7 @@
             "scale": "0.001"
           },
           "unit": null,
-          "evidence_basis": "experimentally_verified",
+          "evidence_basis": "inferred",
           "citations": [
             {
               "kind": "codec_comparison",
@@ -272,7 +272,7 @@
             "scale": "0.1"
           },
           "unit": null,
-          "evidence_basis": "experimentally_verified",
+          "evidence_basis": "inferred",
           "citations": [
             {
               "kind": "codec_comparison",
@@ -298,7 +298,7 @@
           "semantics": "wall_clock",
           "clock_source": "unknown",
           "evidence": "Equals codec timestamp on all frames; about +2 h from gateway reception, so local wall-clock time. Whether the meter or the radio unit sets this clock is not established.",
-          "evidence_basis": "experimentally_verified",
+          "evidence_basis": "inferred",
           "citations": [
             {
               "kind": "codec_comparison",
@@ -321,7 +321,7 @@
           "offset": 35,
           "hex": "16",
           "on_failure": "reject_frame",
-          "evidence_basis": "experimentally_verified",
+          "evidence_basis": "inferred",
           "citations": [
             {
               "kind": "codec_comparison",
@@ -332,32 +332,6 @@
       ],
       "outputs": [
         {
-          "from": "total_flow",
-          "kind": "register_reading",
-          "measurement_type": "cumulative_volume",
-          "register_code": "forward",
-          "unit": null,
-          "time": {
-            "basis": "timestamp_field",
-            "timestamp": "frame_time",
-            "evidence_basis": "experimentally_verified"
-          },
-          "unit_evidence_basis": "unverified"
-        },
-        {
-          "from": "reverse_total_flow",
-          "kind": "register_reading",
-          "measurement_type": "cumulative_volume",
-          "register_code": "reverse",
-          "unit": null,
-          "time": {
-            "basis": "timestamp_field",
-            "timestamp": "frame_time",
-            "evidence_basis": "experimentally_verified"
-          },
-          "unit_evidence_basis": "unverified"
-        },
-        {
           "from": "current_flow",
           "kind": "measurement",
           "measurement_type": "flow_rate",
@@ -365,7 +339,7 @@
           "time": {
             "basis": "timestamp_field",
             "timestamp": "frame_time",
-            "evidence_basis": "experimentally_verified"
+            "evidence_basis": "inferred"
           },
           "unit_evidence_basis": "unverified"
         },
@@ -377,9 +351,9 @@
           "time": {
             "basis": "timestamp_field",
             "timestamp": "frame_time",
-            "evidence_basis": "experimentally_verified"
+            "evidence_basis": "inferred"
           },
-          "unit_evidence_basis": "experimentally_verified"
+          "unit_evidence_basis": "inferred"
         },
         {
           "from": "status_bit_6",
@@ -399,7 +373,7 @@
           "measurement_type": "meter_protocol_address"
         }
       ],
-      "evidence_basis": "experimentally_verified"
+      "evidence_basis": "inferred"
     },
     {
       "id": "b.223",

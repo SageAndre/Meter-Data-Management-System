@@ -129,3 +129,25 @@ def test_catalog_rule_7():
     assert rules(d, catalog) == []
     d["frames"][0]["outputs"][0].update(measurement_type="nope", register_code="leak", unit="gallonz")
     assert rules(d, catalog) == ["7"]
+
+
+def test_codec_agreement_supports_inferred_only():
+    """D-48: agreement with a network-server codec is implementation agreement, not verification."""
+    codec = [{"kind": "codec_comparison", "ref": "network-server codec output"}]
+    as_verified = f("a", "uint", offset=0, size=1, endian="little")
+    as_verified["citations"] = codec
+    assert rules(doc([as_verified], length={"exact": 1})) == ["DF-A2"]
+    as_inferred = f("a", "uint", offset=0, size=1, endian="little", evidence_basis="inferred")
+    as_inferred["citations"] = codec
+    assert rules(doc([as_inferred], length={"exact": 1})) == []
+
+
+def test_example_definitions_feed_no_register_readings_until_approved():
+    import json
+    import pathlib
+
+    root = pathlib.Path(__file__).resolve().parents[2] / "docs" / "decoding" / "examples"
+    for name in ("family-a", "family-b"):
+        d = json.loads((root / f"{name}.example-definition.json").read_text())
+        kinds = {o["kind"] for fr in d["frames"] for o in fr.get("outputs", [])}
+        assert "register_reading" not in kinds

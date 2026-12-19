@@ -53,7 +53,7 @@
       },
       "verification": {
         "status": "partially_verified",
-        "basis": "Experimentally verified and inferred fields asserted only. Experimentally verified fields match the network-server codec on every sample of the frame; inferred fields rest on physical consistency. Unverified fields: device_type_code, check_byte"
+        "basis": "Inferred fields asserted only (D-48: codec agreement is inferred). Fields recorded as codec agreement match the network-server codec on every sample of the frame; inferred fields rest on physical consistency. Unverified fields: device_type_code, check_byte"
       }
     },
     {
@@ -87,7 +87,7 @@
       },
       "verification": {
         "status": "partially_verified",
-        "basis": "Experimentally verified and inferred fields asserted only. Experimentally verified fields match the network-server codec on every sample of the frame; inferred fields rest on physical consistency. Unverified fields: frame_bytes"
+        "basis": "Inferred fields asserted only (D-48: codec agreement is inferred). Fields recorded as codec agreement match the network-server codec on every sample of the frame; inferred fields rest on physical consistency. Unverified fields: frame_bytes"
       }
     }
   ]

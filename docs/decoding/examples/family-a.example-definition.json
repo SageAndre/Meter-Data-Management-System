@@ -15,7 +15,7 @@
     }
   },
   "version": "0.1.0-example",
-  "notes": "Built only from the evidence in the sample history 9cd9cb00000237d1. Field status per field: verified = matches the network-server codec output on every sample of that frame; inferred = consistent with physical evidence but no independent decode; unverified = meaning, scaling or layout not established.",
+  "notes": "Built only from the evidence in the sample history 9cd9cb00000237d1. Field status per field: verified = matches the network-server codec output on every sample of that frame; inferred = consistent with physical evidence but no independent decode; unverified = meaning, scaling or layout not established. D-48 (2026-12-19): agreement with the network-server codec is classified as inferred. Register-reading outputs fed by these fields were withdrawn until the product owner approves them per field. Withdrawn: a.119.v4:totaliser, a.119.v4:leak_totaliser, a.60-61.v5:midnight_totaliser, a.60-61.v5:midnight_leak_totaliser, a.60-61.v6:midnight_totaliser.",
   "identification": [
     {
       "id": "protocol-version-byte",
@@ -35,7 +35,7 @@
           "size": 1,
           "endian": "little",
           "evidence": "Codec field Protocol equals byte 0 on every decoded sample.",
-          "evidence_basis": "experimentally_verified",
+          "evidence_basis": "inferred",
           "citations": [
             {
               "kind": "codec_comparison",
@@ -65,7 +65,7 @@
           "offset": 0,
           "size": 1,
           "endian": "little",
-          "evidence_basis": "experimentally_verified",
+          "evidence_basis": "inferred",
           "citations": [
             {
               "kind": "codec_comparison",
@@ -80,7 +80,7 @@
           "size": 1,
           "endian": "little",
           "evidence": "Codec OpsFlags. Bit meanings not established.",
-          "evidence_basis": "experimentally_verified",
+          "evidence_basis": "inferred",
           "citations": [
             {
               "kind": "codec_comparison",
@@ -124,7 +124,7 @@
           "endian": "little",
           "unit": null,
           "evidence": "Codec Totaliser. Unit not documented.",
-          "evidence_basis": "experimentally_verified",
+          "evidence_basis": "inferred",
           "citations": [
             {
               "kind": "codec_comparison",
@@ -139,7 +139,7 @@
           "size": 4,
           "endian": "little",
           "unit": null,
-          "evidence_basis": "experimentally_verified",
+          "evidence_basis": "inferred",
           "citations": [
             {
               "kind": "codec_comparison",
@@ -153,7 +153,7 @@
           "offset": 17,
           "size": 4,
           "endian": "little",
-          "evidence_basis": "experimentally_verified",
+          "evidence_basis": "inferred",
           "citations": [
             {
               "kind": "codec_comparison",
@@ -167,7 +167,7 @@
           "offset": 21,
           "size": 4,
           "endian": "little",
-          "evidence_basis": "experimentally_verified",
+          "evidence_basis": "inferred",
           "citations": [
             {
               "kind": "codec_comparison",
@@ -196,7 +196,7 @@
           "offset": 41,
           "size": 1,
           "endian": "little",
-          "evidence_basis": "experimentally_verified",
+          "evidence_basis": "inferred",
           "citations": [
             {
               "kind": "codec_comparison",
@@ -210,7 +210,7 @@
           "offset": 42,
           "size": 1,
           "endian": "little",
-          "evidence_basis": "experimentally_verified",
+          "evidence_basis": "inferred",
           "citations": [
             {
               "kind": "codec_comparison",
@@ -225,7 +225,7 @@
           "size": 1,
           "endian": "little",
           "unit": "%",
-          "evidence_basis": "experimentally_verified",
+          "evidence_basis": "inferred",
           "citations": [
             {
               "kind": "codec_comparison",
@@ -239,7 +239,7 @@
           "offset": 44,
           "size": 1,
           "endian": "little",
-          "evidence_basis": "experimentally_verified",
+          "evidence_basis": "inferred",
           "citations": [
             {
               "kind": "codec_comparison",
@@ -276,7 +276,7 @@
           "semantics": "unknown",
           "clock_source": "meter",
           "evidence": "Codec CompileSSE. Firmware build time; zone unknown.",
-          "evidence_basis": "experimentally_verified",
+          "evidence_basis": "inferred",
           "citations": [
             {
               "kind": "codec_comparison",
@@ -287,32 +287,6 @@
       ],
       "outputs": [
         {
-          "from": "totaliser",
-          "kind": "register_reading",
-          "measurement_type": "cumulative_volume",
-          "register_code": "forward",
-          "unit": null,
-          "time": {
-            "basis": "timestamp_field",
-            "timestamp": "device_time",
-            "evidence_basis": "inferred"
-          },
-          "unit_evidence_basis": "unverified"
-        },
-        {
-          "from": "leak_totaliser",
-          "kind": "register_reading",
-          "measurement_type": "cumulative_leak_volume",
-          "register_code": "leak",
-          "unit": null,
-          "time": {
-            "basis": "timestamp_field",
-            "timestamp": "device_time",
-            "evidence_basis": "inferred"
-          },
-          "unit_evidence_basis": "unverified"
-        },
-        {
           "from": "battery_percent",
           "kind": "measurement",
           "measurement_type": "battery_percent",
@@ -322,7 +296,7 @@
             "timestamp": "device_time",
             "evidence_basis": "inferred"
           },
-          "unit_evidence_basis": "experimentally_verified"
+          "unit_evidence_basis": "inferred"
         },
         {
           "from": "device_serial",
@@ -335,7 +309,7 @@
           "measurement_type": "firmware_version"
         }
       ],
-      "evidence_basis": "experimentally_verified"
+      "evidence_basis": "inferred"
     },
     {
       "id": "a.119.v5",
@@ -356,7 +330,7 @@
           "offset": 0,
           "size": 1,
           "endian": "little",
-          "evidence_basis": "experimentally_verified",
+          "evidence_basis": "inferred",
           "citations": [
             {
               "kind": "codec_comparison",
@@ -389,7 +363,7 @@
           "offset": 5,
           "size": 8,
           "encoding": "hex",
-          "evidence_basis": "experimentally_verified",
+          "evidence_basis": "inferred",
           "citations": [
             {
               "kind": "codec_comparison",
@@ -403,7 +377,7 @@
           "offset": 13,
           "size": 1,
           "endian": "little",
-          "evidence_basis": "experimentally_verified",
+          "evidence_basis": "inferred",
           "citations": [
             {
               "kind": "codec_comparison",
@@ -417,7 +391,7 @@
           "offset": 14,
           "size": 1,
           "endian": "little",
-          "evidence_basis": "experimentally_verified",
+          "evidence_basis": "inferred",
           "citations": [
             {
               "kind": "codec_comparison",
@@ -431,7 +405,7 @@
           "offset": 15,
           "size": 1,
           "endian": "little",
-          "evidence_basis": "experimentally_verified",
+          "evidence_basis": "inferred",
           "citations": [
             {
               "kind": "codec_comparison",
@@ -445,7 +419,7 @@
           "offset": 16,
           "size": 1,
           "endian": "little",
-          "evidence_basis": "experimentally_verified",
+          "evidence_basis": "inferred",
           "citations": [
             {
               "kind": "codec_comparison",
@@ -462,7 +436,7 @@
           "enum": {
             "64": "software_reset"
           },
-          "evidence_basis": "experimentally_verified",
+          "evidence_basis": "inferred",
           "citations": [
             {
               "kind": "codec_comparison",
@@ -480,7 +454,7 @@
           "epoch": "1970-01-01T00:00:00",
           "semantics": "unknown",
           "clock_source": "meter",
-          "evidence_basis": "experimentally_verified",
+          "evidence_basis": "inferred",
           "citations": [
             {
               "kind": "codec_comparison",
@@ -504,7 +478,7 @@
           ],
           "base": 10,
           "evidence": "6-bit mantissa, 2-bit decimal exponent: 0x48 = 8 x 10^1 = 80, as codec.",
-          "evidence_basis": "experimentally_verified",
+          "evidence_basis": "inferred",
           "citations": [
             {
               "kind": "codec_comparison",
@@ -527,7 +501,7 @@
             2
           ],
           "base": 10,
-          "evidence_basis": "experimentally_verified",
+          "evidence_basis": "inferred",
           "citations": [
             {
               "kind": "codec_comparison",
@@ -550,7 +524,7 @@
             2
           ],
           "base": 10,
-          "evidence_basis": "experimentally_verified",
+          "evidence_basis": "inferred",
           "citations": [
             {
               "kind": "codec_comparison",
@@ -596,7 +570,7 @@
           "offset": 31,
           "size": 1,
           "endian": "little",
-          "evidence_basis": "experimentally_verified",
+          "evidence_basis": "inferred",
           "citations": [
             {
               "kind": "codec_comparison",
@@ -614,7 +588,7 @@
             "scale": "40"
           },
           "unit": "mV",
-          "evidence_basis": "experimentally_verified",
+          "evidence_basis": "inferred",
           "citations": [
             {
               "kind": "codec_comparison",
@@ -632,7 +606,7 @@
             "scale": "40"
           },
           "unit": "mV",
-          "evidence_basis": "experimentally_verified",
+          "evidence_basis": "inferred",
           "citations": [
             {
               "kind": "codec_comparison",
@@ -648,7 +622,7 @@
           "endian": "little",
           "unit": "Cel",
           "evidence": "Codec MeterTemperature_C. Signedness not tested (no values below 0).",
-          "evidence_basis": "experimentally_verified",
+          "evidence_basis": "inferred",
           "citations": [
             {
               "kind": "codec_comparison",
@@ -668,7 +642,7 @@
             "timestamp": "device_time",
             "evidence_basis": "inferred"
           },
-          "unit_evidence_basis": "experimentally_verified"
+          "unit_evidence_basis": "inferred"
         },
         {
           "from": "meter_temperature",
@@ -680,7 +654,7 @@
             "timestamp": "device_time",
             "evidence_basis": "inferred"
           },
-          "unit_evidence_basis": "experimentally_verified"
+          "unit_evidence_basis": "inferred"
         },
         {
           "from": "valve_opens_count",
@@ -693,7 +667,7 @@
           "measurement_type": "firmware_version"
         }
       ],
-      "evidence_basis": "experimentally_verified"
+      "evidence_basis": "inferred"
     },
     {
       "id": "a.119.v6",
@@ -714,7 +688,7 @@
           "offset": 0,
           "size": 1,
           "endian": "little",
-          "evidence_basis": "experimentally_verified",
+          "evidence_basis": "inferred",
           "citations": [
             {
               "kind": "codec_comparison",
@@ -880,7 +854,7 @@
           "offset": 0,
           "size": 1,
           "endian": "little",
-          "evidence_basis": "experimentally_verified",
+          "evidence_basis": "inferred",
           "citations": [
             {
               "kind": "codec_comparison",
@@ -910,7 +884,7 @@
           },
           "unit": null,
           "evidence": "Element i equals codec Hourly<i> on every sample. Unit and hour placement not documented.",
-          "evidence_basis": "experimentally_verified",
+          "evidence_basis": "inferred",
           "citations": [
             {
               "kind": "codec_comparison",
@@ -937,7 +911,7 @@
           "unit_evidence_basis": "unverified"
         }
       ],
-      "evidence_basis": "experimentally_verified"
+      "evidence_basis": "inferred"
     },
     {
       "id": "a.60-61.v5",
@@ -961,7 +935,7 @@
           "offset": 0,
           "size": 1,
           "endian": "little",
-          "evidence_basis": "experimentally_verified",
+          "evidence_basis": "inferred",
           "citations": [
             {
               "kind": "codec_comparison",
@@ -975,7 +949,7 @@
           "offset": 1,
           "size": 1,
           "endian": "little",
-          "evidence_basis": "experimentally_verified",
+          "evidence_basis": "inferred",
           "citations": [
             {
               "kind": "codec_comparison",
@@ -1000,7 +974,7 @@
           "base": 10,
           "unit": null,
           "evidence": "18-bit mantissa, 2-bit decimal exponent in a 3-byte little-endian container. A plain 20-bit reading fails whenever the exponent is non-zero.",
-          "evidence_basis": "experimentally_verified",
+          "evidence_basis": "inferred",
           "citations": [
             {
               "kind": "codec_comparison",
@@ -1016,7 +990,7 @@
           "endian": "little",
           "bit_offset": 20,
           "bit_length": 1,
-          "evidence_basis": "experimentally_verified",
+          "evidence_basis": "inferred",
           "citations": [
             {
               "kind": "codec_comparison",
@@ -1035,7 +1009,7 @@
           "enum": {
             "2": "volumetric_prepaid_sts"
           },
-          "evidence_basis": "experimentally_verified",
+          "evidence_basis": "inferred",
           "citations": [
             {
               "kind": "codec_comparison",
@@ -1068,7 +1042,7 @@
           "size": 4,
           "endian": "little",
           "unit": null,
-          "evidence_basis": "experimentally_verified",
+          "evidence_basis": "inferred",
           "citations": [
             {
               "kind": "codec_comparison",
@@ -1083,7 +1057,7 @@
           "size": 4,
           "endian": "little",
           "unit": null,
-          "evidence_basis": "experimentally_verified",
+          "evidence_basis": "inferred",
           "citations": [
             {
               "kind": "codec_comparison",
@@ -1107,7 +1081,7 @@
           ],
           "base": 10,
           "evidence": "Same 6-bit mantissa / 2-bit decimal exponent coding as the fPort 119 counters; matches codec on every sample.",
-          "evidence_basis": "experimentally_verified",
+          "evidence_basis": "inferred",
           "citations": [
             {
               "kind": "codec_comparison",
@@ -1131,7 +1105,7 @@
           ],
           "base": 10,
           "evidence": "Same 6-bit mantissa / 2-bit decimal exponent coding as the fPort 119 counters; matches codec on every sample.",
-          "evidence_basis": "experimentally_verified",
+          "evidence_basis": "inferred",
           "citations": [
             {
               "kind": "codec_comparison",
@@ -1155,7 +1129,7 @@
           ],
           "base": 10,
           "evidence": "Equals codec TotalizerDelta0.",
-          "evidence_basis": "experimentally_verified",
+          "evidence_basis": "inferred",
           "citations": [
             {
               "kind": "codec_comparison",
@@ -1197,7 +1171,7 @@
           ],
           "base": 10,
           "evidence": "Equals codec TotalizerDelta2.",
-          "evidence_basis": "experimentally_verified",
+          "evidence_basis": "inferred",
           "citations": [
             {
               "kind": "codec_comparison",
@@ -1229,7 +1203,7 @@
           "size": 1,
           "endian": "little",
           "unit": "%",
-          "evidence_basis": "experimentally_verified",
+          "evidence_basis": "inferred",
           "citations": [
             {
               "kind": "codec_comparison",
@@ -1255,34 +1229,6 @@
         }
       ],
       "outputs": [
-        {
-          "from": "midnight_totaliser",
-          "kind": "register_reading",
-          "measurement_type": "cumulative_volume",
-          "register_code": "forward",
-          "unit": null,
-          "time": {
-            "basis": "derived_from_timestamp",
-            "timestamp": "device_time",
-            "derivation": "start_of_local_day",
-            "evidence_basis": "unverified"
-          },
-          "unit_evidence_basis": "unverified"
-        },
-        {
-          "from": "midnight_leak_totaliser",
-          "kind": "register_reading",
-          "measurement_type": "cumulative_leak_volume",
-          "register_code": "leak",
-          "unit": null,
-          "time": {
-            "basis": "derived_from_timestamp",
-            "timestamp": "device_time",
-            "derivation": "start_of_local_day",
-            "evidence_basis": "unverified"
-          },
-          "unit_evidence_basis": "unverified"
-        },
         {
           "from": "credit_remaining",
           "kind": "measurement",
@@ -1310,10 +1256,10 @@
             "timestamp": "device_time",
             "evidence_basis": "inferred"
           },
-          "unit_evidence_basis": "experimentally_verified"
+          "unit_evidence_basis": "inferred"
         }
       ],
-      "evidence_basis": "experimentally_verified"
+      "evidence_basis": "inferred"
     },
     {
       "id": "a.60-61.v6",
@@ -1337,7 +1283,7 @@
           "offset": 0,
           "size": 1,
           "endian": "little",
-          "evidence_basis": "experimentally_verified",
+          "evidence_basis": "inferred",
           "citations": [
             {
               "kind": "codec_comparison",
@@ -1362,7 +1308,7 @@
           "base": 10,
           "unit": null,
           "evidence": "18-bit mantissa, 2-bit decimal exponent in a 3-byte little-endian container. A plain 20-bit reading fails whenever the exponent is non-zero.",
-          "evidence_basis": "experimentally_verified",
+          "evidence_basis": "inferred",
           "citations": [
             {
               "kind": "codec_comparison",
@@ -1395,7 +1341,7 @@
           "offset": 9,
           "size": 4,
           "endian": "little",
-          "evidence_basis": "experimentally_verified",
+          "evidence_basis": "inferred",
           "citations": [
             {
               "kind": "codec_comparison",
@@ -1409,7 +1355,7 @@
           "offset": 13,
           "size": 4,
           "endian": "little",
-          "evidence_basis": "experimentally_verified",
+          "evidence_basis": "inferred",
           "citations": [
             {
               "kind": "codec_comparison",
@@ -1432,7 +1378,7 @@
             2
           ],
           "base": 10,
-          "evidence_basis": "experimentally_verified",
+          "evidence_basis": "inferred",
           "citations": [
             {
               "kind": "codec_comparison",
@@ -1455,7 +1401,7 @@
             2
           ],
           "base": 10,
-          "evidence_basis": "experimentally_verified",
+          "evidence_basis": "inferred",
           "citations": [
             {
               "kind": "codec_comparison",
@@ -1470,7 +1416,7 @@
           "size": 1,
           "endian": "little",
           "unit": "%",
-          "evidence_basis": "experimentally_verified",
+          "evidence_basis": "inferred",
           "citations": [
             {
               "kind": "codec_comparison",
@@ -1485,7 +1431,7 @@
           "size": 1,
           "endian": "little",
           "unit": "Cel",
-          "evidence_basis": "experimentally_verified",
+          "evidence_basis": "inferred",
           "citations": [
             {
               "kind": "codec_comparison",
@@ -1494,22 +1440,8 @@
           ]
         }
       ],
-      "outputs": [
-        {
-          "from": "midnight_totaliser",
-          "kind": "register_reading",
-          "measurement_type": "cumulative_volume",
-          "register_code": "forward",
-          "unit": null,
-          "time": {
-            "basis": "timestamp_field",
-            "timestamp": "device_time",
-            "evidence_basis": "inferred"
-          },
-          "unit_evidence_basis": "unverified"
-        }
-      ],
-      "evidence_basis": "experimentally_verified"
+      "outputs": [],
+      "evidence_basis": "inferred"
     },
     {
       "id": "a.210",

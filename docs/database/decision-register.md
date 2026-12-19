@@ -7,7 +7,7 @@ Status meanings:
 - **Rejected:** considered and replaced; kept so the reasoning isn't lost.
 - **Unresolved:** needs evidence or a stakeholder decision, named below.
 
-Last updated: 2026-12-19 (D-26..D-47; D-08 and D-29 clarified).
+Last updated: 2026-12-19 (D-26..D-48; D-08 and D-29 clarified).
 
 This register is the authoritative record of product-owner decisions. Recommendations from discussion are not decisions until recorded here as approved.
 
@@ -62,6 +62,7 @@ This register is the authoritative record of product-owner decisions. Recommenda
 | D-45 | DF-A2 approved: decoding spec v1.0 replaces the single field `verification` with an evidence basis (`documented`, `inferred`, `experimentally_verified`, `unverified`), with citations. Only documented or experimentally verified fields feed register readings by default; inferred fields need explicit per-field approval. | Product owner, 2026-12-19 ("I approve") |
 | D-46 | Stage 1a implementation authorized, per the approved physical spec v0.2 (D-27) and decoding spec (D-26, D-28, D-45). Delivered through pull requests. Deployment to production not authorized. | Product owner, 2026-12-19 ("I approve") |
 | D-47 | Drafting the client view and reconciliation logical design authorized (design only, for review). | Product owner, 2026-12-19 ("I approve") |
+| D-48 | Network-server codec agreement is classified as **inferred**, not experimentally verified (amends DF-A2). It establishes implementation agreement only; both decoders could share a wrong assumption. Evidence is classified per field. Inferred fields feed register readings only after product-owner approval per field. Experimental verification needs independent evidence (reference meter, controlled testing, or another independently established measurement). Codec agreement never implies manufacturer documentation. | Product owner, 2026-12-19 ("I agree with your recommendation: Option 1 — Inferred") |
 
 ## Proposed (awaiting approval)
 

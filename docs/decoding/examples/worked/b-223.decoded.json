@@ -13,7 +13,7 @@
   "decoder": {
     "definition_key": "family-b.lorawan.bulk",
     "version": "0.1.0-example",
-    "content_sha256": "c87dc53fa6ff43a2c97a04f45296cd395d1a2359173c6f9b24bc9e532d375980"
+    "content_sha256": "de553cab621145afea71654893a3c5373cea03a79218ca70f77f10c05101604e"
   },
   "engine_version": "mdms-decoding-engine/1.0.0",
   "selection": {

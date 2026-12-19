@@ -265,7 +265,7 @@ Schema: [test-vector.schema.json](schema/test-vector.schema.json). Draft suites:
 
 Example definitions: [family-a.example-definition.json](examples/family-a.example-definition.json), [family-b.example-definition.json](examples/family-b.example-definition.json). These are examples for this specification, marked not for activation. Decoded outputs for 13 real records are in [examples/worked/](examples/worked/).
 
-**How they were checked:** the MDMS engine (`mdms/decoding/`) interprets the example definitions generically (no per-manufacturer code) against every record in the three sample files; each field was compared with the network-server codec output where the codec produced one. The worked outputs in `examples/worked/` are the engine's own output and are re-checked by the test suite. In the tables below, "verified" means **experimentally verified** by that codec comparison (DF-A2); none of it is manufacturer-documented.
+**How they were checked:** the MDMS engine (`mdms/decoding/`) interprets the example definitions generically (no per-manufacturer code) against every record in the three sample files; each field was compared with the network-server codec output where the codec produced one. The worked outputs in `examples/worked/` are the engine's own output and are re-checked by the test suite. In the tables below, "verified" means **agreement with the network-server codec**, which D-48 classifies as `inferred`; none of it is manufacturer-documented or independently verified.
 
 ### 11.1 Results across all samples
 
@@ -381,8 +381,8 @@ The single `verification` status is replaced by an **evidence basis**. The level
 | Evidence basis | Meaning | Required citation kind |
 |---|---|---|
 | `documented` | Stated in manufacturer documentation | `manufacturer_document` (with a locator such as page or table) |
-| `experimentally_verified` | Confirmed by comparison or test: agreement with an independent decoder over the samples, a field or bench experiment | `codec_comparison`, `field_experiment` or `lab_experiment` |
-| `inferred` | Concluded from observed packets (structure, plausibility, consistency) | any, normally `sample_analysis` |
+| `experimentally_verified` | Confirmed by independent evidence: comparison against a reference meter, controlled (bench) testing, or another independently established measurement | `field_experiment` or `lab_experiment` |
+| `inferred` | Concluded from observed packets (structure, plausibility, consistency), including agreement with a network-server codec (D-48) | any: `sample_analysis`, `codec_comparison` |
 | `unverified` | Not established | none |
 
 Rules:
@@ -390,5 +390,7 @@ Rules:
 - Every field declares `evidence_basis`; the validator refuses a field without one, or without the citation its level needs.
 - Register readings are fed by `documented` or `experimentally_verified` fields. An `inferred` field feeds a register reading only when that output carries `inferred_source_approval` (a reason and optional reference), reviewed by the version approver, who is not the author (D-38). `unverified` fields never feed register readings. The engine enforces this again at run time.
 - Outputs record `evidence_basis` (the mapping), `unit_evidence_basis`, and `evidence_basis` on `time` and `interval`. Decoded fields and observations carry the source field's evidence basis.
-- In the two example definitions, former `verified` fields became `experimentally_verified` (codec comparison over the samples), `inferred` stayed `inferred` (sample analysis), `unverified` stayed `unverified`. No field is `documented`, because no manufacturer documentation has been provided yet.
+- Evidence is classified **per field**, never for a whole decoder.
+- **D-48 (2026-12-19):** agreement between our decoder and a network-server codec establishes implementation agreement only: both could share the same wrong assumption. Such fields are `inferred`, cite `codec_comparison`, and feed register readings only after product-owner approval per field. Codec agreement never implies manufacturer documentation.
+- In the two example definitions, every field that rested on codec agreement is therefore `inferred`, and their register-reading outputs (totalisers and flow totals) were withdrawn until approved per field; the definitions' `notes` list them. `unverified` fields stayed `unverified`. No field is `documented` or `experimentally_verified`, because no manufacturer documentation or independent test exists yet.
 
