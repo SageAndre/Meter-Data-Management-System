@@ -11,7 +11,7 @@ from fastapi import Depends, FastAPI, Request
 from fastapi.exceptions import HTTPException
 from fastapi.responses import JSONResponse
 
-from mdms.api import auth, clients, communication, exceptions, messages, meter_profile, registry, search, users
+from mdms.api import auth, clients, communication, exceptions, gateways, messages, meter_profile, registry, search, users
 from mdms.api.config import Settings
 from mdms.api.db import Database
 from mdms.api.deps import tenant_tx
@@ -89,4 +89,5 @@ def create_app(settings: Settings | None = None, db: Database | None = None,
     app.include_router(meter_profile.router)
     app.include_router(communication.router)
     app.include_router(exceptions.router)
+    app.include_router(gateways.router)
     return app

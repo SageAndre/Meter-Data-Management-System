@@ -26,7 +26,7 @@ def _like(text: str) -> str:
 
 @router.get("/search")
 def search(conn=Depends(tenant_tx), q: str = Query(..., min_length=2, max_length=100)) -> dict:
-    """Meters, device identities, clients, sites and network-server registrations matching q."""
+    """Meters, device identities, clients, sites, network-server registrations and gateways matching q."""
     text = q.strip()
     if len(text) < 2:
         return {"query": text, "results": []}
@@ -99,5 +99,14 @@ def search(conn=Depends(tenant_tx), q: str = Query(..., min_length=2, max_length
           JOIN ingest.integration i ON i.id = r.integration_id
          WHERE r.external_device_ref ILIKE %(raw)s OR (%(hex)s::text IS NOT NULL AND upper(r.external_device_ref) ILIKE %(hex)s)
          ORDER BY upper_inf(r.valid_during) DESC, r.external_device_ref LIMIT %(n)s""", p).fetchall()
+
+    # Gateways by their network-server reference (W5); the id is derived from the reference, which is the key.
+    results += conn.execute("""
+        SELECT 'gateway' AS type, md5(g.gateway_ref)::uuid AS id, g.gateway_ref AS label,
+               count(*) || ' receptions in 30 days' AS detail, ARRAY['gateway_reference'] AS matched_on,
+               NULL::uuid AS meter_id, NULL::uuid AS integration_id
+          FROM ingest.gateway_reception g
+         WHERE g.gateway_ref ILIKE %(raw)s AND g.raw_message_received_at >= now() - interval '30 days'
+         GROUP BY g.gateway_ref ORDER BY g.gateway_ref LIMIT %(n)s""", p).fetchall()
 
     return {"query": text, "results": results}

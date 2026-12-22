@@ -7,7 +7,7 @@ import type { SearchResult } from "../api/types";
 import { ErrorNotice, Loading, Page } from "../components/ui";
 import { t, type MessageKey } from "../i18n";
 
-const TYPES: SearchResult["type"][] = ["meter", "device_identity", "registration", "client", "site"];
+const TYPES: SearchResult["type"][] = ["meter", "device_identity", "registration", "client", "site", "gateway"];
 
 /** Where a result opens. Sites have no screen of their own yet, so they are listed without a link. */
 export function resultPath(r: SearchResult): string | null {
@@ -15,6 +15,7 @@ export function resultPath(r: SearchResult): string | null {
   if (r.type === "device_identity") return r.meter_id ? `/meters/${r.meter_id}` : null;
   if (r.type === "registration") return `/integrations/${r.integration_id}`;
   if (r.type === "client") return `/clients/${r.id}`;
+  if (r.type === "gateway") return `/gateways/${encodeURIComponent(r.label)}`;
   return null;
 }
 
@@ -48,7 +49,7 @@ function Results({ results, onPick }: { results: SearchResult[]; onPick?: () => 
               const path = resultPath(r);
               const body = (
                 <>
-                  <span className={type === "device_identity" || type === "registration" ? "mono" : undefined}>{r.label}</span>
+                  <span className={type === "device_identity" || type === "registration" || type === "gateway" ? "mono" : undefined}>{r.label}</span>
                   <span className="muted">
                     {r.detail}
                     {r.matched_on.length > 0 && <> · {t("search.matched", { what: r.matched_on.map((m) => t(`search.on.${m}` as MessageKey)).join(", ") })}</>}

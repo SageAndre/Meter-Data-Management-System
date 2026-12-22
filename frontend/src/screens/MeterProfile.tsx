@@ -7,10 +7,11 @@ import type { Communication, ExceptionRow, HistoryEvent, MeterDetail, MeterOverv
 import { useSession } from "../auth/session";
 import { ProfileLine, StateEvidence, TILE_TONE, profileRule } from "../components/CommState";
 import { Button, ErrorNotice, Loading, Select } from "../components/ui";
+import { DailyLine } from "../components/DailyLine";
 import { UsageChart } from "../components/UsageChart";
 import { MeterExceptions, SeverityTag, StatusTag, typeLabel } from "./Exceptions";
 import { CloseDetail } from "../components/workspace";
-import { dayKey, formatDate, formatDay, formatDecimal, formatInstant, formatTime } from "../format";
+import { dayKey, formatDate, periodDays, formatDay, formatDecimal, formatInstant, formatTime } from "../format";
 import { t, type MessageKey } from "../i18n";
 
 const TABS = ["overview", "history", "messages", "network", "exceptions", "details"] as const;
@@ -137,12 +138,14 @@ function OverviewTab({ o, meterId, onChanged }: { o: MeterOverview; meterId: str
         </Tile>
         {o.last_readings.map((r) => (
           <Tile key={r.register} label={t("profile.register", { register: r.register })}
-            note={<>{formatInstant(r.measured_at, tz)}{r.quality_status !== "accepted" && <> · {r.quality_status}</>}</>}>
+            note={<>{formatInstant(r.measured_at, tz)}{r.quality_status !== "accepted" && <> · {r.quality_status}</>}
+              {r.raw_message_id && <> · <Link to={`/messages/${r.raw_message_id}`}>{t("profile.sourceMessage")}</Link></>}</>}>
             {formatDecimal(r.value)} <span className="unit">{r.unit}</span>
           </Tile>
         ))}
         {o.latest_measurements.map((x) => (
-          <Tile key={x.type} label={x.type.replace(/_/g, " ")} note={formatInstant(x.measured_at, tz)}>
+          <Tile key={x.type} label={x.type.replace(/_/g, " ")} note={<>{formatInstant(x.measured_at, tz)}
+            {x.raw_message_id && <> · <Link to={`/messages/${x.raw_message_id}`}>{t("profile.sourceMessage")}</Link></>}</>}>
             {x.value === null ? t("common.noData") : <>{formatDecimal(x.value)} <span className="unit">{x.unit}</span></>}
           </Tile>
         ))}
@@ -313,12 +316,22 @@ function NetworkTab({ meterId }: { meterId: string }) {
                 <th>{t("profile.network.avg")}</th><th>{t("profile.network.latest")}</th><th>{t("profile.network.range")}</th></tr></thead>
               <tbody>{data.gateways.map((g) => (
                 <tr key={g.gateway_ref}>
-                  <td className="mono">{g.gateway_ref}</td><td>{g.receptions}</td><td>{formatInstant(g.last_received_at, tz)}</td>
+                  <td className="mono"><Link to={`/gateways/${encodeURIComponent(g.gateway_ref)}`}>{g.gateway_ref}</Link></td><td>{g.receptions}</td><td>{formatInstant(g.last_received_at, tz)}</td>
                   <td>{g.avg_rssi} dBm · {g.avg_snr ?? t("common.none")} dB</td>
                   <td>{g.latest_rssi ?? t("common.none")} dBm · {g.latest_snr ?? t("common.none")} dB</td>
                   <td className="muted">{g.min_rssi} … {g.max_rssi} dBm</td>
                 </tr>))}</tbody>
             </table>
+          )}
+          {data.daily && data.daily.length > 0 && (
+            <>
+              <h2>{t("network.history")}</h2>
+              <DailyLine title={t("chart.bestRssi")} unit="dBm" points={periodDays(days, tz).map((day) => {
+                const d = data.daily!.find((x) => x.day === day);
+                return { day, value: d?.avg_best_rssi != null ? Number(d.avg_best_rssi) : null,
+                  note: d ? `${t("network.uplinks")} ${d.uplinks} · ${t("network.gateways")} ${d.gateways} · SNR ${d.avg_best_snr ?? "?"} dB` : undefined };
+              })} />
+            </>
           )}
           <h2>{t("profile.network.uplinks")}</h2>
           <table className="data">
@@ -329,7 +342,7 @@ function NetworkTab({ meterId }: { meterId: string }) {
                   {u.correlation && u.correlation !== "rejected" && !u.is_representative && <div><span className="tag">{t(`profile.network.corr.${u.correlation}` as MessageKey)}</span></div>}</td>
                 <td>{u.frame_counter ?? t("common.none")}</td>
                 <td>{u.receptions.length === 0 ? <span className="muted">{t("common.none")}</span> : u.receptions.map((r, i) => (
-                  <div key={i}><span className="mono">{r.gateway_ref}</span> <span className="muted">{r.rssi ?? "?"} dBm · {r.snr ?? "?"} dB
+                  <div key={i}><Link className="mono" to={`/gateways/${encodeURIComponent(r.gateway_ref)}`}>{r.gateway_ref}</Link> <span className="muted">{r.rssi ?? "?"} dBm · {r.snr ?? "?"} dB
                     {r.frequency_hz && ` · ${(r.frequency_hz / 1e6).toFixed(1)} MHz`}</span></div>))}</td>
               </tr>))}</tbody>
           </table>
@@ -384,3 +397,4 @@ function DetailsTab({ meterId }: { meterId: string }) {
     </>
   );
 }
+

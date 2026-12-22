@@ -125,3 +125,15 @@ Most of the plan's meter page (OW-P7) came with the client workspace PR: tabs, t
 - **Exceptions tab:** open and past exceptions for the meter, newest first, each opening its record (`GET /api/exceptions?meter_id=…&status=all`).
 - **Exceptions in the history:** when each was raised (by the system) and how it was resolved or dismissed (by whom, with the reason), linked to the exception.
 - **Installations link to their client** in the history (`client_id` on installed and removed events).
+
+## W5: technical investigation (`mdms/api/gateways.py`, `frontend/src/screens/Gateways.tsx`, `frontend/src/components/DailyLine.tsx`)
+
+The message chain (raw message, decoding with byte-level evidence, readings) and per-uplink gateway receptions already existed (A3+U2, client workspace). W5 adds the views that start from the network instead of the meter:
+
+- **Gateway view.** `GET /api/gateways?days=&q=`: every gateway that heard the organization's messages in the period, with receptions, meters heard, receptions that resolve to no meter, last reception and average RSSI and SNR. `GET /api/gateways/{gateway_ref}`: the meters it hears (with meter number and client), messages that resolve to no meter shown apart, receptions and signal per day, and the latest 50 receptions linked to their messages. 404 when the organization has no reception from that gateway. Everything reads receptions under tenant RLS: a gateway heard by two organizations shows each only its own.
+- **Gateways are not registered assets yet.** A gateway is identified by the reference the network server reports. Registering gateways (location, owner, status) is later work; nothing here assumes a supplier or network server.
+- **Days** are counted in the organization's time zone, by the gateway's reception time when the envelope gives one, else the time the MDMS received the message.
+- **Meter page.** The Network tab adds a reception history: per day, uplinks, receptions, distinct gateways and the average best RSSI per uplink (`daily` on `GET /api/meters/{id}/network`). Gateway references link to the gateway view, also on the message page. Each reading and measurement tile on the overview links to the message it was decoded from (`raw_message_id`).
+- **Search** returns gateways (type `gateway`) heard in the last 30 days.
+- **Charts** are single-series lines on one axis with gaps for days without data (never drawn as zero), a hover caption and a table view.
+- **Tests.** `tests/api/test_gateways.py` (list, detail, unresolved receptions, 404, reception history, search, reading to message, tenant isolation) and `frontend/src/test/gateways.test.tsx`. Also walked through in a real browser.
