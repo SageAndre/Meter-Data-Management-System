@@ -320,3 +320,18 @@ export type UtilityDocument = { id: string; document_kind: string; bill_referenc
   sha256: string; uploaded_at: string; uploaded_by_name: string | null; figures: number };
 export type FigureUsage = { value: string | null; unit: string; status: string; coverage: string; method: string | null;
   actual_start: string | null; actual_end: string | null; figures_used: string[]; flags: string[] };
+export interface ImportFile {
+  id: string; file_name: string; status: "registered" | "processing" | "complete" | "partially_rejected" | "failed"; format: string;
+  byte_size: number; sha256: string; uploaded_at: string; uploaded_by_name: string | null; integration_id: string | null;
+  integration_name: string | null; records_total: number | null; records_accepted: number; records_duplicate: number;
+  records_rejected: number; records_pending: number; running: boolean;
+}
+export interface ImportDetail {
+  import: ImportFile;
+  message_outcomes: { resolution: string; decoding: string; messages: number }[];
+  rejection_reasons: { reason: string; records: number }[];
+}
+export interface ImportRecord {
+  id: string; record_number: number; outcome: string; error: string | null; decided_at: string | null; delivery_id: string | null;
+  byte_size: number; line_start: string; raw_message_id: string | null;
+}
