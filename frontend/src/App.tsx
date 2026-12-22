@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { lazy, Suspense, type ReactNode } from "react";
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { SessionProvider, useSession } from "./auth/session";
 import { Loading } from "./components/ui";
@@ -22,6 +22,9 @@ import { Shell } from "./screens/Shell";
 import { SignIn } from "./screens/SignIn";
 import { Users } from "./screens/Users";
 
+// The map library loads only with the map.
+const MapScreen = lazy(() => import("./screens/MapScreen"));
+
 function RequireSession({ children }: { children: ReactNode }) {
   const { me, loading } = useSession();
   const location = useLocation();
@@ -37,6 +40,7 @@ export function AppRoutes() {
       <Route path="/choose-organization" element={<ChooseOrganization />} />
       <Route element={<RequireSession><Shell /></RequireSession>}>
         <Route index element={<Home />} />
+        <Route path="map" element={<Suspense fallback={<Loading />}><MapScreen /></Suspense>} />
         <Route path="meters" element={<Meters />}>
           <Route path="new" element={<RegisterMeter />} />
           <Route path=":id" element={<MeterProfile />} />

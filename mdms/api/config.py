@@ -13,6 +13,8 @@ def _flag(name: str, default: bool) -> bool:
     return raw.strip().lower() in ("1", "true", "yes", "on")
 
 
+OSM_TILES = "https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+OSM_ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
 ENTRA_AUTHORITY = "https://login.microsoftonline.com"
 
 
@@ -72,6 +74,12 @@ class Settings:
     oidc: OidcSettings | None = None
     dev_login: bool = False               # local development only: sign in as an existing bound user
     storage: str | None = None            # documents (D-53): file:///dir for development, s3://bucket/prefix otherwise
+    # Base map drawn under the meters. Browsers fetch the tiles, so the provider sees which area is viewed (never
+    # meters or customers). OpenStreetMap's public tiles suit development and light use; its policy warns
+    # commercial services that access can be withdrawn, so a deployment should name its own provider.
+    map_tile_url: str | None = OSM_TILES  # MDMS_MAP_TILE_URL; "none" shows meters without a base map
+    map_attribution: str = OSM_ATTRIBUTION
+    map_max_zoom: int = 19
     extra: dict = field(default_factory=dict)
 
     @classmethod
@@ -102,6 +110,10 @@ class Settings:
                 email_claim=os.environ.get("MDMS_OIDC_EMAIL_CLAIM", "email"),
                 trust_email_claim=_flag("MDMS_OIDC_TRUST_EMAIL_CLAIM", False),
             )
+        tiles = os.environ.get("MDMS_MAP_TILE_URL") or OSM_TILES
+        attribution = os.environ.get("MDMS_MAP_ATTRIBUTION")
+        if tiles not in (OSM_TILES, "none") and not attribution:
+            raise RuntimeError("MDMS_MAP_TILE_URL is set but MDMS_MAP_ATTRIBUTION is not: map providers require it")
         return cls(
             database_url=url,
             pool_min=int(os.environ.get("MDMS_DB_POOL_MIN", "1")),
@@ -111,5 +123,8 @@ class Settings:
             session_hours=int(os.environ.get("MDMS_SESSION_HOURS", "8")),
             oidc=oidc,
             dev_login=_flag("MDMS_DEV_LOGIN", False),
+            map_tile_url=None if tiles == "none" else tiles,
+            map_attribution=attribution or OSM_ATTRIBUTION,
+            map_max_zoom=int(os.environ.get("MDMS_MAP_MAX_ZOOM", "19")),
             storage=os.environ.get("MDMS_STORAGE") or None,
         )

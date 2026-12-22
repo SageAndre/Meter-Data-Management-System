@@ -327,3 +327,11 @@ export type UtilityDocument = { id: string; document_kind: string; bill_referenc
   sha256: string; uploaded_at: string; uploaded_by_name: string | null; figures: number };
 export type FigureUsage = { value: string | null; unit: string; status: string; coverage: string; method: string | null;
   actual_start: string | null; actual_end: string | null; figures_used: string[]; flags: string[] };
+
+// N3: the map.
+export type MapMeter = { installation_id: string; meter_id: string; meter_number: string | null; serial: string; model_id: string; model: string;
+  client_id: string; client: string; site_id: string; site: string; address: string | null; measurement_point: string;
+  installed_earliest: string; installed_latest: string; communication_state: CommState; last_uplink_at: string | null;
+  open_exceptions: number; location: InstallationLocation | null };
+export type BaseMap = { tile_url: string; attribution: string; max_zoom: number };
+export type MapMeters = { meters: MapMeter[]; base_map: BaseMap | null };
