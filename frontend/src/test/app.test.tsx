@@ -94,7 +94,8 @@ describe("signed in", () => {
     expect(screen.getByRole("link", { name: "Users" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Sign-in settings" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Meters" })).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: "Decoders" })).toBeNull();    // listed, not linked yet
+    expect(screen.getByRole("link", { name: "Decoders" })).toHaveAttribute("href", "/decoders");
+    expect(screen.queryByRole("link", { name: "Reconciliation" })).toBeNull();   // listed, not linked yet
   });
 
   it("hides sign-in settings without organization.manage", async () => {

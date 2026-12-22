@@ -251,3 +251,35 @@ export type HomeBody = {
   clients_needing_attention?: ClientAttention[]; messages?: HomeMessages; clients?: ClientFigures[];
 };
 export type RolePerspective = { code: string; name: string; platform: boolean; perspective: Perspective | null; set_at: string | null };
+
+// A4 decoder workbench.
+export type DecoderStatus = "draft" | "tested" | "approved" | "withdrawn" | "retired";
+export type DecoderRow = { id: string; key: string; name: string; platform: boolean; payload_protocol_key: string; manufacturer: string;
+  versions: number; latest_version: string | null; latest_status: DecoderStatus | null; active_assignments: number };
+export type DecoderVersionRow = { id: string; version: string; status: DecoderStatus; content_sha256: string; authored_by_name: string | null;
+  tested_at: string | null; approved_by_name: string | null; approved_at: string | null; retired_at: string | null };
+export type DecoderTestCase = { id: string; vector_id: string; revision: number; source_kind: string; status: "draft" | "frozen";
+  description: string | null; fport: number | null; payload_hex: string | null };
+export type DecoderSuite = { id: string; suite_revision: number; status: "draft" | "frozen"; frozen_at: string | null; case_ids: string[] };
+export type DecoderAssignment = { id: string; scope: string; version: string; decoder_version_id: string; meter_model_key: string;
+  meter_model: string | null; selector_key: string; valid_from: string; valid_to: string | null; reason: string | null };
+export type DecoderDefinition = { id: string; key: string; name: string; platform: boolean; payload_protocol_key: string;
+  description: string | null; manufacturer_id: string; manufacturer: string };
+export type DecoderDetail = { definition: DecoderDefinition; versions: DecoderVersionRow[]; test_cases: DecoderTestCase[];
+  suites: DecoderSuite[]; newest_frozen_suite_id: string | null; assignments: DecoderAssignment[] };
+export type ValidationIssue = { severity: "error" | "warning"; rule: string; path: string; message: string };
+export type DecoderRun = { id: string; suite_id: string; suite_revision: number; engine_version: string; run_at: string;
+  outcome: "passed" | "failed"; current_content: boolean; cases: number; passed_cases: number };
+export type InferredOutput = { frame_id: string; output_from: string; register_code: string | null; reason: string | null;
+  approved_by_name: string | null; approved_at: string | null };
+export type DecoderVersionDetail = {
+  version: DecoderVersionRow & { decoder_definition_id: string; document: Record<string, unknown>; status_reason: string | null };
+  definition: DecoderDefinition; issues: ValidationIssue[]; runs: DecoderRun[]; inferred_register_outputs: InferredOutput[];
+  newest_frozen_suite_id: string | null; you_are_author: boolean;
+};
+export type Observation = { kind: string; measurement_type: string; register_code: string | null; value: unknown; unit: string | null;
+  source_field: string; evidence_basis: string; warnings: string[] };
+export type TrialResult = { source: "typed" | "raw_message"; fport: number; payload_hex: string;
+  output: { outcome: string; selection: { frame_id: string | null }; fields: DecodedField[]; observations: Observation[]; warnings: string[] } };
+export type RunResult = { id: string; outcome: "passed" | "failed"; suite_revision: number;
+  results: { test_case_id: string; passed: boolean; differences: { path: string; expected: unknown; actual: unknown }[] | null }[] };

@@ -4,6 +4,7 @@ import { SessionProvider, useSession } from "./auth/session";
 import { Loading } from "./components/ui";
 import { ChooseOrganization } from "./screens/ChooseOrganization";
 import { Home } from "./screens/Home";
+import { DecoderPane, DecoderVersionPane, Decoders, NewDecoder } from "./screens/Decoders";
 import { ExceptionDetailPane, Exceptions, ExceptionTypes } from "./screens/Exceptions";
 import { GatewayPane, Gateways } from "./screens/Gateways";
 import { ReportingProfiles } from "./screens/ReportingProfiles";
@@ -52,6 +53,11 @@ export function AppRoutes() {
         </Route>
         <Route path="gateways" element={<Gateways />}>
           <Route path=":ref" element={<GatewayPane />} />
+        </Route>
+        <Route path="decoders" element={<Decoders />}>
+          <Route path="new" element={<NewDecoder />} />
+          <Route path=":id" element={<DecoderPane />} />
+          <Route path=":id/versions/:vid" element={<DecoderVersionPane />} />
         </Route>
         <Route path="search" element={<SearchPage />} />
         <Route path="users" element={<Users />} />

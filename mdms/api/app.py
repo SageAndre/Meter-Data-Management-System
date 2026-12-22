@@ -11,7 +11,7 @@ from fastapi import Depends, FastAPI, Request
 from fastapi.exceptions import HTTPException
 from fastapi.responses import JSONResponse
 
-from mdms.api import auth, clients, communication, exceptions, gateways, home, messages, meter_profile, registry, search, users
+from mdms.api import auth, clients, communication, decoders, exceptions, gateways, home, messages, meter_profile, registry, search, users
 from mdms.api.config import Settings
 from mdms.api.db import Database
 from mdms.api.deps import tenant_tx
@@ -45,7 +45,10 @@ def create_app(settings: Settings | None = None, db: Database | None = None,
 
     @app.exception_handler(HTTPException)
     async def http_error(request: Request, exc: HTTPException) -> JSONResponse:
-        # One error shape for the whole API: {"error": code}.
+        # One error shape for the whole API: {"error": code}, with details beside it when there are
+        # some (for example the validation issues of a decoder document).
+        if isinstance(exc.detail, dict) and isinstance(exc.detail.get("error"), str):
+            return JSONResponse(status_code=exc.status_code, content=exc.detail, headers=exc.headers)
         code = exc.detail if isinstance(exc.detail, str) else "http_error"
         return JSONResponse(status_code=exc.status_code, content={"error": code}, headers=exc.headers)
 
@@ -91,4 +94,5 @@ def create_app(settings: Settings | None = None, db: Database | None = None,
     app.include_router(exceptions.router)
     app.include_router(gateways.router)
     app.include_router(home.router)
+    app.include_router(decoders.router)
     return app

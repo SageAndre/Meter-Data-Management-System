@@ -8,14 +8,14 @@ import { CloseDetail } from "../components/workspace";
 import { bytesOf, formatInstant } from "../format";
 import { t, type MessageKey } from "../i18n";
 
-function evidenceLabel(basis: string): string {
+export function evidenceLabel(basis: string): string {
   const key = `evidence.${basis}` as MessageKey;
   const text = t(key);
   return text === key ? basis : text;
 }
 
 /** Payload bytes with offsets; bytes of the selected field are highlighted. */
-function PayloadBytes({ hex, highlight }: { hex: string | null; highlight: [number, number] | null }) {
+export function PayloadBytes({ hex, highlight }: { hex: string | null; highlight: [number, number] | null }) {
   const bytes = bytesOf(hex);
   if (!bytes.length) return <p className="muted">{t("common.none")}</p>;
   return (
@@ -33,7 +33,7 @@ function PayloadBytes({ hex, highlight }: { hex: string | null; highlight: [numb
   );
 }
 
-function FieldsTable({ fields, onPick, picked }: { fields: DecodedField[]; onPick: (f: DecodedField | null) => void; picked: string | null }) {
+export function FieldsTable({ fields, onPick, picked }: { fields: DecodedField[]; onPick: (f: DecodedField | null) => void; picked: string | null }) {
   return (
     <table className="data">
       <thead><tr><th>{t("messages.detail.field")}</th><th>{t("messages.detail.bytes")}</th><th>{t("messages.detail.raw")}</th>
