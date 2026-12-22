@@ -83,6 +83,7 @@ This register is the authoritative record of product-owner decisions. Recommenda
 | D-66 | EX-Q2: `meter_without_installation` is raised after a 7-day grace period from custody start (organization parameter). | Product owner, 2026-12-22 ("Yes, Approved": proposed answer) |
 | D-67 | EX-Q3: decoding failures and unsupported payloads are grouped per meter (and fPort) while open, each message an occurrence. | Product owner, 2026-12-22 ("Yes, Approved": proposed answer) |
 | D-68 | EX-Q4: no assignment to named persons in W3; acknowledging is enough for now. Detection by database functions run by a periodic command or on request, the ten W3 types as listed in the design, `exception.manage` to act on exceptions, `organization.manage` for type settings. (EX-P5, EX-P6, EX-P8, EX-P9) | Product owner, 2026-12-22 ("Yes, Approved") |
+| D-69 | OW-Q1: the default reporting profile is 24 h expected, offline after 72 h (platform profile `daily-24h-72h`, basis `product_owner_decision`). Replaces the provisional default U-OW1 from now on; the provisional profile and each organization's provisional period are kept, closed, so earlier states stay explainable. Organizations may still choose other profiles. | Product owner, 2026-12-22 ("Yes, I Agree" to keeping 24 h / 72 h) |
 
 ## Proposed (awaiting approval)
 
@@ -111,7 +112,6 @@ This register is the authoritative record of product-owner decisions. Recommenda
 | CW-P1 | Each organization has its own client categories, seeded Domestic and Business, editable; a client has at most one category, separate from its free type label. | api-implementation-notes (client workspace) |
 | CW-P2 | A client's monitored meters are those installed now at one of its current sites; uninstalled meters are not attributed to a client. | api-implementation-notes (client workspace) |
 | CW-P3 | One meter profile with overview, history, messages, network and details, reached from the meter list or from a client. | api-implementation-notes (client workspace) |
-| U-OW1 | Provisional default reporting profile pending OW-Q1: 24 h expected, offline after 72 h, as every organization's default (basis `provisional_default`, editable). Chosen to keep W2 moving; not an approved decision. | api-implementation-notes (W2), 0019 |
 | W2-P1 | Communication state Online/Delayed/Offline/Unknown from the last uplink and the reporting profile that applies (meter, then model, then organization), replacing D-41's 24 h online rule; profile intervals immutable, assignments effective-dated and only closed. | api-implementation-notes (W2), OW-P4 |
 | U-CV | Defaults pending CV-Q1..CV-Q6, built as settings: suspect readings included and flagged (Q1); utility bills may be prorated, marked (Q2); summary signal = best gateway of the last uplink (Q3); tolerances 2 % utility vs bulk, 5 % bulk vs zones (Q4); missing-uplink limit 26 h (Q5); any user with the permission may finalize (Q6). Not business rules until confirmed. | client-view-reconciliation-v0.1.md §12 |
 

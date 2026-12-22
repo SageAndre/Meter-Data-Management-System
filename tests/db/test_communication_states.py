@@ -45,7 +45,7 @@ def close(world, assignment_id):
                   "WHERE id = %s", (assignment_id,))
 
 
-def test_provisional_default_gives_four_states_with_evidence(world):
+def test_confirmed_default_gives_four_states_with_evidence(world):
     sites = {h: make_site(world) for h in (0.1, 30, 80)}
     for i, (h, s) in enumerate(sites.items()):
         heard(world, s, h, 300 + i)
@@ -53,8 +53,8 @@ def test_provisional_default_gives_four_states_with_evidence(world):
     states = {h: comm(world, s["meter_id"]) for h, s in sites.items()}
     assert [states[h]["communication_state"] for h in (0.1, 30, 80)] == ["online", "delayed", "offline"]
     r = states[30]
-    assert r["reporting_profile_code"] == "default-24h-72h" and r["reporting_profile_basis"] == "provisional_default"
-    assert r["reporting_profile_source"] == "organization" and r["assignment_basis"] == "provisional_default"
+    assert r["reporting_profile_code"] == "daily-24h-72h" and r["reporting_profile_basis"] == "product_owner_decision"
+    assert r["reporting_profile_source"] == "organization" and r["assignment_basis"] == "product_owner_decision"
     assert r["expected_interval"] == dt.timedelta(hours=24) and r["offline_after"] == dt.timedelta(hours=72)
     assert r["last_uplink_basis"] == "gateway_time"
     assert r["delayed_from"] == r["last_uplink_at"] + dt.timedelta(hours=24)
@@ -130,7 +130,7 @@ def test_organizations_keep_profiles_and_assignments_apart(world):
     s = make_site(world)                                             # a meter in a's custody
     with as_app(world, world.b.tokens["admin"]) as c, pytest.raises(psycopg.errors.ForeignKeyViolation):
         c.execute("INSERT INTO client.reporting_profile_assignment (organization_id, scope, meter_id, reporting_profile_id) "
-                  "SELECT %s, 'meter', %s, id FROM catalog.reporting_profile WHERE code = 'default-24h-72h'",
+                  "SELECT %s, 'meter', %s, id FROM catalog.reporting_profile WHERE code = 'daily-24h-72h'",
                   (world.b.org_id, s["meter_id"]))
 
 
@@ -138,10 +138,10 @@ def test_assignments_need_catalog_manage(world):
     with as_app(world, world.a.tokens["author"]) as c, pytest.raises(psycopg.errors.InsufficientPrivilege):
         c.execute("INSERT INTO client.reporting_profile_assignment (organization_id, scope, reporting_profile_id, valid_during) "
                   "SELECT %s, 'organization', id, tstzrange(now() + interval '1 day', NULL) FROM catalog.reporting_profile "
-                  "WHERE code = 'default-24h-72h'", (world.a.org_id,))
+                  "WHERE code = 'daily-24h-72h'", (world.a.org_id,))
 
 
-def test_new_organization_starts_on_the_provisional_default(world):
+def test_new_organization_starts_on_the_confirmed_default(world):
     with psycopg.connect(world.dsn, autocommit=True) as c:
         party = c.execute("INSERT INTO tenancy.party (party_kind, legal_name) VALUES ('company', %s) RETURNING id",
                           (f"Org {uuid.uuid4().hex[:6]}",)).fetchone()[0]
@@ -149,4 +149,41 @@ def test_new_organization_starts_on_the_provisional_default(world):
         rows = c.execute("SELECT a.scope, a.basis, p.code FROM client.reporting_profile_assignment a "
                          "JOIN catalog.reporting_profile p ON p.id = a.reporting_profile_id "
                          "WHERE a.organization_id = %s AND a.valid_during @> now()", (oid,)).fetchall()
-    assert rows == [("organization", "provisional_default", "default-24h-72h")]
+    assert rows == [("organization", "product_owner_decision", "daily-24h-72h")]
+
+
+def test_migration_0021_moves_existing_organizations_without_rewriting_history():
+    """An organization that existed on the provisional default keeps that period, closed, then the confirmed one."""
+    from mdms.db.migrate import migration_files
+    from .conftest import ADMIN_DSN, _dsn_for
+    db = f"mdms_m21_{uuid.uuid4().hex[:8]}"
+    with psycopg.connect(ADMIN_DSN, autocommit=True) as c:
+        c.execute(f"CREATE DATABASE {db}")
+    try:
+        with psycopg.connect(_dsn_for(db), autocommit=True) as c:
+            files = migration_files()
+            for f in [f for f in files if f.name < "0021"]:
+                with c.transaction():
+                    c.execute(f.read_text(encoding="utf-8"))
+            party = c.execute("INSERT INTO tenancy.party (party_kind, legal_name) VALUES ('company', 'Old') RETURNING id").fetchone()[0]
+            org = c.execute("INSERT INTO tenancy.organization (party_id, name) VALUES (%s, 'Old') RETURNING id", (party,)).fetchone()[0]
+            for f in [f for f in files if f.name >= "0021"]:
+                with c.transaction():
+                    c.execute(f.read_text(encoding="utf-8"))
+            rows = c.execute("SELECT a.basis, upper(a.valid_during) IS NULL, p.code FROM client.reporting_profile_assignment a "
+                             "JOIN catalog.reporting_profile p ON p.id = a.reporting_profile_id "
+                             "WHERE a.organization_id = %s ORDER BY lower(a.valid_during)", (org,)).fetchall()
+            old = c.execute("SELECT active, basis FROM catalog.reporting_profile WHERE code = 'default-24h-72h'").fetchone()
+        assert rows == [("provisional_default", False, "default-24h-72h"), ("product_owner_decision", True, "daily-24h-72h")]
+        assert old == (False, "provisional_default")
+    finally:
+        with psycopg.connect(ADMIN_DSN, autocommit=True) as c:
+            c.execute(f"DROP DATABASE IF EXISTS {db} WITH (FORCE)")
+
+
+def test_provisional_default_is_no_longer_offered(world):
+    with psycopg.connect(world.dsn, autocommit=True) as c:
+        old = c.execute("SELECT id FROM catalog.reporting_profile WHERE code = 'default-24h-72h'").fetchone()
+    with as_app(world, world.a.tokens["admin"]) as c, pytest.raises(psycopg.errors.ForeignKeyViolation):
+        c.execute("INSERT INTO client.reporting_profile_assignment (organization_id, scope, reporting_profile_id, valid_during) "
+                  "VALUES (%s, 'organization', %s, tstzrange(now() + interval '1 day', NULL))", (world.a.org_id, old[0]))

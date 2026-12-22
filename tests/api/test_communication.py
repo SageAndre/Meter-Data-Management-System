@@ -23,14 +23,14 @@ def _as(client, token):
     return signed_in(client, token)
 
 
-def test_profiles_list_shows_the_provisional_default(client, world):
+def test_profiles_list_shows_the_confirmed_default(client, world):
     with _as(client, world.a.tokens["admin"]):
         body = client.get("/api/reporting-profiles").json()
-        default = [p for p in body["profiles"] if p["code"] == "default-24h-72h"][0]
-        assert default["shared"] and default["basis"] == "provisional_default"
+        default = [p for p in body["profiles"] if p["code"] == "daily-24h-72h"][0]
+        assert default["shared"] and default["basis"] == "product_owner_decision"
         assert (default["expected_seconds"], default["offline_after_seconds"]) == (86400, 259200)
         org = [a for a in body["assignments"] if a["scope"] == "organization"]
-        assert len(org) == 1 and org[0]["reporting_profile_id"] == default["id"] and org[0]["basis"] == "provisional_default"
+        assert len(org) == 1 and org[0]["reporting_profile_id"] == default["id"] and org[0]["basis"] == "product_owner_decision"
         assert set(body["meters_by_state"]) == {"online", "delayed", "offline", "unknown"}
 
 
