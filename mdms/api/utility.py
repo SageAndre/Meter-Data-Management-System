@@ -260,8 +260,12 @@ def correct_figure(figure_id: uuid.UUID, body: FigureCorrection, conn=Depends(te
 def point_figures(point_id: uuid.UUID, conn=Depends(tenant_tx)) -> dict:
     """A measurement point's utility figures, newest first, corrected ones included (marked superseded)."""
     point = conn.execute("""
-        SELECT mp.id, mp.name, mp.purpose, mp.is_third_party, s.id AS site_id, s.name AS site
-          FROM client.measurement_point mp JOIN client.site s ON s.id = mp.site_id WHERE mp.id = %s""", (point_id,)).fetchone()
+        SELECT mp.id, mp.name, mp.purpose, mp.is_third_party, s.id AS site_id, s.name AS site,
+               c.id AS client_id, c.name AS client
+          FROM client.measurement_point mp JOIN client.site s ON s.id = mp.site_id
+          LEFT JOIN client.customer_site cs ON cs.site_id = s.id AND cs.valid_during @> now()
+          LEFT JOIN client.customer c ON c.id = cs.customer_id
+         WHERE mp.id = %s""", (point_id,)).fetchone()
     if not point:
         raise HTTPException(status_code=404, detail="not_found")
     me = conn.execute("SELECT tenancy.current_user_id() AS u, tenancy.has_permission('utility_figure.verify') AS v, "

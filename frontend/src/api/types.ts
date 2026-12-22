@@ -314,7 +314,8 @@ export type UtilityFigure = { id: string; kind: FigureKind; value: string; unit:
   note: string | null; status: "entered" | "verified" | "superseded"; entered_at: string; entered_by_name: string | null;
   entered_by_me: boolean; verified_at: string | null; verified_by_name: string | null; corrects_id: string | null;
   correction_reason: string | null; superseded_by: string | null; can_verify: boolean };
-export type PointFigures = { point: { id: string; name: string; purpose: string; is_third_party: boolean; site_id: string; site: string };
+export type PointFigures = { point: { id: string; name: string; purpose: string; is_third_party: boolean; site_id: string; site: string;
+  client_id: string | null; client: string | null };
   figures: UtilityFigure[]; can_enter: boolean; can_verify: boolean };
 export type UtilityDocument = { id: string; document_kind: string; bill_reference: string | null; media_type: string; size_bytes: number;
   sha256: string; uploaded_at: string; uploaded_by_name: string | null; figures: number };

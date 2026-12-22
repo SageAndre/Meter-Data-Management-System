@@ -39,7 +39,7 @@ export function AppRoutes() {
         <Route index element={<Home />} />
         <Route path="meters" element={<Meters />}>
           <Route path="new" element={<RegisterMeter />} />
-          <Route path=":id" element={<MeterProfile back="/meters" />} />
+          <Route path=":id" element={<MeterProfile />} />
         </Route>
         <Route path="messages" element={<Messages />}>
           <Route path=":id" element={<MessageDetail />} />

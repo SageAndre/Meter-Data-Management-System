@@ -3,12 +3,12 @@
 // corrected by a new one while the original stays, marked as corrected. Usage can be worked out from the
 // figures for any period, with how it was worked out.
 import { useEffect, useState, type FormEvent } from "react";
-import { Link, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { api, ApiError, call, readCookie } from "../api/client";
 import type { FigureKind, FigureUsage, PointFigures, UtilityDocument, UtilityFigure } from "../api/types";
 import { useSession } from "../auth/session";
 import { Button, ErrorNotice, Field, Loading, Select } from "../components/ui";
-import { CloseDetail, useKeepQuery } from "../components/workspace";
+import { CloseDetail, Crumbs } from "../components/workspace";
 import { formatDate, formatDecimal, formatInstant } from "../format";
 import { t, type MessageKey } from "../i18n";
 import { localInput } from "./SiteLayout";
@@ -43,7 +43,6 @@ export function UtilityFigures() {
   const { id, siteId, pointId } = useParams();
   const { me } = useSession();
   const tz = me?.organization.time_zone;
-  const keep = useKeepQuery();
   const [d, setD] = useState<PointFigures | null>(null);
   const [error, setError] = useState<unknown>(null);
   const [version, setVersion] = useState(0);
@@ -79,9 +78,10 @@ export function UtilityFigures() {
 
   return (
     <article aria-label={t("figures.title", { name: d.point.name })}>
+      <Crumbs path={[{ label: t("nav.customers"), to: "/clients" }, { label: d.point.client_id === id ? d.point.client : null, to: `/clients/${id}` },
+        { label: d.point.site, to: back }, { label: d.point.name }]} />
       <div className="pane-head">
         <div>
-          <p className="crumb"><Link to={keep(back)}>{t("figures.backToSite", { site: d.point.site })}</Link></p>
           <h1>{t("figures.title", { name: d.point.name })}</h1>
           <p className="muted">{d.point.purpose.replace(/_/g, " ")}{d.point.is_third_party && <> · {t("layout.thirdParty")}</>}
             {waiting > 0 && <> · <span className="tag tag-warning">{t("figures.waiting", { n: waiting })}</span></>}</p>

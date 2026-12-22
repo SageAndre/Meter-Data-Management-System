@@ -98,7 +98,7 @@ describe("unified search", () => {
     expect(within(panel).getByRole("group", { name: "Meters" })).toBeInTheDocument();
     const devices = within(panel).getByRole("group", { name: "Device IDs" });
     expect(within(devices).getByText(/not linked to a meter now/)).toBeInTheDocument();
-    expect(within(within(panel).getByRole("group", { name: "Clients" })).getByRole("link", { name: /Hill School/ })).toHaveAttribute("href", "/clients/c1");
+    expect(within(within(panel).getByRole("group", { name: "Customers" })).getByRole("link", { name: /Hill School/ })).toHaveAttribute("href", "/clients/c1");
     expect(calls.find((c) => c.path === "/api/search")).toBeTruthy();
 
     await userEvent.click(within(panel).getByRole("link", { name: /N-001/ }));

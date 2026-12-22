@@ -10,7 +10,7 @@ import { Button, ErrorNotice, Loading, Select } from "../components/ui";
 import { DailyLine } from "../components/DailyLine";
 import { UsageChart } from "../components/UsageChart";
 import { MeterExceptions, SeverityTag, StatusTag, typeLabel } from "./Exceptions";
-import { CloseDetail } from "../components/workspace";
+import { CloseDetail, Crumbs } from "../components/workspace";
 import { dayKey, formatDate, periodDays, formatDay, formatDecimal, formatInstant, formatTime } from "../format";
 import { t, type MessageKey } from "../i18n";
 
@@ -29,8 +29,9 @@ function useLoad<T>(load: () => Promise<T>, deps: unknown[]): { data: T | null; 
   return state;
 }
 
-/** A meter's profile. `back` is where closing returns to: the meter list, or the client the meter is installed at. */
-export function MeterProfile({ back, backLabel }: { back: string; backLabel?: string }) {
+/** A meter's profile. Opened from the meter register, or (with `clientId`) from the customer it is installed at. */
+export function MeterProfile({ clientId }: { clientId?: string }) {
+  const back = clientId ? `/clients/${clientId}` : "/meters";
   const { id, meterId } = useParams();
   const mid = meterId ?? id!;
   const [params, setParams] = useSearchParams();
@@ -49,7 +50,9 @@ export function MeterProfile({ back, backLabel }: { back: string; backLabel?: st
   const m = data.meter;
   return (
     <article aria-label={m.meter_number}>
-      {backLabel && <p className="crumb"><Link to={back}>← {backLabel}</Link></p>}
+      <Crumbs path={clientId
+        ? [{ label: t("nav.customers"), to: "/clients" }, { label: data.installation?.client_id === clientId ? data.installation.client : null, to: back }, { label: m.meter_number }]
+        : [{ label: t("nav.metering"), to: "/meters" }, { label: m.meter_number }]} />
       <div className="pane-head">
         <div>
           <h1>{m.meter_number}</h1>
