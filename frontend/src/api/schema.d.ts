@@ -235,6 +235,23 @@ export interface paths {
         patch: operations["change_category_api_client_categories__category_id__patch"];
         trace?: never;
     };
+    "/api/client-sites/{link_id}/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** End Site Client */
+        post: operations["end_site_client_api_client_sites__link_id__end_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/clients": {
         parameters: {
             query?: never;
@@ -275,6 +292,23 @@ export interface paths {
         head?: never;
         /** Change Client */
         patch: operations["change_client_api_clients__client_id__patch"];
+        trace?: never;
+    };
+    "/api/clients/{client_id}/sites": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Site */
+        post: operations["add_site_api_clients__client_id__sites_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/decoder-assignments/{assignment_id}/end": {
@@ -839,6 +873,83 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/installable-meters": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Installable Meters
+         * @description Meters in this organization's custody now and not installed anywhere now.
+         */
+        get: operations["installable_meters_api_installable_meters_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/installations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Install */
+        post: operations["install_api_installations_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/installations/{installation_id}/correct": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Correct
+         * @description Correct an installation: a new row replaces it and names it; the old row is kept, superseded.
+         */
+        post: operations["correct_api_installations__installation_id__correct_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/installations/{installation_id}/remove": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Remove
+         * @description Record a removal once. A wrong removal is corrected with a superseding row, never edited.
+         */
+        post: operations["remove_api_installations__installation_id__remove_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/integrations": {
         parameters: {
             query?: never;
@@ -1123,6 +1234,77 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/point-relationships": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add Relationship
+         * @description One point feeds another from a time. The database refuses a loop unless every link in it is documented.
+         */
+        post: operations["add_relationship_api_point_relationships_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/point-relationships/{rel_id}/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** End Relationship */
+        post: operations["end_relationship_api_point_relationships__rel_id__end_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/points/{point_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change Point */
+        patch: operations["change_point_api_points__point_id__patch"];
+        trace?: never;
+    };
+    "/api/points/{point_id}/positions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Position */
+        post: operations["add_position_api_points__point_id__positions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/registrations/{registration_id}/close": {
         parameters: {
             query?: never;
@@ -1283,6 +1465,67 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/sites/{site_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Site Layout
+         * @description A site's metering layout at a time: its points, positions with the meter there, and who feeds whom.
+         */
+        get: operations["site_layout_api_sites__site_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change Site */
+        patch: operations["change_site_api_sites__site_id__patch"];
+        trace?: never;
+    };
+    "/api/sites/{site_id}/clients": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Assign Site
+         * @description A site passes to a client from a time. The database refuses it while another client still holds the site.
+         */
+        post: operations["assign_site_api_sites__site_id__clients_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sites/{site_id}/points": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add Point
+         * @description A measurement point with its primary meter position, ready for a meter.
+         */
+        post: operations["add_point_api_sites__site_id__points_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/users": {
         parameters: {
             query?: never;
@@ -1422,6 +1665,39 @@ export interface components {
             /** Reason */
             reason: string;
         };
+        /** Correction */
+        Correction: {
+            /**
+             * Clear Removal
+             * @description the meter was never removed: the removal was recorded by mistake
+             * @default false
+             */
+            clear_removal: boolean;
+            /** Installed Earliest */
+            installed_earliest?: string | null;
+            /** Installed Latest */
+            installed_latest?: string | null;
+            /**
+             * Meter Id
+             * @description the wrong meter was recorded
+             */
+            meter_id?: string | null;
+            /**
+             * Reason
+             * @description why the record was wrong
+             */
+            reason: string;
+            /** Removal Reason */
+            removal_reason?: string | null;
+            /** Removed Earliest */
+            removed_earliest?: string | null;
+            /** Removed Latest */
+            removed_latest?: string | null;
+            /** Reported Installed */
+            reported_installed?: string | null;
+            /** Reported Removed */
+            reported_removed?: string | null;
+        };
         /** DevLogin */
         DevLogin: {
             /** Identity Provider */
@@ -1445,6 +1721,16 @@ export interface components {
         EndMembership: {
             /** Reason */
             reason: string;
+        };
+        /** EndPeriod */
+        EndPeriod: {
+            /**
+             * At
+             * @description end of the period; default now
+             */
+            at?: string | null;
+            /** Reason */
+            reason?: string | null;
         };
         /** FieldApproval */
         FieldApproval: {
@@ -1558,6 +1844,34 @@ export interface components {
             /** Tenant Id */
             tenant_id?: string | null;
         };
+        /** NewInstallation */
+        NewInstallation: {
+            /**
+             * Installed Earliest
+             * Format: date-time
+             */
+            installed_earliest: string;
+            /**
+             * Installed Latest
+             * @description when the time is not known exactly; default = earliest
+             */
+            installed_latest?: string | null;
+            /**
+             * Meter Id
+             * Format: uuid
+             */
+            meter_id: string;
+            /**
+             * Meter Position Id
+             * Format: uuid
+             */
+            meter_position_id: string;
+            /**
+             * Reported Installed
+             * @description the date as reported, kept as reported
+             */
+            reported_installed?: string | null;
+        };
         /** NewIntegration */
         NewIntegration: {
             /** Config */
@@ -1573,6 +1887,32 @@ export interface components {
             max_delivery_delay_seconds: number;
             /** Name */
             name: string;
+        };
+        /** NewPoint */
+        NewPoint: {
+            /**
+             * Is Third Party
+             * @description for example the utility's own supply meter
+             * @default false
+             */
+            is_third_party: boolean;
+            /** Name */
+            name: string;
+            /**
+             * Purpose
+             * @description free label, e.g. utility_supply, bulk_supply, zone, unit, check
+             */
+            purpose: string;
+        };
+        /** NewPosition */
+        NewPosition: {
+            /**
+             * Channel
+             * @description e.g. secondary, bypass
+             */
+            channel: string;
+            /** Description */
+            description?: string | null;
         };
         /** NewProfile */
         NewProfile: {
@@ -1605,6 +1945,59 @@ export interface components {
             /** Valid From */
             valid_from?: string | null;
         };
+        /** NewRelationship */
+        NewRelationship: {
+            /**
+             * Basis
+             * @description how it is known, e.g. site_survey, drawing, installer_statement
+             */
+            basis: string;
+            /** Basis Reference */
+            basis_reference?: string | null;
+            /**
+             * Cycle Exception Ref
+             * @description only for a documented loop
+             */
+            cycle_exception_ref?: string | null;
+            /**
+             * Downstream Point Id
+             * Format: uuid
+             */
+            downstream_point_id: string;
+            /**
+             * Flow Direction
+             * @default forward
+             */
+            flow_direction: string;
+            /**
+             * Relationship
+             * @default supplies
+             */
+            relationship: string;
+            /** Since */
+            since?: string | null;
+            /**
+             * Upstream Point Id
+             * Format: uuid
+             */
+            upstream_point_id: string;
+        };
+        /** NewSite */
+        NewSite: {
+            /** Address */
+            address?: string | null;
+            /** Latitude */
+            latitude?: number | null;
+            /** Longitude */
+            longitude?: number | null;
+            /** Name */
+            name: string;
+            /**
+             * Since
+             * @description when the client took the site; default now
+             */
+            since?: string | null;
+        };
         /** NewSuite */
         NewSuite: {
             /** Case Ids */
@@ -1628,6 +2021,13 @@ export interface components {
             document: {
                 [key: string]: unknown;
             };
+        };
+        /** PointChange */
+        PointChange: {
+            /** Name */
+            name?: string | null;
+            /** Purpose */
+            purpose?: string | null;
         };
         /** ProfileChange */
         ProfileChange: {
@@ -1658,6 +2058,20 @@ export interface components {
             /** Serial */
             serial: string;
         };
+        /** Removal */
+        Removal: {
+            /** Removal Reason */
+            removal_reason: string;
+            /**
+             * Removed Earliest
+             * Format: date-time
+             */
+            removed_earliest: string;
+            /** Removed Latest */
+            removed_latest?: string | null;
+            /** Reported Removed */
+            reported_removed?: string | null;
+        };
         /** RolePerspective */
         RolePerspective: {
             /** Perspective */
@@ -1672,6 +2086,27 @@ export interface components {
         RunRequest: {
             /** Suite Id */
             suite_id?: string | null;
+        };
+        /** SiteChange */
+        SiteChange: {
+            /** Address */
+            address?: string | null;
+            /** Latitude */
+            latitude?: number | null;
+            /** Longitude */
+            longitude?: number | null;
+            /** Name */
+            name?: string | null;
+        };
+        /** SiteClient */
+        SiteClient: {
+            /**
+             * Client Id
+             * Format: uuid
+             */
+            client_id: string;
+            /** Since */
+            since?: string | null;
         };
         /** Transition */
         Transition: {
@@ -2088,6 +2523,43 @@ export interface operations {
             };
         };
     };
+    end_site_client_api_client_sites__link_id__end_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                link_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EndPeriod"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_clients_api_clients_get: {
         parameters: {
             query?: {
@@ -2209,6 +2681,43 @@ export interface operations {
         responses: {
             /** @description Successful Response */
             200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_site_api_clients__client_id__sites_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                client_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewSite"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -3234,6 +3743,148 @@ export interface operations {
             };
         };
     };
+    installable_meters_api_installable_meters_get: {
+        parameters: {
+            query?: {
+                q?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    install_api_installations_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewInstallation"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    correct_api_installations__installation_id__correct_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                installation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Correction"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_api_installations__installation_id__remove_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                installation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Removal"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_integrations_api_integrations_get: {
         parameters: {
             query?: never;
@@ -3834,6 +4485,152 @@ export interface operations {
             };
         };
     };
+    add_relationship_api_point_relationships_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewRelationship"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    end_relationship_api_point_relationships__rel_id__end_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rel_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EndPeriod"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_point_api_points__point_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                point_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PointChange"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_position_api_points__point_id__positions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                point_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewPosition"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     close_registration_api_registrations__registration_id__close_post: {
         parameters: {
             query?: never;
@@ -4094,6 +4891,153 @@ export interface operations {
         responses: {
             /** @description Successful Response */
             200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    site_layout_api_sites__site_id__get: {
+        parameters: {
+            query?: {
+                /** @description show the layout as it was then */
+                at?: string | null;
+            };
+            header?: never;
+            path: {
+                site_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_site_api_sites__site_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                site_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SiteChange"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    assign_site_api_sites__site_id__clients_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                site_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SiteClient"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_point_api_sites__site_id__points_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                site_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewPoint"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };

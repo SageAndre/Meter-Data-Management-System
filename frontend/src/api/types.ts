@@ -283,3 +283,25 @@ export type TrialResult = { source: "typed" | "raw_message"; fport: number; payl
   output: { outcome: string; selection: { frame_id: string | null }; fields: DecodedField[]; observations: Observation[]; warnings: string[] } };
 export type RunResult = { id: string; outcome: "passed" | "failed"; suite_revision: number;
   results: { test_case_id: string; passed: boolean; differences: { path: string; expected: unknown; actual: unknown }[] | null }[] };
+
+// A5: a site's metering layout at a time.
+export type LayoutInstallation = { id: string; meter_position_id: string; meter_id: string; meter_number: string | null; serial: string;
+  installed_earliest: string; installed_latest: string; removed_earliest: string | null; removed_latest: string | null;
+  reported_installed: string | null; reported_removed: string | null; removal_reason: string | null; corrects_id: string | null;
+  recorded_at: string; possibly_there: boolean; definitely_there: boolean };
+export type LayoutPosition = { id: string; channel: string; description: string | null; installation: LayoutInstallation | null;
+  history: LayoutInstallation[] };
+export type LayoutPoint = { id: string; name: string; purpose: string; is_third_party: boolean; created_at: string; positions: LayoutPosition[] };
+export type LayoutRelationship = { id: string; upstream_point_id: string; upstream: string; upstream_elsewhere: boolean;
+  downstream_point_id: string; downstream: string; downstream_elsewhere: boolean; since: string; until: string | null;
+  relationship: "supplies" | "partial"; flow_direction: "forward" | "bidirectional"; basis: string; basis_reference: string | null;
+  cycle_exception_ref: string | null };
+export type SiteLayout = {
+  site: { id: string; name: string; address: string | null; latitude: string | null; longitude: string | null; created_at: string };
+  at: string;
+  clients: { id: string; client_id: string; client: string; since: string; until: string | null; current: boolean }[];
+  points: LayoutPoint[];
+  relationships: LayoutRelationship[];
+};
+export type InstallableMeter = { meter_id: string; meter_number: string; serial: string; model: string; custody_since: string;
+  last_installation_end: string | null };
