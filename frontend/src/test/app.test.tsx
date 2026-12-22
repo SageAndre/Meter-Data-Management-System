@@ -132,6 +132,7 @@ describe("signed in", () => {
       "GET /api/users": { body: { users } },
       "GET /api/roles": { body: { roles } },
       "GET /api/organization/identity-providers": { body: { identity_providers: providers } },
+      "GET /api/role-perspectives": { body: { roles: [], perspectives: [] } },
       "PUT /api/users/u1/roles": { status: 422, body: { error: "cannot_remove_own_user_manage" } },
     });
     renderAt("/users");
