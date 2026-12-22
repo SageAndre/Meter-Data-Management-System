@@ -117,3 +117,11 @@ Built from `docs/design/exceptions-design-v0.1.md` as approved (D-63..D-68).
 ## OW-Q1 answered: the confirmed default reporting profile (`db/migrations/0021_default_reporting_profile.sql`)
 
 D-69 confirms 24 h expected / 72 h offline as the default. Profile intervals and bases are immutable, so the migration adds the platform profile `daily-24h-72h` (basis `product_owner_decision`) instead of editing the provisional one. The provisional profile `default-24h-72h` is renamed and no longer offered; each organization still on it has that assignment closed now and a confirmed one opened now. New organizations start on the confirmed default. The "provisional" mark disappears from screens because no current assignment uses the provisional profile.
+
+## W4: meter page (`mdms/api/meter_profile.py`, `frontend/src/screens/MeterProfile.tsx`)
+
+Most of the plan's meter page (OW-P7) came with the client workspace PR: tabs, the history timeline with uncertainty bounds, reported dates and who recorded each event, the day-by-day message timeline, the network view, details, and the 14-day usage chart that marks incomplete days instead of drawing zero. W4 adds what was still missing:
+
+- **Exceptions tab:** open and past exceptions for the meter, newest first, each opening its record (`GET /api/exceptions?meter_id=…&status=all`).
+- **Exceptions in the history:** when each was raised (by the system) and how it was resolved or dismissed (by whom, with the reason), linked to the exception.
+- **Installations link to their client** in the history (`client_id` on installed and removed events).

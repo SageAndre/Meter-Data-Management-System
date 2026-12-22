@@ -3,17 +3,17 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { api, call } from "../api/client";
-import type { Communication, HistoryEvent, MeterDetail, MeterOverview, NetworkView, ReportingSettings, TimelineMessage } from "../api/types";
+import type { Communication, ExceptionRow, HistoryEvent, MeterDetail, MeterOverview, NetworkView, ReportingSettings, TimelineMessage } from "../api/types";
 import { useSession } from "../auth/session";
 import { ProfileLine, StateEvidence, TILE_TONE, profileRule } from "../components/CommState";
 import { Button, ErrorNotice, Loading, Select } from "../components/ui";
 import { UsageChart } from "../components/UsageChart";
-import { MeterExceptions } from "./Exceptions";
+import { MeterExceptions, SeverityTag, StatusTag, typeLabel } from "./Exceptions";
 import { CloseDetail } from "../components/workspace";
 import { dayKey, formatDate, formatDay, formatDecimal, formatInstant, formatTime } from "../format";
 import { t, type MessageKey } from "../i18n";
 
-const TABS = ["overview", "history", "messages", "network", "details"] as const;
+const TABS = ["overview", "history", "messages", "network", "exceptions", "details"] as const;
 type Tab = (typeof TABS)[number];
 
 function useLoad<T>(load: () => Promise<T>, deps: unknown[]): { data: T | null; error: unknown } {
@@ -69,6 +69,7 @@ export function MeterProfile({ back, backLabel }: { back: string; backLabel?: st
         {tab === "history" && <HistoryTab meterId={mid} />}
         {tab === "messages" && <MessagesTab meterId={mid} />}
         {tab === "network" && <NetworkTab meterId={mid} />}
+        {tab === "exceptions" && <ExceptionsTab meterId={mid} />}
         {tab === "details" && <DetailsTab meterId={mid} />}
       </div>
     </article>
@@ -174,6 +175,28 @@ function who(by: HistoryEvent["by"]): string {
   return by.name ?? (by.kind === "system" ? t("profile.history.system") : t("profile.history.someone"));
 }
 
+function ExceptionsTab({ meterId }: { meterId: string }) {
+  const { me } = useSession();
+  const tz = me?.organization.time_zone;
+  const { data, error } = useLoad(() => call<{ items: ExceptionRow[] }>(api.GET("/api/exceptions", { params: { query: { meter_id: meterId, status: "all", limit: 500 } } })), [meterId]);
+  if (error) return <ErrorNotice error={error} />;
+  if (!data) return <Loading />;
+  if (data.items.length === 0) return <p className="muted">{t("profile.exceptions.none")}</p>;
+  const rows = [...data.items].sort((a, b) => b.first_detected_at.localeCompare(a.first_detected_at));
+  return (
+    <>
+      <p className="muted">{t("profile.exceptions.all")}</p>
+      <table className="data">
+        <thead><tr><th>{t("exceptions.severity")}</th><th>{t("exceptionTypes.type")}</th><th>{t("exceptions.detected")}</th><th>{t("exceptions.statusFilter")}</th></tr></thead>
+        <tbody>{rows.map((e) => (
+          <tr key={e.id}><td><SeverityTag severity={e.severity} /></td>
+            <td><Link to={`/exceptions/${e.id}`}>{typeLabel(e.type_code)}</Link><div className="muted">{e.reason}</div></td>
+            <td className="nowrap">{formatInstant(e.first_detected_at, tz)}</td><td><StatusTag status={e.status} /></td></tr>))}</tbody>
+      </table>
+    </>
+  );
+}
+
 function HistoryTab({ meterId }: { meterId: string }) {
   const { me } = useSession();
   const tz = me?.organization.time_zone;
@@ -187,7 +210,11 @@ function HistoryTab({ meterId }: { meterId: string }) {
         <li key={i} className={e.superseded ? "superseded" : undefined}>
           <div className="when">{formatInstant(e.at, tz)}</div>
           <div className="what">
-            <strong>{t(`profile.history.${e.kind}` as MessageKey, describe(e))}</strong>
+            <strong>{e.exception_id
+              ? <Link to={`/exceptions/${e.exception_id}`}>{t(`profile.history.${e.kind}` as MessageKey, describe(e))}</Link>
+              : t(`profile.history.${e.kind}` as MessageKey, describe(e))}</strong>
+            {e.severity && <> <SeverityTag severity={e.severity} /></>}
+            {e.client_id && <> · <Link to={`/clients/${e.client_id}`}>{t("profile.history.openClient")}</Link></>}
             {(e.earliest && e.latest && e.earliest !== e.latest) && (
               <div className="muted">{t("profile.history.between", { from: formatInstant(e.earliest, tz), to: formatInstant(e.latest, tz) })}</div>)}
             {e.reported && <div className="muted">{t("profile.history.reported", { text: e.reported })}</div>}
@@ -205,7 +232,7 @@ function describe(e: HistoryEvent): Record<string, string> {
   return {
     number: e.meter_number ?? "", model: e.comm_model ?? "", technology: e.technology ?? "", basis: e.link_basis ?? "",
     namespace: e.namespace ?? "", value: e.value ?? "", client: e.client ?? t("profile.history.noClient"), site: e.site ?? "",
-    point: e.measurement_point ?? "", action: e.action ?? "",
+    point: e.measurement_point ?? "", action: e.action ?? "", type: e.exception_type ? typeLabel(e.exception_type) : "",
   };
 }
 

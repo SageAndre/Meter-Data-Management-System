@@ -161,6 +161,7 @@ export type HistoryEvent = {
   meter_number?: string; comm_model?: string; technology?: string; link_basis?: string; superseded?: boolean; correction?: boolean;
   namespace?: string; value?: string; client?: string | null; site?: string; measurement_point?: string;
   earliest?: string; latest?: string; reported?: string | null; reason?: string | null; action?: string; entity?: string;
+  client_id?: string | null; exception_id?: string; exception_type?: string; severity?: Severity;
 };
 
 export type TimelineMessage = {
