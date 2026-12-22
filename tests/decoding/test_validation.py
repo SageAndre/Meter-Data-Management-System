@@ -142,12 +142,20 @@ def test_codec_agreement_supports_inferred_only():
     assert rules(doc([as_inferred], length={"exact": 1})) == []
 
 
-def test_example_definitions_feed_no_register_readings_until_approved():
+def test_example_definitions_feed_register_readings_only_from_documented_or_approved_fields():
+    """DF-A2 / D-48: a register reading comes from a documented or experimentally verified field, or from an
+    inferred field whose output carries an explicit approval. Codec agreement alone never feeds one."""
     import json
     import pathlib
 
     root = pathlib.Path(__file__).resolve().parents[2] / "docs" / "decoding" / "examples"
     for name in ("family-a", "family-b"):
-        d = json.loads((root / f"{name}.example-definition.json").read_text())
-        kinds = {o["kind"] for fr in d["frames"] for o in fr.get("outputs", [])}
-        assert "register_reading" not in kinds
+        d = json.loads((root / f"{name}.example-definition.json").read_text("utf-8"))
+        for frame in d["frames"]:
+            basis = {f["name"]: f["evidence_basis"] for f in frame["fields"]}
+            for output in frame.get("outputs", []):
+                if output["kind"] != "register_reading":
+                    continue
+                source = basis[output["from"]]
+                assert source in ("documented", "experimentally_verified") or (
+                    source == "inferred" and output.get("inferred_source_approval")), (name, frame["id"], output["from"])

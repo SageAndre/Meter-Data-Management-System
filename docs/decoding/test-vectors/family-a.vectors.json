@@ -1,11 +1,11 @@
 {
   "suite": "family-a.example",
-  "suite_revision": 1,
+  "suite_revision": 2,
   "status": "draft",
   "vectors": [
     {
       "id": "a-119-v4",
-      "revision": 1,
+      "revision": 2,
       "description": "Real sample, frame a.119.v4",
       "source": {
         "kind": "real_sample",
@@ -31,17 +31,38 @@
         "frame_id": "a.119.v4",
         "fields": {
           "protocol_version": 4,
-          "ops_flags": 135,
+          "device_type": {
+            "code": 1,
+            "label": "spm"
+          },
+          "get_set": {
+            "code": 0,
+            "label": "set"
+          },
+          "more_data": 0,
+          "trigger_type": {
+            "code": 0,
+            "label": "normal_event"
+          },
+          "valve_state": {
+            "code": 1,
+            "label": "open"
+          },
+          "installation_state": {
+            "code": 3,
+            "label": "installed"
+          },
+          "repeater_address": 0,
           "device_time": "2024-12-20T00:44:50",
           "totaliser": 14185,
           "leak_totaliser": 2158,
-          "hw_serial_low": 1687621083,
-          "hw_serial_high": 613133573,
-          "device_serial": "SPMC250001453612",
-          "hw_feature": 25,
-          "sw_feature": 16,
+          "cpu_hw_address": "db0d976405ad8b24",
+          "device_label_serial": "SPMC250001453612",
+          "hw_version": 25,
+          "sw_version": 16,
           "battery_percent": 100,
-          "sw_version": 7,
+          "device_fault_flag": 0,
+          "firmware_revision": 7,
           "restart_reason_code": {
             "code": 64,
             "label": "software_reset"
@@ -64,13 +85,13 @@
         }
       },
       "verification": {
-        "status": "partially_verified",
-        "basis": "Inferred fields asserted only (D-48: codec agreement is inferred). Fields recorded as codec agreement match the network-server codec on every sample of the frame; inferred fields rest on physical consistency. Unverified fields: reserved_2_4"
+        "status": "verified",
+        "basis": "Documented fields cite the manufacturer packet definition workbook (sheet locators in the definition) and were checked against the sample histories. Inferred fields asserted: none. Unverified fields (not asserted): none."
       }
     },
     {
       "id": "a-119-v5",
-      "revision": 1,
+      "revision": 2,
       "description": "Real sample, frame a.119.v5",
       "source": {
         "kind": "real_sample",
@@ -110,7 +131,10 @@
           "valve_switched_count": "80",
           "valve_opens_count": "53",
           "touch_wakeups_count": "150",
-          "iot_uplinks": 87,
+          "fsk_valid_receives_count": "33900",
+          "fsk_transmits_count": "2480",
+          "iot_uplinks_count": "5",
+          "rf_wakeups_count": "34300",
           "reprogram_count": 3,
           "battery_mv": "7360",
           "battery_underload_mv": "6680",
@@ -132,13 +156,13 @@
         }
       },
       "verification": {
-        "status": "partially_verified",
-        "basis": "Inferred fields asserted only (D-48: codec agreement is inferred). Fields recorded as codec agreement match the network-server codec on every sample of the frame; inferred fields rest on physical consistency. Unverified fields: packed_counters_25_27, packed_counters_29_30"
+        "status": "verified",
+        "basis": "Documented fields cite the manufacturer packet definition workbook (sheet locators in the definition) and were checked against the sample histories. Inferred fields asserted: none. Unverified fields (not asserted): none."
       }
     },
     {
       "id": "a-119-v6",
-      "revision": 1,
+      "revision": 2,
       "description": "Real sample, frame a.119.v6",
       "source": {
         "kind": "real_sample",
@@ -190,12 +214,12 @@
       },
       "verification": {
         "status": "partially_verified",
-        "basis": "Inferred fields asserted only (D-48: codec agreement is inferred). Fields recorded as codec agreement match the network-server codec on every sample of the frame; inferred fields rest on physical consistency. Unverified fields: unverified_22_36"
+        "basis": "Documented fields cite the manufacturer packet definition workbook (sheet locators in the definition) and were checked against the sample histories. Inferred fields asserted: compile_time, cpu_hw_address, device_time, firmware_hw_version, firmware_revision, firmware_subversion, firmware_version, protocol_version, restart_reason_code. Unverified fields (not asserted): unverified_22_36."
       }
     },
     {
       "id": "a-59-v1",
-      "revision": 1,
+      "revision": 2,
       "description": "Real sample, frame a.59.v1",
       "source": {
         "kind": "real_sample",
@@ -247,17 +271,16 @@
             "300",
             "300"
           ]
-        },
-        "timestamps": {}
+        }
       },
       "verification": {
         "status": "verified",
-        "basis": "Inferred fields asserted only (D-48: codec agreement is inferred). Fields recorded as codec agreement match the network-server codec on every sample of the frame; inferred fields rest on physical consistency. Unverified fields: none"
+        "basis": "Documented fields cite the manufacturer packet definition workbook (sheet locators in the definition) and were checked against the sample histories. Inferred fields asserted: none. Unverified fields (not asserted): none."
       }
     },
     {
       "id": "a-60-v5",
-      "revision": 1,
+      "revision": 2,
       "description": "Real sample, frame a.60-61.v5",
       "source": {
         "kind": "real_sample",
@@ -283,21 +306,44 @@
         "frame_id": "a.60-61.v5",
         "fields": {
           "protocol_version": 5,
-          "ops_flags": 135,
+          "device_type": {
+            "code": 1,
+            "label": "spm"
+          },
+          "get_set": {
+            "code": 0,
+            "label": "set"
+          },
+          "more_data": 0,
+          "trigger_type": {
+            "code": 0,
+            "label": "normal_event"
+          },
+          "valve_state": {
+            "code": 1,
+            "label": "open"
+          },
+          "installation_state": {
+            "code": 3,
+            "label": "installed"
+          },
           "credit_remaining": "1880",
           "credit_sign": 0,
           "mode": {
             "code": 2,
-            "label": "volumetric_prepaid_sts"
+            "label": "volumetric_prepaid"
           },
           "device_time": "2024-12-16T16:08:55",
-          "midnight_totaliser": 6009,
-          "midnight_leak_totaliser": 864,
-          "leak_flow_0": "33",
-          "leak_flow_1": "3",
-          "daily_delta_a": "2550",
-          "daily_delta_c": "1570",
+          "totaliser": 6009,
+          "leak_totaliser": 864,
+          "leak_day_newest": "33",
+          "leak_day_previous": "3",
+          "usage_day_newest": "2550",
+          "usage_day_previous": "1880",
+          "usage_day_before_previous": "1570",
+          "free_basic_water_left": "0",
           "battery_percent": 100,
+          "device_fault_flag": 0,
           "temperature": 31
         },
         "timestamps": {
@@ -309,13 +355,13 @@
         }
       },
       "verification": {
-        "status": "partially_verified",
-        "basis": "Inferred fields asserted only (D-48: codec agreement is inferred). Fields recorded as codec agreement match the network-server codec on every sample of the frame; inferred fields rest on physical consistency. Unverified fields: daily_delta_b, daily_delta_d"
+        "status": "verified",
+        "basis": "Documented fields cite the manufacturer packet definition workbook (sheet locators in the definition) and were checked against the sample histories. Inferred fields asserted: none. Unverified fields (not asserted): none."
       }
     },
     {
       "id": "a-60-v6-end-of-day",
-      "revision": 1,
+      "revision": 2,
       "description": "Real sample, frame a.60-61.v6",
       "source": {
         "kind": "real_sample",
@@ -341,13 +387,44 @@
         "frame_id": "a.60-61.v6",
         "fields": {
           "protocol_version": 6,
+          "device_type": {
+            "code": 1,
+            "label": "spm"
+          },
+          "get_set": {
+            "code": 0,
+            "label": "set"
+          },
+          "more_data": 0,
+          "trigger_type": {
+            "code": 0,
+            "label": "normal_event"
+          },
+          "valve_state": {
+            "code": 1,
+            "label": "open"
+          },
+          "installation_state": {
+            "code": 3,
+            "label": "installed"
+          },
           "credit_remaining": "42956",
+          "credit_sign": 0,
+          "mode": {
+            "code": 2,
+            "label": "volumetric_prepaid"
+          },
           "device_time": "2025-11-29T23:59:59",
-          "midnight_totaliser": 3380476,
-          "midnight_leak_totaliser": 1591248,
-          "daily_delta_a": "1970",
-          "daily_delta_c": "480",
+          "totaliser": 3380476,
+          "leak_totaliser": 1591248,
+          "leak_day_newest": "0",
+          "leak_day_previous": "210",
+          "usage_day_newest": "1970",
+          "usage_day_previous": "410",
+          "usage_day_before_previous": "480",
+          "free_basic_water_left": "0",
           "battery_percent": 100,
+          "device_fault_flag": 0,
           "temperature": 20
         },
         "timestamps": {
@@ -359,13 +436,13 @@
         }
       },
       "verification": {
-        "status": "verified",
-        "basis": "Inferred fields asserted only (D-48: codec agreement is inferred). Fields recorded as codec agreement match the network-server codec on every sample of the frame; inferred fields rest on physical consistency. Unverified fields: none"
+        "status": "partially_verified",
+        "basis": "Documented fields cite the manufacturer packet definition workbook (sheet locators in the definition) and were checked against the sample histories. Inferred fields asserted: battery_percent, credit_remaining, credit_sign, device_fault_flag, device_time, device_type, free_basic_water_left, get_set, installation_state, leak_day_newest, leak_day_previous, leak_totaliser, mode, more_data, protocol_version, temperature, totaliser, trigger_type, usage_day_before_previous, usage_day_newest, usage_day_previous, valve_state. Unverified fields (not asserted): none."
       }
     },
     {
       "id": "a-210",
-      "revision": 1,
+      "revision": 2,
       "description": "Real sample, frame a.210",
       "source": {
         "kind": "real_sample",
@@ -392,19 +469,32 @@
         "fields": {
           "reported_port": 210,
           "sts_serial": 550036896,
-          "meter_serial": 145361
-        },
-        "timestamps": {}
+          "meter_serial": 145361,
+          "credit_device_type": {
+            "code": 0,
+            "label": "ciu"
+          },
+          "credit_device_battery": 0,
+          "credit_action": {
+            "code": 1,
+            "label": "credit_add"
+          },
+          "credit_type": {
+            "code": 0,
+            "label": "volumetric"
+          },
+          "credit_amount": "108000"
+        }
       },
       "verification": {
-        "status": "partially_verified",
-        "basis": "Inferred fields asserted only (D-48: codec agreement is inferred). Fields recorded as codec agreement match the network-server codec on every sample of the frame; inferred fields rest on physical consistency. Unverified fields: unverified_9_10, credit_amount_raw"
+        "status": "verified",
+        "basis": "Documented fields cite the manufacturer packet definition workbook (sheet locators in the definition) and were checked against the sample histories. Inferred fields asserted: none. Unverified fields (not asserted): none."
       }
     },
     {
-      "id": "a-225-short-burst",
-      "revision": 1,
-      "description": "Real sample, frame a.225.short",
+      "id": "a-225-p0-burst",
+      "revision": 2,
+      "description": "Real sample, frame a.225.p0",
       "source": {
         "kind": "real_sample",
         "file": "9cd9cb00000237d1-raw-history.json",
@@ -426,22 +516,34 @@
       },
       "expected": {
         "outcome": "ok",
-        "frame_id": "a.225.short",
+        "frame_id": "a.225.p0",
         "fields": {
           "alarm_flags": 4,
-          "burst_flag": 1
-        },
-        "timestamps": {}
+          "installation_flag": 0,
+          "pickup_flag": 0,
+          "burst_flag": 1,
+          "magnetic_tamper_flag": 0,
+          "valve_closed_flow_flag": 0,
+          "hardware_error_flag": 0,
+          "battery_low_flag": 0,
+          "tamper_reset_needed_flag": 0,
+          "hw_accelerometer_flag": 0,
+          "hw_radio_tx_flag": 0,
+          "hw_capacitive_touch_timer_flag": 0,
+          "hw_valve_timing_flag": 0,
+          "flat_battery_flag": 0,
+          "battery_at_no_valve_point_flag": 0
+        }
       },
       "verification": {
         "status": "verified",
-        "basis": "Inferred fields asserted only (D-48: codec agreement is inferred). Fields recorded as codec agreement match the network-server codec on every sample of the frame; inferred fields rest on physical consistency. Unverified fields: none"
+        "basis": "Documented fields cite the manufacturer packet definition workbook (sheet locators in the definition) and were checked against the sample histories. Inferred fields asserted: none. Unverified fields (not asserted): none."
       }
     },
     {
-      "id": "a-225-long",
-      "revision": 1,
-      "description": "Real sample, frame a.225.long",
+      "id": "a-225-p7",
+      "revision": 2,
+      "description": "Real sample, frame a.225.p7",
       "source": {
         "kind": "real_sample",
         "file": "9cd9cb00000237d1-raw-history.json",
@@ -463,22 +565,35 @@
       },
       "expected": {
         "outcome": "ok",
-        "frame_id": "a.225.long",
+        "frame_id": "a.225.p7",
         "fields": {
           "alarm_flags": 0,
+          "installation_flag": 0,
+          "pickup_flag": 0,
+          "burst_flag": 0,
+          "magnetic_tamper_flag": 0,
+          "valve_closed_flow_flag": 0,
+          "hardware_error_flag": 0,
+          "battery_low_flag": 0,
+          "tamper_reset_needed_flag": 0,
+          "hw_accelerometer_flag": 0,
+          "hw_radio_tx_flag": 0,
+          "hw_capacitive_touch_timer_flag": 0,
+          "hw_valve_timing_flag": 0,
+          "flat_battery_flag": 0,
+          "battery_at_no_valve_point_flag": 0,
           "trailer_protocol": 7
-        },
-        "timestamps": {}
+        }
       },
       "verification": {
         "status": "partially_verified",
-        "basis": "Inferred fields asserted only (D-48: codec agreement is inferred). Fields recorded as codec agreement match the network-server codec on every sample of the frame; inferred fields rest on physical consistency. Unverified fields: unverified_5"
+        "basis": "Documented fields cite the manufacturer packet definition workbook (sheet locators in the definition) and were checked against the sample histories. Inferred fields asserted: alarm_flags, battery_at_no_valve_point_flag, battery_low_flag, burst_flag, flat_battery_flag, hardware_error_flag, hw_accelerometer_flag, hw_capacitive_touch_timer_flag, hw_radio_tx_flag, hw_valve_timing_flag, installation_flag, magnetic_tamper_flag, pickup_flag, tamper_reset_needed_flag, trailer_protocol, valve_closed_flow_flag. Unverified fields (not asserted): unverified_5_9."
       }
     },
     {
-      "id": "a-66-no-frame",
-      "revision": 1,
-      "description": "Real sample, frame None",
+      "id": "a-66-burst",
+      "revision": 2,
+      "description": "Real sample, frame a.66",
       "source": {
         "kind": "real_sample",
         "file": "9cd9cb00000237d1-raw-history.json",
@@ -499,17 +614,54 @@
         }
       },
       "expected": {
-        "outcome": "no_frame",
-        "frame_id": null
+        "outcome": "ok",
+        "frame_id": "a.66",
+        "fields": {
+          "protocol_version": 2,
+          "device_type": {
+            "code": 0,
+            "label": "wmu"
+          },
+          "get_set": {
+            "code": 0,
+            "label": "set"
+          },
+          "more_data": 0,
+          "trigger_type": {
+            "code": 1,
+            "label": "forced_by_user"
+          },
+          "valve_state": {
+            "code": 0,
+            "label": "closed"
+          },
+          "installation_state": {
+            "code": 3,
+            "label": "installed"
+          },
+          "repeater_address": 0,
+          "burst_flow_limit": 1000,
+          "burst_time_limit": 3600,
+          "burst_start_time": "2025-09-05T12:34:15",
+          "totaliser_at_burst_start": 1713674,
+          "burst_volume": 1714782
+        },
+        "timestamps": {
+          "burst_start_time": {
+            "parsed_wall_clock": "2025-09-05T12:34:15",
+            "utc_candidate": "2025-09-05T10:34:15Z",
+            "quality_flags": []
+          }
+        }
       },
       "verification": {
-        "status": "expected_failure",
-        "basis": "Inferred fields asserted only (D-48: codec agreement is inferred). Fields recorded as codec agreement match the network-server codec on every sample of the frame; inferred fields rest on physical consistency. Unverified fields: none"
+        "status": "verified",
+        "basis": "Documented fields cite the manufacturer packet definition workbook (sheet locators in the definition) and were checked against the sample histories. Inferred fields asserted: none. Unverified fields (not asserted): none."
       }
     },
     {
       "id": "a-119-v5-clock-anomaly",
-      "revision": 1,
+      "revision": 2,
       "description": "Real sample, frame a.119.v5",
       "source": {
         "kind": "real_sample",
@@ -549,7 +701,10 @@
           "valve_switched_count": "39",
           "valve_opens_count": "21",
           "touch_wakeups_count": "25",
-          "iot_uplinks": 126,
+          "fsk_valid_receives_count": "6160",
+          "fsk_transmits_count": "119",
+          "iot_uplinks_count": "95",
+          "rf_wakeups_count": "126000",
           "reprogram_count": 0,
           "battery_mv": "7760",
           "battery_underload_mv": "6040",
@@ -573,8 +728,437 @@
         }
       },
       "verification": {
+        "status": "verified",
+        "basis": "Documented fields cite the manufacturer packet definition workbook (sheet locators in the definition) and were checked against the sample histories. Inferred fields asserted: none. Unverified fields (not asserted): none."
+      }
+    },
+    {
+      "id": "a-225-p6",
+      "revision": 1,
+      "description": "Real sample, Come Back Packet, protocol 6, frame a.225.p6",
+      "source": {
+        "kind": "real_sample",
+        "file": "9cd9cb00000217d2-raw-history.json",
+        "record_id": "69a5634539a1f0aa43ddc5cc",
+        "received_at": "2026-03-02T10:15:32.708849Z"
+      },
+      "input": {
+        "fport": 225,
+        "payload_hex": "000000000605",
+        "context": {
+          "clock_convention": {
+            "kind": "fixed_offset",
+            "value": "+02:00",
+            "source": "meter_model_default",
+            "status": "proposed"
+          },
+          "reference_time": "2026-03-02T10:15:32.708849Z"
+        }
+      },
+      "expected": {
+        "outcome": "ok",
+        "frame_id": "a.225.p6",
+        "fields": {
+          "alarm_flags": 0,
+          "installation_flag": 0,
+          "pickup_flag": 0,
+          "burst_flag": 0,
+          "magnetic_tamper_flag": 0,
+          "valve_closed_flow_flag": 0,
+          "hardware_error_flag": 0,
+          "battery_low_flag": 0,
+          "tamper_reset_needed_flag": 0,
+          "hw_accelerometer_flag": 0,
+          "hw_radio_tx_flag": 0,
+          "hw_capacitive_touch_timer_flag": 0,
+          "hw_valve_timing_flag": 0,
+          "flat_battery_flag": 0,
+          "battery_at_no_valve_point_flag": 0,
+          "trailer_protocol": 6,
+          "firmware_subversion": 5
+        }
+      },
+      "verification": {
+        "status": "verified",
+        "basis": "Documented fields cite the manufacturer packet definition workbook (sheet locators in the definition) and were checked against the sample histories. Inferred fields asserted: none. Unverified fields (not asserted): none."
+      }
+    },
+    {
+      "id": "a-37-install",
+      "revision": 1,
+      "description": "Real sample, Installation and Transfer Packet, frame a.37.install",
+      "source": {
+        "kind": "real_sample",
+        "file": "9cd9cb000002003b-raw-history.json",
+        "record_id": "6a20333ffa4a10b58399334f",
+        "received_at": "2026-06-03T13:59:27.275297Z"
+      },
+      "input": {
+        "fport": 37,
+        "payload_hex": "253b0002003fcf013fcf0164",
+        "context": {
+          "clock_convention": {
+            "kind": "fixed_offset",
+            "value": "+02:00",
+            "source": "meter_model_default",
+            "status": "proposed"
+          },
+          "reference_time": "2026-06-03T13:59:27.275297Z"
+        }
+      },
+      "expected": {
+        "outcome": "ok",
+        "frame_id": "a.37.install",
+        "fields": {
+          "reported_port": 37,
+          "old_meter_serial": 131131,
+          "old_totaliser": 118591,
+          "install_totaliser": 118591,
+          "battery_percent": 100
+        }
+      },
+      "verification": {
+        "status": "verified",
+        "basis": "Documented fields cite the manufacturer packet definition workbook (sheet locators in the definition) and were checked against the sample histories. Inferred fields asserted: none. Unverified fields (not asserted): none."
+      }
+    },
+    {
+      "id": "a-5-ack",
+      "revision": 1,
+      "description": "Real sample, Ack-Ack, frame a.5.ack",
+      "source": {
+        "kind": "real_sample",
+        "file": "9cd9cb00000224a1-raw-history.json",
+        "record_id": "6725a01a46a36762240f6744",
+        "received_at": "2024-11-02T03:44:25.716177Z"
+      },
+      "input": {
+        "fport": 5,
+        "payload_hex": "010a01000b0b37000000",
+        "context": {
+          "clock_convention": {
+            "kind": "fixed_offset",
+            "value": "+02:00",
+            "source": "meter_model_default",
+            "status": "proposed"
+          },
+          "reference_time": "2024-11-02T03:44:25.716177Z"
+        }
+      },
+      "expected": {
+        "outcome": "ok",
+        "frame_id": "a.5.ack",
+        "fields": {
+          "ack_type": {
+            "code": 1,
+            "label": "ack_ack"
+          },
+          "original_port": 10
+        }
+      },
+      "verification": {
+        "status": "verified",
+        "basis": "Documented fields cite the manufacturer packet definition workbook (sheet locators in the definition) and were checked against the sample histories. Inferred fields asserted: none. Unverified fields (not asserted): none."
+      }
+    },
+    {
+      "id": "a-60-v3-hourly",
+      "revision": 1,
+      "description": "Real sample, Protocol 3 daily report with hourly values, frame a.60-61.v3",
+      "source": {
+        "kind": "real_sample",
+        "file": "9cd9cb000002003b-raw-history.json",
+        "record_id": "699fce86be3d7993ab36e430",
+        "received_at": "2026-02-26T04:39:34.570529Z"
+      },
+      "input": {
+        "fport": 60,
+        "payload_hex": "0387000000df92df661b580000d00b00000400879007000000151717181718180a040a0f09050e1a314b4c4a4b1c1f253064",
+        "context": {
+          "clock_convention": {
+            "kind": "fixed_offset",
+            "value": "+02:00",
+            "source": "meter_model_default",
+            "status": "proposed"
+          },
+          "reference_time": "2026-02-26T04:39:34.570529Z"
+        }
+      },
+      "expected": {
+        "outcome": "ok",
+        "frame_id": "a.60-61.v3",
+        "fields": {
+          "protocol_version": 3,
+          "device_type": {
+            "code": 1,
+            "label": "spm"
+          },
+          "get_set": {
+            "code": 0,
+            "label": "set"
+          },
+          "more_data": 0,
+          "trigger_type": {
+            "code": 0,
+            "label": "normal_event"
+          },
+          "valve_state": {
+            "code": 1,
+            "label": "open"
+          },
+          "installation_state": {
+            "code": 3,
+            "label": "installed"
+          },
+          "credit_remaining": "0",
+          "credit_sign": 0,
+          "mode": {
+            "code": 0,
+            "label": "conventional"
+          },
+          "device_time": "2024-09-10T00:29:19",
+          "totaliser": 22555,
+          "leak_totaliser": 3024,
+          "leak_day_newest": "4",
+          "leak_day_previous": "0",
+          "usage_day_newest": "135",
+          "usage_day_previous": "121",
+          "usage_day_before_previous": "0",
+          "free_basic_water_left": "0",
+          "hourly_values": [
+            "21",
+            "23",
+            "23",
+            "24",
+            "23",
+            "24",
+            "24",
+            "10",
+            "4",
+            "10",
+            "15",
+            "9",
+            "5",
+            "14",
+            "26",
+            "49",
+            "110",
+            "120",
+            "100",
+            "110",
+            "28",
+            "31",
+            "37",
+            "48"
+          ],
+          "battery_percent": 100,
+          "device_fault_flag": 0
+        },
+        "timestamps": {
+          "device_time": {
+            "parsed_wall_clock": "2024-09-10T00:29:19",
+            "utc_candidate": "2024-09-09T22:29:19Z",
+            "quality_flags": [
+              "clock_deviation_exceeds_policy"
+            ]
+          }
+        }
+      },
+      "verification": {
+        "status": "verified",
+        "basis": "Documented fields cite the manufacturer packet definition workbook (sheet locators in the definition) and were checked against the sample histories. Inferred fields asserted: none. Unverified fields (not asserted): none."
+      }
+    },
+    {
+      "id": "a-61-v6-live",
+      "revision": 1,
+      "description": "Real sample, Live Data Report, protocol 6, frame a.60-61.v6",
+      "source": {
+        "kind": "real_sample",
+        "file": "9cd9cb000002003b-raw-history.json",
+        "record_id": "6a298033ca0bbe26093deece",
+        "received_at": "2026-06-10T15:18:10.800575Z"
+      },
+      "input": {
+        "fport": 61,
+        "payload_hex": "068700000093ed8169e6d70100c8a90000010097200c0200006418",
+        "context": {
+          "clock_convention": {
+            "kind": "fixed_offset",
+            "value": "+02:00",
+            "source": "meter_model_default",
+            "status": "proposed"
+          },
+          "reference_time": "2026-06-10T15:18:10.800575Z"
+        }
+      },
+      "expected": {
+        "outcome": "ok",
+        "frame_id": "a.60-61.v6",
+        "fields": {
+          "protocol_version": 6,
+          "device_type": {
+            "code": 1,
+            "label": "spm"
+          },
+          "get_set": {
+            "code": 0,
+            "label": "set"
+          },
+          "more_data": 0,
+          "trigger_type": {
+            "code": 0,
+            "label": "normal_event"
+          },
+          "valve_state": {
+            "code": 1,
+            "label": "open"
+          },
+          "installation_state": {
+            "code": 3,
+            "label": "installed"
+          },
+          "credit_remaining": "0",
+          "credit_sign": 0,
+          "mode": {
+            "code": 0,
+            "label": "conventional"
+          },
+          "device_time": "2026-02-03T12:44:03",
+          "totaliser": 120806,
+          "leak_totaliser": 43464,
+          "leak_day_newest": "1",
+          "leak_day_previous": "0",
+          "usage_day_newest": "151",
+          "usage_day_previous": "194",
+          "usage_day_before_previous": "2",
+          "free_basic_water_left": "0",
+          "battery_percent": 100,
+          "device_fault_flag": 0,
+          "temperature": 24
+        },
+        "timestamps": {
+          "device_time": {
+            "parsed_wall_clock": "2026-02-03T12:44:03",
+            "utc_candidate": "2026-02-03T10:44:03Z",
+            "quality_flags": [
+              "clock_deviation_exceeds_policy"
+            ]
+          }
+        }
+      },
+      "verification": {
         "status": "partially_verified",
-        "basis": "Inferred fields asserted only (D-48: codec agreement is inferred). Fields recorded as codec agreement match the network-server codec on every sample of the frame; inferred fields rest on physical consistency. Unverified fields: packed_counters_25_27, packed_counters_29_30"
+        "basis": "Documented fields cite the manufacturer packet definition workbook (sheet locators in the definition) and were checked against the sample histories. Inferred fields asserted: battery_percent, credit_remaining, credit_sign, device_fault_flag, device_time, device_type, free_basic_water_left, get_set, installation_state, leak_day_newest, leak_day_previous, leak_totaliser, mode, more_data, protocol_version, temperature, totaliser, trigger_type, usage_day_before_previous, usage_day_newest, usage_day_previous, valve_state. Unverified fields (not asserted): none."
+      }
+    },
+    {
+      "id": "a-65-v2-alarms",
+      "revision": 1,
+      "description": "Real sample, Alarm Packet, protocol 2, frame a.65.v2",
+      "source": {
+        "kind": "real_sample",
+        "file": "9cd9cb000003285e-raw-history.json",
+        "record_id": "69f545dce7e869f23759087f",
+        "received_at": "2026-05-02T00:31:23.869088Z"
+      },
+      "input": {
+        "fport": 65,
+        "payload_hex": "0203000000bdcd7361f5699453000020130000ff000000000000000000000000ff000000000000000000000000ff",
+        "context": {
+          "clock_convention": {
+            "kind": "fixed_offset",
+            "value": "+02:00",
+            "source": "meter_model_default",
+            "status": "proposed"
+          },
+          "reference_time": "2026-05-02T00:31:23.869088Z"
+        }
+      },
+      "expected": {
+        "outcome": "ok",
+        "frame_id": "a.65.v2",
+        "fields": {
+          "protocol_version": 2,
+          "device_type": {
+            "code": 0,
+            "label": "wmu"
+          },
+          "get_set": {
+            "code": 0,
+            "label": "set"
+          },
+          "more_data": 0,
+          "trigger_type": {
+            "code": 0,
+            "label": "normal_event"
+          },
+          "valve_state": {
+            "code": 0,
+            "label": "closed"
+          },
+          "installation_state": {
+            "code": 3,
+            "label": "installed"
+          },
+          "repeater_address": 0,
+          "alarm_count": 52669,
+          "alarm_1_time": "2026-05-02T02:29:07",
+          "alarm_1_totaliser": 21396,
+          "alarm_1_leak_totaliser": 4896,
+          "alarm_1_burst": 1,
+          "alarm_1_valve_not_opening": 1,
+          "alarm_1_hw_error": 1,
+          "alarm_1_valve_not_closing": 1,
+          "alarm_1_installation": 1,
+          "alarm_1_transducer_fault": 1,
+          "alarm_1_magnetic_tamper": 1,
+          "alarm_2_time": "1970-01-01T00:00:00",
+          "alarm_2_totaliser": 0,
+          "alarm_2_leak_totaliser": 0,
+          "alarm_2_burst": 1,
+          "alarm_2_valve_not_opening": 1,
+          "alarm_2_hw_error": 1,
+          "alarm_2_valve_not_closing": 1,
+          "alarm_2_installation": 1,
+          "alarm_2_transducer_fault": 1,
+          "alarm_2_magnetic_tamper": 1,
+          "alarm_3_time": "1970-01-01T00:00:00",
+          "alarm_3_totaliser": 0,
+          "alarm_3_leak_totaliser": 0,
+          "alarm_3_burst": 1,
+          "alarm_3_valve_not_opening": 1,
+          "alarm_3_hw_error": 1,
+          "alarm_3_valve_not_closing": 1,
+          "alarm_3_installation": 1,
+          "alarm_3_transducer_fault": 1,
+          "alarm_3_magnetic_tamper": 1
+        },
+        "timestamps": {
+          "alarm_1_time": {
+            "parsed_wall_clock": "2026-05-02T02:29:07",
+            "utc_candidate": "2026-05-02T00:29:07Z",
+            "quality_flags": []
+          },
+          "alarm_2_time": {
+            "parsed_wall_clock": "1970-01-01T00:00:00",
+            "utc_candidate": "1969-12-31T22:00:00Z",
+            "quality_flags": [
+              "clock_deviation_exceeds_policy"
+            ]
+          },
+          "alarm_3_time": {
+            "parsed_wall_clock": "1970-01-01T00:00:00",
+            "utc_candidate": "1969-12-31T22:00:00Z",
+            "quality_flags": [
+              "clock_deviation_exceeds_policy"
+            ]
+          }
+        }
+      },
+      "verification": {
+        "status": "verified",
+        "basis": "Documented fields cite the manufacturer packet definition workbook (sheet locators in the definition) and were checked against the sample histories. Inferred fields asserted: none. Unverified fields (not asserted): none."
       }
     }
   ]

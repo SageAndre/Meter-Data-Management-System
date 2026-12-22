@@ -1,0 +1,311 @@
+{
+  "schema": "mdms.decoded-output/1.0",
+  "raw_message": {
+    "ref": {
+      "sample_file": "9cd9cb00000237d1-raw-history.json",
+      "record_id": "68bace1f7a351e7f64031701"
+    },
+    "fport": 66,
+    "payload_hex": "0213000000e803100ec7d8ba680a261a005e2a1a00",
+    "payload_length": 21,
+    "received_at": "2025-09-05T11:48:47.413638Z"
+  },
+  "decoder": {
+    "definition_key": "family-a.lorawan.app",
+    "version": "0.2.0-example",
+    "content_sha256": "26ceb11218fe58c2b0a5434b46c3620f31190ed3541a7622f5ab1a2ea0467ed6"
+  },
+  "engine_version": "mdms-decoding-engine/1.0.0",
+  "selection": {
+    "assignment_basis": null,
+    "frame_id": "a.66",
+    "discriminators": {},
+    "candidates": []
+  },
+  "outcome": "ok",
+  "fields": [
+    {
+      "name": "protocol_version",
+      "presence": "present",
+      "value": 2,
+      "byte_range": [
+        0,
+        1
+      ],
+      "bit_range": null,
+      "raw_hex": "02",
+      "raw_value": 2,
+      "transform": null,
+      "unit": null,
+      "evidence_basis": "documented",
+      "warnings": []
+    },
+    {
+      "name": "device_type",
+      "presence": "present",
+      "value": {
+        "code": 0,
+        "label": "wmu"
+      },
+      "byte_range": [
+        1,
+        2
+      ],
+      "bit_range": [
+        7,
+        1
+      ],
+      "raw_hex": "13",
+      "raw_value": 0,
+      "transform": null,
+      "unit": null,
+      "evidence_basis": "documented",
+      "warnings": []
+    },
+    {
+      "name": "get_set",
+      "presence": "present",
+      "value": {
+        "code": 0,
+        "label": "set"
+      },
+      "byte_range": [
+        1,
+        2
+      ],
+      "bit_range": [
+        6,
+        1
+      ],
+      "raw_hex": "13",
+      "raw_value": 0,
+      "transform": null,
+      "unit": null,
+      "evidence_basis": "documented",
+      "warnings": []
+    },
+    {
+      "name": "more_data",
+      "presence": "present",
+      "value": 0,
+      "byte_range": [
+        1,
+        2
+      ],
+      "bit_range": [
+        5,
+        1
+      ],
+      "raw_hex": "13",
+      "raw_value": 0,
+      "transform": null,
+      "unit": null,
+      "evidence_basis": "documented",
+      "warnings": []
+    },
+    {
+      "name": "trigger_type",
+      "presence": "present",
+      "value": {
+        "code": 1,
+        "label": "forced_by_user"
+      },
+      "byte_range": [
+        1,
+        2
+      ],
+      "bit_range": [
+        4,
+        1
+      ],
+      "raw_hex": "13",
+      "raw_value": 1,
+      "transform": null,
+      "unit": null,
+      "evidence_basis": "documented",
+      "warnings": []
+    },
+    {
+      "name": "valve_state",
+      "presence": "present",
+      "value": {
+        "code": 0,
+        "label": "closed"
+      },
+      "byte_range": [
+        1,
+        2
+      ],
+      "bit_range": [
+        2,
+        2
+      ],
+      "raw_hex": "13",
+      "raw_value": 0,
+      "transform": null,
+      "unit": null,
+      "evidence_basis": "documented",
+      "warnings": []
+    },
+    {
+      "name": "installation_state",
+      "presence": "present",
+      "value": {
+        "code": 3,
+        "label": "installed"
+      },
+      "byte_range": [
+        1,
+        2
+      ],
+      "bit_range": [
+        0,
+        2
+      ],
+      "raw_hex": "13",
+      "raw_value": 3,
+      "transform": null,
+      "unit": null,
+      "evidence_basis": "documented",
+      "warnings": []
+    },
+    {
+      "name": "repeater_address",
+      "presence": "present",
+      "value": 0,
+      "byte_range": [
+        2,
+        5
+      ],
+      "bit_range": null,
+      "raw_hex": "000000",
+      "raw_value": 0,
+      "transform": null,
+      "unit": null,
+      "evidence_basis": "documented",
+      "warnings": []
+    },
+    {
+      "name": "burst_flow_limit",
+      "presence": "present",
+      "value": 1000,
+      "byte_range": [
+        5,
+        7
+      ],
+      "bit_range": null,
+      "raw_hex": "e803",
+      "raw_value": 1000,
+      "transform": null,
+      "unit": "L/h",
+      "evidence_basis": "documented",
+      "warnings": []
+    },
+    {
+      "name": "burst_time_limit",
+      "presence": "present",
+      "value": 3600,
+      "byte_range": [
+        7,
+        9
+      ],
+      "bit_range": null,
+      "raw_hex": "100e",
+      "raw_value": 3600,
+      "transform": null,
+      "unit": "s",
+      "evidence_basis": "documented",
+      "warnings": []
+    },
+    {
+      "name": "burst_start_time",
+      "presence": "present",
+      "value": "2025-09-05T12:34:15",
+      "byte_range": [
+        9,
+        13
+      ],
+      "bit_range": null,
+      "raw_hex": "c7d8ba68",
+      "raw_value": 1757075655,
+      "transform": null,
+      "unit": null,
+      "evidence_basis": "documented",
+      "warnings": []
+    },
+    {
+      "name": "totaliser_at_burst_start",
+      "presence": "present",
+      "value": 1713674,
+      "byte_range": [
+        13,
+        17
+      ],
+      "bit_range": null,
+      "raw_hex": "0a261a00",
+      "raw_value": 1713674,
+      "transform": null,
+      "unit": "L",
+      "evidence_basis": "documented",
+      "warnings": []
+    },
+    {
+      "name": "burst_volume",
+      "presence": "present",
+      "value": 1714782,
+      "byte_range": [
+        17,
+        21
+      ],
+      "bit_range": null,
+      "raw_hex": "5e2a1a00",
+      "raw_value": 1714782,
+      "transform": null,
+      "unit": null,
+      "evidence_basis": "documented",
+      "warnings": []
+    }
+  ],
+  "timestamps": [
+    {
+      "field": "burst_start_time",
+      "encoding": "epoch_seconds",
+      "raw_hex": "c7d8ba68",
+      "raw_value": 1757075655,
+      "parsed_wall_clock": "2025-09-05T12:34:15",
+      "semantics": "wall_clock",
+      "clock_source": "meter",
+      "normalization": {
+        "convention": {
+          "kind": "fixed_offset",
+          "value": "+02:00",
+          "source": "meter_model_default",
+          "status": "proposed"
+        },
+        "utc_candidate": "2025-09-05T10:34:15Z",
+        "conversion_status": "converted",
+        "reference_time": "2025-09-05T11:48:47.413638Z",
+        "deviation_seconds": -4472.413638,
+        "quality_flags": [],
+        "policy_version": "clock_validity/v1"
+      }
+    }
+  ],
+  "observations": [],
+  "unmapped_fields": [
+    "protocol_version",
+    "device_type",
+    "get_set",
+    "more_data",
+    "trigger_type",
+    "valve_state",
+    "installation_state",
+    "repeater_address",
+    "burst_flow_limit",
+    "burst_time_limit",
+    "burst_start_time",
+    "totaliser_at_burst_start",
+    "burst_volume"
+  ],
+  "warnings": []
+}

@@ -1,0 +1,138 @@
+{
+  "schema": "mdms.decoded-output/1.0",
+  "raw_message": {
+    "ref": {
+      "sample_file": "9cd9cb000002003b-raw-history.json",
+      "record_id": "6a20333ffa4a10b58399334f"
+    },
+    "fport": 37,
+    "payload_hex": "253b0002003fcf013fcf0164",
+    "payload_length": 12,
+    "received_at": "2026-06-03T13:59:27.275297Z"
+  },
+  "decoder": {
+    "definition_key": "family-a.lorawan.app",
+    "version": "0.2.0-example",
+    "content_sha256": "26ceb11218fe58c2b0a5434b46c3620f31190ed3541a7622f5ab1a2ea0467ed6"
+  },
+  "engine_version": "mdms-decoding-engine/1.0.0",
+  "selection": {
+    "assignment_basis": null,
+    "frame_id": "a.37.install",
+    "discriminators": {},
+    "candidates": []
+  },
+  "outcome": "ok",
+  "fields": [
+    {
+      "name": "reported_port",
+      "presence": "present",
+      "value": 37,
+      "byte_range": [
+        0,
+        1
+      ],
+      "bit_range": null,
+      "raw_hex": "25",
+      "raw_value": 37,
+      "transform": null,
+      "unit": null,
+      "evidence_basis": "documented",
+      "warnings": []
+    },
+    {
+      "name": "old_meter_serial",
+      "presence": "present",
+      "value": 131131,
+      "byte_range": [
+        1,
+        5
+      ],
+      "bit_range": null,
+      "raw_hex": "3b000200",
+      "raw_value": 131131,
+      "transform": null,
+      "unit": null,
+      "evidence_basis": "documented",
+      "warnings": []
+    },
+    {
+      "name": "old_totaliser",
+      "presence": "present",
+      "value": 118591,
+      "byte_range": [
+        5,
+        8
+      ],
+      "bit_range": null,
+      "raw_hex": "3fcf01",
+      "raw_value": 118591,
+      "transform": null,
+      "unit": "L",
+      "evidence_basis": "documented",
+      "warnings": []
+    },
+    {
+      "name": "install_totaliser",
+      "presence": "present",
+      "value": 118591,
+      "byte_range": [
+        8,
+        11
+      ],
+      "bit_range": null,
+      "raw_hex": "3fcf01",
+      "raw_value": 118591,
+      "transform": null,
+      "unit": "L",
+      "evidence_basis": "documented",
+      "warnings": []
+    },
+    {
+      "name": "battery_percent",
+      "presence": "present",
+      "value": 100,
+      "byte_range": [
+        11,
+        12
+      ],
+      "bit_range": null,
+      "raw_hex": "64",
+      "raw_value": 100,
+      "transform": null,
+      "unit": "%",
+      "evidence_basis": "documented",
+      "warnings": []
+    }
+  ],
+  "timestamps": [],
+  "observations": [
+    {
+      "kind": "measurement",
+      "measurement_type": "battery_percent",
+      "register_code": null,
+      "value": 100,
+      "unit": "%",
+      "unit_evidence_basis": "documented",
+      "source_field": "battery_percent",
+      "time": {
+        "basis": "reception",
+        "timestamp_field": null,
+        "derivation": null,
+        "evidence_basis": "inferred",
+        "utc_candidate": "2026-06-03T13:59:27.275297Z",
+        "conversion_status": "converted"
+      },
+      "interval": null,
+      "evidence_basis": "documented",
+      "warnings": []
+    }
+  ],
+  "unmapped_fields": [
+    "reported_port",
+    "old_meter_serial",
+    "old_totaliser",
+    "install_totaliser"
+  ],
+  "warnings": []
+}

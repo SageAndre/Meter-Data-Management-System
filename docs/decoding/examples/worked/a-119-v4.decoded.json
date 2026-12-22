@@ -12,8 +12,8 @@
   },
   "decoder": {
     "definition_key": "family-a.lorawan.app",
-    "version": "0.1.0-example",
-    "content_sha256": "d890527db89d723a002345c6283d2334cfae5b9355c5efda7468a02e4d8b1b90"
+    "version": "0.2.0-example",
+    "content_sha256": "26ceb11218fe58c2b0a5434b46c3620f31190ed3541a7622f5ab1a2ea0467ed6"
   },
   "engine_version": "mdms-decoding-engine/1.0.0",
   "selection": {
@@ -39,42 +39,153 @@
       "raw_value": 4,
       "transform": null,
       "unit": null,
-      "evidence_basis": "inferred",
+      "evidence_basis": "documented",
       "warnings": []
     },
     {
-      "name": "ops_flags",
+      "name": "device_type",
       "presence": "present",
-      "value": 135,
+      "value": {
+        "code": 1,
+        "label": "spm"
+      },
       "byte_range": [
         1,
         2
       ],
-      "bit_range": null,
+      "bit_range": [
+        7,
+        1
+      ],
       "raw_hex": "87",
-      "raw_value": 135,
+      "raw_value": 1,
       "transform": null,
       "unit": null,
-      "evidence_basis": "inferred",
+      "evidence_basis": "documented",
       "warnings": []
     },
     {
-      "name": "reserved_2_4",
+      "name": "get_set",
       "presence": "present",
-      "value": "000000",
+      "value": {
+        "code": 0,
+        "label": "set"
+      },
+      "byte_range": [
+        1,
+        2
+      ],
+      "bit_range": [
+        6,
+        1
+      ],
+      "raw_hex": "87",
+      "raw_value": 0,
+      "transform": null,
+      "unit": null,
+      "evidence_basis": "documented",
+      "warnings": []
+    },
+    {
+      "name": "more_data",
+      "presence": "present",
+      "value": 0,
+      "byte_range": [
+        1,
+        2
+      ],
+      "bit_range": [
+        5,
+        1
+      ],
+      "raw_hex": "87",
+      "raw_value": 0,
+      "transform": null,
+      "unit": null,
+      "evidence_basis": "documented",
+      "warnings": []
+    },
+    {
+      "name": "trigger_type",
+      "presence": "present",
+      "value": {
+        "code": 0,
+        "label": "normal_event"
+      },
+      "byte_range": [
+        1,
+        2
+      ],
+      "bit_range": [
+        4,
+        1
+      ],
+      "raw_hex": "87",
+      "raw_value": 0,
+      "transform": null,
+      "unit": null,
+      "evidence_basis": "documented",
+      "warnings": []
+    },
+    {
+      "name": "valve_state",
+      "presence": "present",
+      "value": {
+        "code": 1,
+        "label": "open"
+      },
+      "byte_range": [
+        1,
+        2
+      ],
+      "bit_range": [
+        2,
+        2
+      ],
+      "raw_hex": "87",
+      "raw_value": 1,
+      "transform": null,
+      "unit": null,
+      "evidence_basis": "documented",
+      "warnings": []
+    },
+    {
+      "name": "installation_state",
+      "presence": "present",
+      "value": {
+        "code": 3,
+        "label": "installed"
+      },
+      "byte_range": [
+        1,
+        2
+      ],
+      "bit_range": [
+        0,
+        2
+      ],
+      "raw_hex": "87",
+      "raw_value": 3,
+      "transform": null,
+      "unit": null,
+      "evidence_basis": "documented",
+      "warnings": []
+    },
+    {
+      "name": "repeater_address",
+      "presence": "present",
+      "value": 0,
       "byte_range": [
         2,
         5
       ],
       "bit_range": null,
       "raw_hex": "000000",
-      "raw_value": "000000",
+      "raw_value": 0,
       "transform": null,
       "unit": null,
-      "evidence_basis": "unverified",
-      "warnings": [
-        "meaning_or_layout_unverified"
-      ]
+      "evidence_basis": "documented",
+      "warnings": []
     },
     {
       "name": "device_time",
@@ -89,7 +200,7 @@
       "raw_value": 1734655490,
       "transform": null,
       "unit": null,
-      "evidence_basis": "inferred",
+      "evidence_basis": "documented",
       "warnings": []
     },
     {
@@ -104,8 +215,8 @@
       "raw_hex": "69370000",
       "raw_value": 14185,
       "transform": null,
-      "unit": null,
-      "evidence_basis": "inferred",
+      "unit": "L",
+      "evidence_basis": "documented",
       "warnings": []
     },
     {
@@ -120,44 +231,28 @@
       "raw_hex": "6e080000",
       "raw_value": 2158,
       "transform": null,
-      "unit": null,
-      "evidence_basis": "inferred",
+      "unit": "L",
+      "evidence_basis": "documented",
       "warnings": []
     },
     {
-      "name": "hw_serial_low",
+      "name": "cpu_hw_address",
       "presence": "present",
-      "value": 1687621083,
+      "value": "db0d976405ad8b24",
       "byte_range": [
         17,
-        21
-      ],
-      "bit_range": null,
-      "raw_hex": "db0d9764",
-      "raw_value": 1687621083,
-      "transform": null,
-      "unit": null,
-      "evidence_basis": "inferred",
-      "warnings": []
-    },
-    {
-      "name": "hw_serial_high",
-      "presence": "present",
-      "value": 613133573,
-      "byte_range": [
-        21,
         25
       ],
       "bit_range": null,
-      "raw_hex": "05ad8b24",
-      "raw_value": 613133573,
+      "raw_hex": "db0d976405ad8b24",
+      "raw_value": "db0d976405ad8b24",
       "transform": null,
       "unit": null,
-      "evidence_basis": "inferred",
+      "evidence_basis": "documented",
       "warnings": []
     },
     {
-      "name": "device_serial",
+      "name": "device_label_serial",
       "presence": "present",
       "value": "SPMC250001453612",
       "byte_range": [
@@ -169,11 +264,11 @@
       "raw_value": "53504d43323530303031343533363132",
       "transform": null,
       "unit": null,
-      "evidence_basis": "inferred",
+      "evidence_basis": "documented",
       "warnings": []
     },
     {
-      "name": "hw_feature",
+      "name": "hw_version",
       "presence": "present",
       "value": 25,
       "byte_range": [
@@ -185,11 +280,11 @@
       "raw_value": 25,
       "transform": null,
       "unit": null,
-      "evidence_basis": "inferred",
+      "evidence_basis": "documented",
       "warnings": []
     },
     {
-      "name": "sw_feature",
+      "name": "sw_version",
       "presence": "present",
       "value": 16,
       "byte_range": [
@@ -201,7 +296,7 @@
       "raw_value": 16,
       "transform": null,
       "unit": null,
-      "evidence_basis": "inferred",
+      "evidence_basis": "documented",
       "warnings": []
     },
     {
@@ -212,16 +307,38 @@
         43,
         44
       ],
-      "bit_range": null,
+      "bit_range": [
+        0,
+        7
+      ],
       "raw_hex": "64",
       "raw_value": 100,
       "transform": null,
       "unit": "%",
-      "evidence_basis": "inferred",
+      "evidence_basis": "documented",
       "warnings": []
     },
     {
-      "name": "sw_version",
+      "name": "device_fault_flag",
+      "presence": "present",
+      "value": 0,
+      "byte_range": [
+        43,
+        44
+      ],
+      "bit_range": [
+        7,
+        1
+      ],
+      "raw_hex": "64",
+      "raw_value": 0,
+      "transform": null,
+      "unit": null,
+      "evidence_basis": "documented",
+      "warnings": []
+    },
+    {
+      "name": "firmware_revision",
       "presence": "present",
       "value": 7,
       "byte_range": [
@@ -233,7 +350,7 @@
       "raw_value": 7,
       "transform": null,
       "unit": null,
-      "evidence_basis": "inferred",
+      "evidence_basis": "documented",
       "warnings": []
     },
     {
@@ -252,7 +369,7 @@
       "raw_value": 64,
       "transform": null,
       "unit": null,
-      "evidence_basis": "inferred",
+      "evidence_basis": "documented",
       "warnings": []
     },
     {
@@ -268,7 +385,7 @@
       "raw_value": 1732396615,
       "transform": null,
       "unit": null,
-      "evidence_basis": "inferred",
+      "evidence_basis": "documented",
       "warnings": []
     }
   ],
@@ -327,18 +444,38 @@
       "register_code": null,
       "value": 100,
       "unit": "%",
-      "unit_evidence_basis": "inferred",
+      "unit_evidence_basis": "documented",
       "source_field": "battery_percent",
       "time": {
         "basis": "timestamp_field",
         "timestamp_field": "device_time",
         "derivation": null,
-        "evidence_basis": "inferred",
+        "evidence_basis": "documented",
         "utc_candidate": "2024-12-19T22:44:50Z",
         "conversion_status": "converted"
       },
       "interval": null,
-      "evidence_basis": "inferred",
+      "evidence_basis": "documented",
+      "warnings": []
+    },
+    {
+      "kind": "register_reading",
+      "measurement_type": "volume_forward",
+      "register_code": "fwd",
+      "value": 14185,
+      "unit": "L",
+      "unit_evidence_basis": "documented",
+      "source_field": "totaliser",
+      "time": {
+        "basis": "timestamp_field",
+        "timestamp_field": "device_time",
+        "derivation": null,
+        "evidence_basis": "documented",
+        "utc_candidate": "2024-12-19T22:44:50Z",
+        "conversion_status": "converted"
+      },
+      "interval": null,
+      "evidence_basis": "documented",
       "warnings": []
     },
     {
@@ -348,36 +485,40 @@
       "value": "SPMC250001453612",
       "unit": null,
       "unit_evidence_basis": null,
-      "source_field": "device_serial",
+      "source_field": "device_label_serial",
       "time": null,
       "interval": null,
-      "evidence_basis": "inferred",
+      "evidence_basis": "documented",
       "warnings": []
     },
     {
       "kind": "device_attribute",
       "measurement_type": "firmware_version",
       "register_code": null,
-      "value": 7,
+      "value": 16,
       "unit": null,
       "unit_evidence_basis": null,
       "source_field": "sw_version",
       "time": null,
       "interval": null,
-      "evidence_basis": "inferred",
+      "evidence_basis": "documented",
       "warnings": []
     }
   ],
   "unmapped_fields": [
     "protocol_version",
-    "ops_flags",
-    "reserved_2_4",
-    "totaliser",
+    "device_type",
+    "get_set",
+    "more_data",
+    "trigger_type",
+    "valve_state",
+    "installation_state",
+    "repeater_address",
     "leak_totaliser",
-    "hw_serial_low",
-    "hw_serial_high",
-    "hw_feature",
-    "sw_feature",
+    "cpu_hw_address",
+    "hw_version",
+    "device_fault_flag",
+    "firmware_revision",
     "restart_reason_code",
     "compile_time"
   ],
