@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -27,6 +27,8 @@ const renderAt = (path: string) => {
   fakeApi({ "GET /api/me": { body: ME }, "GET /api/map/meters": { body: { meters, base_map: null } } });
   return render(<MemoryRouter initialEntries={[path]}><SessionProvider><AppRoutes /></SessionProvider></MemoryRouter>);
 };
+
+beforeAll(() => { document.cookie = "mdms_csrf=tok123; path=/"; });
 
 describe("map", () => {
   it("finds meters by number, serial, customer or place, word by word", () => {
@@ -64,5 +66,34 @@ describe("map", () => {
     await userEvent.selectOptions(screen.getByLabelText("Status"), "offline");
     expect(screen.getByRole("button", { name: "On the map (1)" })).toBeInTheDocument();
     expect(screen.getByText("Every meter that matches has coordinates.")).toBeInTheDocument();
+  });
+
+  it("shows gateways and site boundaries as layers of their own, and draws a boundary", async () => {
+    const infra = { gateways: [
+      { gateway_ref: "gw-1", receptions: 9, meters: 2, unresolved_receptions: 0, last_received_at: "2026-12-22T10:00:00Z", avg_rssi: null, avg_snr: null,
+        place: { name: "Water tower", latitude: "-24.65", longitude: "25.91", captured_at: "2026-12-01T08:00:00Z", captured_by: "K. Moeng", capture_method: "manual", accuracy_m: null } },
+      { gateway_ref: "gw-2", receptions: 1, meters: 1, unresolved_receptions: 0, last_received_at: "2026-12-22T10:00:00Z", avg_rssi: null, avg_snr: null, place: null }],
+      sites: [{ id: "s1", name: "Main campus", address: null, latitude: null, longitude: null, boundary: null, client_id: "c1", client: "Hill School", meters: 3 }] };
+    const calls = fakeApi({ "GET /api/me": { body: { ...ME, permissions: [...ME.permissions, "integration.manage", "client.manage"] } }, "GET /api/map/meters": { body: { meters, base_map: null } }, "GET /api/map/infrastructure": { body: infra },
+      "PATCH /api/sites/s1": { body: { id: "s1" } } });
+    render(<MemoryRouter initialEntries={["/map"]}><SessionProvider><AppRoutes /></SessionProvider></MemoryRouter>);
+    const map = await screen.findByRole("region", { name: "Map" });
+    expect(calls.some((c) => c.path === "/api/map/infrastructure")).toBe(false);
+    await userEvent.click(screen.getByRole("checkbox", { name: "Gateways" }));
+    expect(await within(map).findByTitle("Gateway Water tower")).toBeInTheDocument();
+    await userEvent.click(within(screen.getByRole("list", { name: "Gateways (2)" })).getByRole("button", { name: /gw-2/ }));
+    expect(within(screen.getByRole("complementary", { name: "gw-2" })).getByRole("link", { name: "Open the gateway" })).toHaveAttribute("href", "/gateways/gw-2");
+    await userEvent.click(screen.getByRole("checkbox", { name: "Meters" }));
+    expect(within(map).queryByTitle(/meters/)).toBeNull();
+    await userEvent.click(screen.getByRole("checkbox", { name: "Site boundaries" }));
+    await userEvent.click(within(screen.getByRole("list", { name: "Sites (1)" })).getByRole("button", { name: /Main campus/ }));
+    await userEvent.click(screen.getByRole("button", { name: "Draw the boundary" }));
+    fireEvent.click(map, { clientX: 100, clientY: 100 });
+    const corners = screen.getByLabelText(/Corners/);
+    expect((corners as HTMLTextAreaElement).value).toMatch(/^-?\d+\.\d{6}, -?\d+\.\d{6}$/);
+    expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
+    fireEvent.change(corners, { target: { value: "-24.62, 25.92\n-24.62, 25.93\n-24.63, 25.93" } });
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+    expect(calls.find((c) => c.method === "PATCH")!.body).toEqual({ boundary: [[-24.62, 25.92], [-24.62, 25.93], [-24.63, 25.93]] });
   });
 });

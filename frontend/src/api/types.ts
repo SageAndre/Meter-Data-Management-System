@@ -215,8 +215,10 @@ export type ExceptionType = {
 
 // Gateway view (W5).
 export type GatewayRow = { gateway_ref: string; receptions: number; meters: number; unresolved_receptions: number;
-  last_received_at: string; avg_rssi: string | null; avg_snr: string | null };
+  last_received_at: string; avg_rssi: string | null; avg_snr: string | null; place: GatewayPlaceFacts | null };
+export type GatewayPlaceFacts = Omit<InstallationLocation, "id"> & { name: string | null };
 export type GatewayDetail = {
+  place: (GatewayPlaceFacts & { id: string }) | null; earlier_places: (GatewayPlaceFacts & { id: string })[];
   gateway_ref: string; days: number; receptions: number;
   meters: { meter_id: string | null; meter_number: string | null; customer_id: string | null; customer_name: string | null; receptions: number;
     last_received_at: string; avg_rssi: string | null; avg_snr: string | null; latest_rssi: number | null; latest_snr: string | null }[];
@@ -303,7 +305,7 @@ export type LayoutRelationship = { id: string; upstream_point_id: string; upstre
   relationship: "supplies" | "partial"; flow_direction: "forward" | "bidirectional"; basis: string; basis_reference: string | null;
   cycle_exception_ref: string | null };
 export type SiteLayout = {
-  site: { id: string; name: string; address: string | null; latitude: string | null; longitude: string | null; created_at: string };
+  site: { id: string; name: string; address: string | null; latitude: string | null; longitude: string | null; boundary: Corner[] | null; created_at: string };
   at: string;
   clients: { id: string; client_id: string; client: string; since: string; until: string | null; current: boolean }[];
   points: LayoutPoint[];
@@ -334,4 +336,9 @@ export type MapMeter = { installation_id: string; meter_id: string; meter_number
   installed_earliest: string; installed_latest: string; communication_state: CommState; last_uplink_at: string | null;
   open_exceptions: number; location: InstallationLocation | null };
 export type BaseMap = { tile_url: string; attribution: string; max_zoom: number };
+export type Corner = [number, number];    // latitude, longitude
+export type MapGateway = Omit<GatewayRow, "last_received_at"> & { last_received_at: string | null };
+export type MapSite = { id: string; name: string; address: string | null; latitude: string | null; longitude: string | null; boundary: Corner[] | null;
+  client_id: string; client: string; meters: number };
+export type MapInfrastructure = { gateways: MapGateway[]; sites: MapSite[] };
 export type MapMeters = { meters: MapMeter[]; base_map: BaseMap | null };

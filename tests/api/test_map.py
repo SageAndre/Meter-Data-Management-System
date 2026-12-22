@@ -43,3 +43,22 @@ def test_base_map_provider_is_a_setting(monkeypatch):
         Settings.from_env()
     monkeypatch.setenv("MDMS_MAP_ATTRIBUTION", "Example Maps")
     assert Settings.from_env().map_attribution == "Example Maps"
+
+
+def test_site_boundary_is_drawn_changed_and_refused_when_not_a_shape(client, world):
+    corners = [[-24.62, 25.92], [-24.62, 25.93], [-24.63, 25.93]]
+    with _as(client, world.a.tokens["admin"]):
+        lay = _layout(client)
+        def patch(**body):
+            return client.patch(f"/api/sites/{lay['site']}", json=body, headers=csrf(client))
+        assert patch(boundary=corners).status_code == 200
+        site = {s["id"]: s for s in client.get("/api/map/infrastructure").json()["sites"]}[lay["site"]]
+        assert site["boundary"] == corners and site["client_id"] == lay["client"] and site["meters"] == 0
+        assert client.get(f"/api/sites/{lay['site']}").json()["site"]["boundary"] == corners
+        assert patch(boundary=corners[:2]).status_code == 422
+        assert patch(boundary=[[-91, 0], *corners]).status_code == 422
+        assert patch(latitude=-24.6).json()["error"] == "latitude_and_longitude_together"
+        assert patch(boundary=None).status_code == 200
+        assert client.get(f"/api/sites/{lay['site']}").json()["site"]["boundary"] is None
+    with _as(client, world.b.tokens["admin"]):
+        assert lay["site"] not in {s["id"] for s in client.get("/api/map/infrastructure").json()["sites"]}

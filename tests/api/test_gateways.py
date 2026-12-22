@@ -9,6 +9,7 @@ from tests.db.test_clients import client_permissions  # noqa: F401  (grants clie
 from tests.db.test_intake import envelope, ingest, payload
 from tests.db.test_meter_summary import installed_site
 
+from .test_clients import csrf
 from .test_communication import _as
 
 
@@ -40,3 +41,31 @@ def test_gateway_list_detail_history_and_search(client, world, decoder):
         assert client.get("/api/gateways/gw-test").status_code in (200, 404)
         other = client.get("/api/gateways/gw-test").json()
         assert mid not in [m["meter_id"] for m in other.get("meters", [])]     # tenants see only their own receptions
+
+
+def test_gateway_place_is_recorded_replaced_with_a_reason_and_private_to_the_organization(client, world, decoder):
+    s = installed_site(world, decoder)
+    ref = "gw-" + uuid.uuid4().hex[:8]
+    body = envelope(s["eui"], payload(total=3000), fcnt=40)
+    ingest(world, s["integration"], body.replace(b"gw-test", ref.encode()))
+    place = {"name": "Water tower", "latitude": "-24.65", "longitude": "25.91", "captured_at": "2026-12-01T08:00:00Z",
+             "captured_by": "K. Moeng", "capture_method": "manual"}
+    url = f"/api/gateways/{ref}/place"
+    with _as(client, world.a.tokens["admin"]):
+        def post(u=url, **over):
+            return client.post(u, json={**place, **over}, headers=csrf(client))
+        assert post("/api/gateways/never-heard/place").status_code == 404
+        assert post().status_code == 201
+        assert post().json()["error"] == "location_reason_required"
+        assert post(name="Reservoir", latitude="-24.66", reason="moved to the reservoir").status_code == 201
+        d = client.get(f"/api/gateways/{ref}").json()
+        assert d["place"]["name"] == "Reservoir" and d["place"]["latitude"] == "-24.660000"
+        assert [p["name"] for p in d["earlier_places"]] == ["Water tower"]
+        assert [g["gateway_ref"] for g in client.get("/api/gateways", params={"q": "reservoir"}).json()["gateways"]] == [ref]
+        layer = {g["gateway_ref"]: g for g in client.get("/api/map/infrastructure").json()["gateways"]}
+        assert layer[ref]["place"]["longitude"] == "25.910000"
+    with _as(client, world.a.tokens["author"]):
+        assert client.post(url, json={**place, "reason": "moved"}, headers=csrf(client)).status_code == 403
+    with _as(client, world.b.tokens["admin"]):
+        assert ref not in {g["gateway_ref"] for g in client.get("/api/map/infrastructure").json()["gateways"]}
+        assert client.get(f"/api/gateways/{ref}").status_code == 404
