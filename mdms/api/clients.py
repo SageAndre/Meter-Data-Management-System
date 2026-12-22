@@ -141,7 +141,8 @@ def _latest_values(conn, meter_ids: list) -> dict:
         return out
     for r in conn.execute("""
         SELECT DISTINCT ON (r.meter_id, r.meter_register_id) r.meter_id, mr.register_code AS register,
-               r.value::text AS value, r.unit, r.measured_at, r.quality_status
+               r.value::text AS value, r.unit, r.measured_at, r.quality_status,
+               (SELECT d.raw_message_id FROM decoding.decoded_message d WHERE d.id = r.decoded_message_id) AS raw_message_id
           FROM observation.meter_reading r
           JOIN registry.meter_register reg ON reg.id = r.meter_register_id
           JOIN catalog.meter_model_register mr ON mr.id = reg.meter_model_register_id
@@ -150,7 +151,8 @@ def _latest_values(conn, meter_ids: list) -> dict:
         out[r.pop("meter_id")]["last_readings"].append(r)
     for r in conn.execute("""
         SELECT DISTINCT ON (x.meter_id, x.measurement_type_id) x.meter_id, t.code AS type, t.category,
-               coalesce(x.value_numeric::text, x.value_text, x.value_bool::text) AS value, x.unit, x.measured_at
+               coalesce(x.value_numeric::text, x.value_text, x.value_bool::text) AS value, x.unit, x.measured_at,
+               (SELECT d.raw_message_id FROM decoding.decoded_message d WHERE d.id = x.decoded_message_id) AS raw_message_id
           FROM observation.measurement x JOIN catalog.measurement_type t ON t.id = x.measurement_type_id
          WHERE x.meter_id = ANY(%s) AND x.superseded_by IS NULL AND t.category IN ('diagnostic','status','signal')
          ORDER BY x.meter_id, x.measurement_type_id, x.measured_at DESC, x.received_at DESC""", (meter_ids,)):

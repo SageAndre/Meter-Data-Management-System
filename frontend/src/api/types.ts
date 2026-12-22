@@ -102,7 +102,7 @@ export interface MessageDetail {
 }
 
 export type SearchResult = {
-  type: "meter" | "device_identity" | "client" | "site" | "registration";
+  type: "meter" | "device_identity" | "client" | "site" | "registration" | "gateway";
   id: string;
   label: string;
   detail: string | null;
@@ -119,8 +119,8 @@ export type ClientRow = {
   meters_online: number; meters_delayed: number; meters_offline: number; meters_unknown: number; meters_with_alarms: number;
 };
 
-export type LatestReading = { register: string; value: string; unit: string; measured_at: string; quality_status: string };
-export type LatestMeasurement = { type: string; category: string; value: string | null; unit: string | null; measured_at: string };
+export type LatestReading = { register: string; value: string; unit: string; measured_at: string; quality_status: string; raw_message_id?: string | null };
+export type LatestMeasurement = { type: string; category: string; value: string | null; unit: string | null; measured_at: string; raw_message_id?: string | null };
 export type UsageValue = { value: string | null; unit: string; status: string; lower_bound: boolean; coverage: string; flags: string[] } | null;
 
 export type ClientMeter = {
@@ -172,6 +172,7 @@ export type TimelineMessage = {
 
 export type NetworkView = {
   days: number;
+  daily?: ReceptionDay[];
   gateways: { gateway_ref: string; receptions: number; last_received_at: string; avg_rssi: string | null; avg_snr: string | null;
     latest_rssi: number | null; latest_snr: string | null; min_rssi: number | null; max_rssi: number | null }[];
   uplinks: { id: string; received_at: string; fport: number | null; frame_counter: number | null; transmission_id: string | null;
@@ -207,3 +208,16 @@ export type ExceptionType = {
   default_severity: Severity; auto_resolve_default: boolean; set_from: string | null; set_by: string | null; active: number;
   effective: { enabled: boolean; severity: Severity; auto_resolve: boolean; parameters: Record<string, unknown> };
 };
+
+// Gateway view (W5).
+export type GatewayRow = { gateway_ref: string; receptions: number; meters: number; unresolved_receptions: number;
+  last_received_at: string; avg_rssi: string | null; avg_snr: string | null };
+export type GatewayDetail = {
+  gateway_ref: string; days: number; receptions: number;
+  meters: { meter_id: string | null; meter_number: string | null; customer_id: string | null; customer_name: string | null; receptions: number;
+    last_received_at: string; avg_rssi: string | null; avg_snr: string | null; latest_rssi: number | null; latest_snr: string | null }[];
+  daily: { day: string; receptions: number; meters: number; avg_rssi: string | null; avg_snr: string | null }[];
+  recent: { raw_message_id: string; received_at: string; rssi: number | null; snr: string | null; meter_id: string | null;
+    meter_number: string | null; external_device_ref: string; fport: number | null }[];
+};
+export type ReceptionDay = { day: string; uplinks: number; receptions: number; gateways: number; avg_best_rssi: string | null; avg_best_snr: string | null };

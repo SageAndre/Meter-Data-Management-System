@@ -124,7 +124,7 @@ export function MessageDetail() {
       <table className="data">
         <thead><tr><th>{t("messages.detail.gateway")}</th><th>{t("messages.detail.time")}</th><th>RSSI</th><th>SNR</th><th>Hz</th></tr></thead>
         <tbody>{d.receptions.map((g, i) => (
-          <tr key={i}><td className="mono">{g.gateway_ref}</td><td>{formatInstant(g.gateway_time, tz)}</td><td>{g.rssi ?? "—"}</td>
+          <tr key={i}><td className="mono"><Link to={`/gateways/${encodeURIComponent(g.gateway_ref)}`}>{g.gateway_ref}</Link></td><td>{formatInstant(g.gateway_time, tz)}</td><td>{g.rssi ?? "—"}</td>
             <td>{g.snr ?? "—"}</td><td>{g.frequency_hz ?? "—"}</td></tr>))}</tbody>
       </table>
 

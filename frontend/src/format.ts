@@ -50,3 +50,10 @@ export function formatDecimal(value: string | null | undefined): string {
   const grouped = int.replace("-", "").replace(/\B(?=(\d{3})+(?!\d))/g, ",");
   return sign + grouped + (frac ? "." + frac : "");
 }
+
+/** The last n calendar days (in the given time zone), oldest first, as YYYY-MM-DD. */
+export function periodDays(n: number, timeZone?: string): string[] {
+  const out: string[] = [];
+  for (let i = n - 1; i >= 0; i--) out.push(dayKey(new Date(Date.now() - i * 86400000).toISOString(), timeZone));
+  return [...new Set(out)];
+}

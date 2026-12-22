@@ -5,6 +5,7 @@ import { Loading } from "./components/ui";
 import { ChooseOrganization } from "./screens/ChooseOrganization";
 import { Home } from "./screens/Home";
 import { ExceptionDetailPane, Exceptions, ExceptionTypes } from "./screens/Exceptions";
+import { GatewayPane, Gateways } from "./screens/Gateways";
 import { ReportingProfiles } from "./screens/ReportingProfiles";
 import { IdentityProviders } from "./screens/IdentityProviders";
 import { Integrations } from "./screens/Integrations";
@@ -48,6 +49,9 @@ export function AppRoutes() {
         </Route>
         <Route path="exceptions" element={<Exceptions />}>
           <Route path=":id" element={<ExceptionDetailPane />} />
+        </Route>
+        <Route path="gateways" element={<Gateways />}>
+          <Route path=":ref" element={<GatewayPane />} />
         </Route>
         <Route path="search" element={<SearchPage />} />
         <Route path="users" element={<Users />} />

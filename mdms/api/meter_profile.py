@@ -15,6 +15,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from mdms.api.clients import _latest_values
 from mdms.api.communication import meter_communication
 from mdms.api.exceptions import open_exceptions_for_meter
+from mdms.api.gateways import meter_reception_history
 from mdms.api.deps import tenant_tx
 from mdms.api.registry import _METER_LIST
 from mdms.client.usage import usage
@@ -280,4 +281,4 @@ def network(meter_id: uuid.UUID, conn=Depends(tenant_tx), days: int = Query(30, 
           LEFT JOIN ingest.physical_transmission pt ON pt.id = o.physical_transmission_id
          WHERE r.meter_id = %(meter)s AND r.superseded_by IS NULL
          ORDER BY m.received_at DESC, m.id DESC LIMIT %(n)s""", p).fetchall()
-    return {"days": days, "gateways": gateways, "uplinks": recent}
+    return {"days": days, "gateways": gateways, "uplinks": recent, "daily": meter_reception_history(conn, meter_id, days)}
