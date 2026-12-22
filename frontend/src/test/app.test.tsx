@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it } from "vitest";
@@ -87,22 +87,71 @@ describe("signed in", () => {
   const providers = [{ id: "p1", provider_key: "entra:1111", protocol: "entra", issuer: "https://login.microsoftonline.com/1111/v2.0",
                        display_name: "Microsoft 365", status: "active", created_at: "2026-12-19T00:00:00Z" }];
 
-  it("shows the shell with only the screens that exist and the user's organization", async () => {
-    fakeApi({ "GET /api/me": { body: ME } });
+  it("groups the menu by responsibility, lists only what is built and counts active exceptions", async () => {
+    fakeApi({ "GET /api/me": { body: ME }, "GET /api/exceptions/summary": { body: { active: 7 } } });
     renderAt("/");
-    expect(await screen.findByText("Signed in as Amy Admin · Alpha Water")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Users" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Sign-in settings" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Meters" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Decoders" })).toHaveAttribute("href", "/decoders");
-    expect(screen.queryByRole("link", { name: "Reconciliation" })).toBeNull();   // listed, not linked yet
+    const menu = await screen.findByRole("navigation", { name: "Main" });
+    expect(within(menu).getByRole("link", { name: "Dashboard" })).toHaveAttribute("aria-current", "page");
+    const business = within(menu).getByRole("group", { name: "Business operations" });
+    expect(within(business).getByRole("link", { name: "Customers & Accounts" })).toHaveAttribute("href", "/clients");
+    expect(within(business).getByRole("link", { name: "Metering Operations" })).toHaveAttribute("href", "/meters");
+    expect(await within(menu).findByRole("link", { name: "Exceptions & Investigations (7 active)" })).toHaveAttribute("href", "/exceptions");
+    expect(within(menu).getByRole("link", { name: "User & Access Management" })).toHaveAttribute("href", "/users");
+    expect(within(menu).queryByText(/Inventory|Reconciliation|Field/)).toBeNull();
+    // No technical permission: the section is left out of the menu, not refused.
+    expect(within(menu).queryByRole("link", { name: "Technical Management" })).toBeNull();
   });
 
-  it("hides sign-in settings without organization.manage", async () => {
+  it("shows technical management to those who work on it, with its screens as tabs", async () => {
+    fakeApi({ "GET /api/me": { body: { ...ME, permissions: ["decoder.author"] } }, "GET /api/decoders": { body: { definitions: [] } } });
+    renderAt("/decoders");
+    const menu = await screen.findByRole("navigation", { name: "Main" });
+    expect(within(menu).getByRole("link", { name: "Technical Management" })).toHaveAttribute("aria-current", "page");
+    expect(within(menu).queryByRole("group", { name: "System" })).toBeNull();
+    const tabs = screen.getByRole("navigation", { name: "Technical Management" });
+    expect(within(tabs).getByRole("link", { name: "Decoders" })).toHaveClass("active");
+    expect(within(tabs).getByRole("link", { name: "Integrations" })).toHaveAttribute("href", "/integrations");
+  });
+
+  it("collapses the menu to icons that keep their names, and remembers it", async () => {
+    fakeApi({ "GET /api/me": { body: ME } });
+    renderAt("/");
+    await userEvent.click(await screen.findByRole("button", { name: "Collapse menu" }));
+    expect(screen.getByRole("button", { name: "Expand menu" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Metering Operations" })).toHaveAttribute("title", "Metering Operations");
+    expect(localStorage.getItem("mdms.nav.collapsed")).toBe("yes");
+    localStorage.clear();
+  });
+
+  it("keeps organization and sign-out in one account menu", async () => {
+    const calls = fakeApi({ "GET /api/me": { body: ME }, "POST /api/auth/logout": { body: {} },
+      "GET /api/auth/config": { body: { oidc: true, provider: "entra", multi_tenant: true, dev_login: false } } });
+    renderAt("/");
+    await userEvent.click(await screen.findByRole("button", { name: "Your account" }));
+    expect(screen.getByText("Signed in as Amy Admin · Alpha Water")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Switch organization" })).toBeInTheDocument();
+    await userEvent.keyboard("{Escape}");
+    expect(screen.queryByRole("button", { name: "Sign out" })).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "Your account" }));
+    await userEvent.click(screen.getByRole("button", { name: "Sign out" }));
+    await waitFor(() => expect(calls.some((c) => c.path === "/api/auth/logout")).toBe(true));
+  });
+
+  it("opens a record from anywhere on its row", async () => {
+    fakeApi({ "GET /api/me": { body: ME }, "GET /api/client-categories": { body: { categories: [] } },
+      "GET /api/clients": { body: { clients: [{ id: "c1", name: "Hill School", customer_type: "school", reference: null, status: "active",
+        category_id: null, category: null, sites: 1, meters_installed: 3, meters_online: 3, meters_delayed: 0, meters_offline: 0,
+        meters_unknown: 0, meters_with_alarms: 0 }] } } });
+    renderAt("/clients");
+    await userEvent.click(await screen.findByRole("cell", { name: "3" }));
+    expect(await screen.findByRole("region", { name: "Selected record" })).toBeInTheDocument();
+  });
+
+  it("hides system screens from people who don't administer them", async () => {
     fakeApi({ "GET /api/me": { body: { ...ME, permissions: [] } } });
     renderAt("/");
     expect(await screen.findByText(/no permissions in this organization/)).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: "Sign-in settings" })).toBeNull();
+    expect(screen.queryByRole("group", { name: "System" })).toBeNull();
   });
 
   it("lists users and invites one with roles", async () => {

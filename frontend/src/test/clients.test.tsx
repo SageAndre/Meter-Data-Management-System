@@ -87,8 +87,8 @@ describe("client workspace", () => {
     await userEvent.click(within(rows[0]).getByRole("link", { name: "N-1" }));
     expect(where()).toBe("/clients/c1/meters/m1?category=k2");
     expect(await within(pane).findByRole("heading", { name: "N-1" })).toBeInTheDocument();
-    expect(within(pane).getByRole("link", { name: "← Back to the client" })).toHaveAttribute("href", "/clients/c1");
-    expect(screen.getByRole("link", { name: "Maradu Primary School" }).closest("tr")).toHaveAttribute("aria-selected", "true");
+    expect(within(pane).getByRole("link", { name: "Maradu Primary School" })).toHaveAttribute("href", "/clients/c1?category=k2");
+    expect(screen.getAllByRole("link", { name: "Maradu Primary School" })[0].closest("tr")).toHaveAttribute("aria-selected", "true");
   });
 });
 
@@ -150,7 +150,7 @@ describe("meter profile", () => {
     expect(await screen.findByText("Installed at Maradu Primary School · Main campus · Bulk")).toBeInTheDocument();
     expect(screen.getByText(/as reported: “morning of the 13th”/)).toBeInTheDocument();
     expect(screen.getAllByText(/recorded by Amy Admin/)).toHaveLength(2);
-    expect(screen.getByRole("link", { name: "open client" })).toHaveAttribute("href", "/clients/c1");
+    expect(screen.getByRole("link", { name: "open customer" })).toHaveAttribute("href", "/clients/c1");
     expect(screen.getByRole("link", { name: "Exception raised: Meter not reporting" })).toHaveAttribute("href", "/exceptions/e1");
 
     await userEvent.click(screen.getByRole("tab", { name: "Messages" }));

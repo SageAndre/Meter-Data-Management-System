@@ -176,3 +176,14 @@ The message chain (raw message, decoding with byte-level evidence, readings) and
 - **Figures.** `POST /api/utility-figures` (reading with its date, or billed volume with its period; the value is passed as written and never rounded, DF-A1), `POST /api/utility-figures/{id}/verify` (`utility_figure.verify`; the database refuses the author, CV-P4), `POST /api/utility-figures/{id}/correct` (a new figure that names the old one, which is kept superseded; the correction must be checked again). `GET /api/points/{id}/utility-figures` lists them with names and whether the caller may check each; `GET /api/points/{id}/utility-usage?start&end` works out usage with `mdms.client.utility.utility_usage` and returns its method, coverage and flags.
 - **No new migration and no role changes.** The tables, guards and permissions came with client view step 5 (0014). Which roles get `utility_figure.enter` and `utility_figure.verify` is each deployment's choice.
 - **Screen.** Each point on the site page links "Bills and figures": the figures with their bill (opened through the API), who entered and who checked them, Check and Correct, corrected figures hidden until asked, an entry form that takes a kept bill or uploads one, and usage over a chosen period with its notes in plain words.
+
+## N1: menu by responsibility (`frontend/src/nav.ts`, `frontend/src/screens/Shell.tsx`, `components/icons.tsx`)
+
+- **One definition.** `NAV` lists groups, sections and their screens (D-82). A section with several screens shows them as tabs above the content. Addresses did not change, so old links keep working. A new module is one entry here.
+- **Watching and changing are apart.** Gateways and Messages are Communications; Integrations and Decoders are Technical Management.
+- **What people see.** Technical Management, User & Access Management and Configuration are listed only for people holding one of their permissions. This is a convenience, not protection: the addresses still open, and the API and database decide what is allowed.
+- **Exception count** is the active total from `/api/exceptions/summary`, read again on each move between screens.
+- **Breadcrumbs** (`Crumbs`) replace the "Back to" links and keep the list's filters. A step whose name isn't known is left out.
+- **Rows.** Clicking anywhere on a row opens the record its leading link (first or second column) names. Links are underlined only on hover, except inside running text.
+- **Collapsing** is remembered per device; narrow screens start collapsed and show the open record in place of the list.
+- Visible text says "customer". The API, database and code keep `client`.

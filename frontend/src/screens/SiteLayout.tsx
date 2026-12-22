@@ -8,7 +8,7 @@ import { api, call } from "../api/client";
 import type { InstallableMeter, LayoutInstallation, LayoutPoint, LayoutPosition, LayoutRelationship, SiteLayout as Layout } from "../api/types";
 import { useSession } from "../auth/session";
 import { Button, ErrorNotice, Field, Loading, Select } from "../components/ui";
-import { CloseDetail, useKeepQuery } from "../components/workspace";
+import { CloseDetail, Crumbs, useKeepQuery } from "../components/workspace";
 import { formatDate, formatInstant } from "../format";
 import { t } from "../i18n";
 
@@ -31,7 +31,6 @@ export function SiteLayout() {
   const { id, siteId } = useParams();
   const { me, can } = useSession();
   const tz = me?.organization.time_zone;
-  const keep = useKeepQuery();
   const [at, setAt] = useState("");
   const [d, setD] = useState<Layout | null>(null);
   const [error, setError] = useState<unknown>(null);
@@ -63,9 +62,10 @@ export function SiteLayout() {
 
   return (
     <article aria-label={d.site.name}>
+      <Crumbs path={[{ label: t("nav.customers"), to: "/clients" },
+        { label: (d.clients.find((c) => c.client_id === id) ?? owner)?.client, to: back }, { label: d.site.name }]} />
       <div className="pane-head">
         <div>
-          <p className="crumb"><Link to={keep(back)}>{t("layout.backToClient")}</Link></p>
           <h1>{d.site.name}</h1>
           <p className="muted">{d.site.address ?? t("layout.noAddress")}
             {owner && <> · {t("layout.heldBy", { client: owner.client, at: formatDate(owner.since, tz) })}</>}</p>

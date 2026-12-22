@@ -1,7 +1,7 @@
 // List beside detail (OW-P2). The list stays mounted while records are opened beside it, and its filters,
 // sort order and the selected record all live in the address, so back, refresh and shared links return to
 // the same place.
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { Link, useLocation, useOutlet, useSearchParams } from "react-router-dom";
 import { t } from "../i18n";
 
@@ -26,6 +26,23 @@ export function useKeepQuery() {
 export function CloseDetail({ to }: { to: string }) {
   const keep = useKeepQuery();
   return <Link to={keep(to)} className="close-link" aria-label={t("common.close")} title={t("common.close")}>×</Link>;
+}
+
+/** Where a record sits, from its list down to itself. Every step but the last opens its page, keeping the
+ *  list's filters. A step whose name isn't known yet is left out. */
+export function Crumbs({ path }: { path: { label: string | null | undefined; to?: string }[] }) {
+  const keep = useKeepQuery();
+  const steps = path.filter((p) => p.label);
+  return (
+    <nav className="crumbs" aria-label={t("workspace.path")}>
+      {steps.map((p, i) => (
+        <Fragment key={i}>
+          {i > 0 && <span aria-hidden="true">›</span>}
+          {p.to && i < steps.length - 1 ? <Link to={keep(p.to)}>{p.label}</Link> : <span aria-current={i === steps.length - 1 ? "page" : undefined}>{p.label}</span>}
+        </Fragment>
+      ))}
+    </nav>
+  );
 }
 
 export type SortState = { key: string; desc: boolean };

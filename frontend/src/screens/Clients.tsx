@@ -252,7 +252,7 @@ function AddSite({ clientId, onAdded }: { clientId: string; onAdded: (siteId: st
 
 export function ClientMeterProfile() {
   const { id } = useParams();
-  return <MeterProfile back={`/clients/${id}`} backLabel={t("clients.backToClient")} />;
+  return <MeterProfile clientId={id} />;
 }
 
 export function NewClient() {
