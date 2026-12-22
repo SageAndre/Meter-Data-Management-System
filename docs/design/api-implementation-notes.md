@@ -187,3 +187,12 @@ The message chain (raw message, decoding with byte-level evidence, readings) and
 - **Rows.** Clicking anywhere on a row opens the record its leading link (first or second column) names. Links are underlined only on hover, except inside running text.
 - **Collapsing** is remembered per device; narrow screens start collapsed and show the open record in place of the list.
 - Visible text says "customer". The API, database and code keep `client`.
+
+## N2: coordinates on the installation record (`db/migrations/0025_installation_locations.sql`, `mdms/api/layouts.py`, `frontend/src/components/Location.tsx`)
+
+- **Append-only.** `client.installation_location` has no update or delete at run time. Better coordinates are a new row that names the one it replaces and says why; constraints keep one unbroken chain per installation. `client.installation_current_location` is the row that stands.
+- **Corrections carry the place.** Correcting an installation's dates or meter creates a new installation row, and a trigger gives it the location the old one had (`carried_from_id`). The meter history shows the capture once.
+- **Refused:** 0, 0; a capture time in the future; values outside the globe; more than six decimals.
+- **Optional at installation.** Without coordinates an installation is marked "no coordinates" and can be completed later.
+- **Capture method is honest.** "Use this device's position" fills latitude, longitude, accuracy and time from the browser. Typing over them turns the record back into "entered by hand". Who and when start empty for typed coordinates, because those usually come from a job card. Browsers give a position only on HTTPS (or localhost).
+- `client.site.latitude/longitude` stay the site's own (service) location.

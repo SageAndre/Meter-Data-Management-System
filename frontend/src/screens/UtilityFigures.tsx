@@ -9,11 +9,9 @@ import type { FigureKind, FigureUsage, PointFigures, UtilityDocument, UtilityFig
 import { useSession } from "../auth/session";
 import { Button, ErrorNotice, Field, Loading, Select } from "../components/ui";
 import { CloseDetail, Crumbs } from "../components/workspace";
-import { formatDate, formatDecimal, formatInstant } from "../format";
+import { formatDate, formatDecimal, formatInstant, localInput, toIso } from "../format";
 import { t, type MessageKey } from "../i18n";
-import { localInput } from "./SiteLayout";
 
-const toIso = (local: string) => new Date(local).toISOString();
 const KINDS: FigureKind[] = ["billed_reading", "billed_volume", "manual_reading"];
 const kindLabel = (k: string) => t(`figures.kind.${k}` as MessageKey);
 

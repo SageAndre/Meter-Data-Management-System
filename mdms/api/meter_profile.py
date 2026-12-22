@@ -17,6 +17,7 @@ from mdms.api.communication import meter_communication
 from mdms.api.exceptions import open_exceptions_for_meter
 from mdms.api.gateways import meter_reception_history
 from mdms.api.deps import tenant_tx
+from mdms.api.layouts import LOCATION_JSON
 from mdms.api.registry import _METER_LIST
 from mdms.client.usage import usage
 
@@ -46,8 +47,8 @@ def overview(meter_id: uuid.UUID, conn=Depends(tenant_tx), days: int = Query(14,
                u.gateway_count
           FROM client.meter_last_uplink u WHERE u.meter_id = %s""", (meter_id,)).fetchone()
     comm = {**(comm or {}), **meter_communication(conn, meter_id)}
-    installation = conn.execute("""
-        SELECT a.installation_id, a.measurement_point_id, mp.name AS measurement_point, mp.purpose, s.id AS site_id,
+    installation = conn.execute(f"""
+        SELECT a.installation_id, {LOCATION_JSON.format(installation="a.installation_id")} AS location, a.measurement_point_id, mp.name AS measurement_point, mp.purpose, s.id AS site_id,
                s.name AS site, s.address, c.id AS client_id, c.name AS client, a.installed_earliest, a.installed_latest,
                NOT (a.definite_during @> now()) AS uncertain
           FROM client.meter_assignment a
@@ -156,6 +157,20 @@ def history(meter_id: uuid.UUID, conn=Depends(tenant_tx)) -> dict:
             events.append({"at": i["removed_earliest"], "kind": "removed", **place, "earliest": i["removed_earliest"],
                            "latest": i["removed_latest"], "reported": i["reported_removed"], "reason": i["removal_reason"],
                            "by": by})
+
+    # Coordinates captured for its installations (D-83). One carried over by a correction is not a new capture.
+    for x in conn.execute("""
+        SELECT l.latitude::text AS latitude, l.longitude::text AS longitude, l.captured_at, l.captured_by, l.capture_method,
+               l.accuracy_m::text AS accuracy_m, l.replace_reason, l.recorded_at, u.display_name AS recorded_by,
+               EXISTS (SELECT 1 FROM client.installation_location n WHERE n.replaces_id = l.id) AS replaced
+          FROM client.installation_location l
+          JOIN client.meter_installation i ON i.id = l.installation_id
+          LEFT JOIN tenancy.app_user u ON u.id = l.recorded_by
+         WHERE i.meter_id = %s AND l.carried_from_id IS NULL""", (meter_id,)):
+        events.append({"at": x["captured_at"], "kind": "located", "latitude": x["latitude"], "longitude": x["longitude"],
+                       "captured_by": x["captured_by"], "capture_method": x["capture_method"], "accuracy_m": x["accuracy_m"],
+                       "superseded": x["replaced"], "correction": x["replace_reason"] is not None, "reason": x["replace_reason"],
+                       "by": {"name": x["recorded_by"], "kind": "user" if x["recorded_by"] else "system", "recorded_at": x["recorded_at"]}})
 
     # Exceptions about this meter (W3): when each was detected and how it was closed. Each opens its record.
     for x in conn.execute("""

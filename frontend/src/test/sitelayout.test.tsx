@@ -1,7 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { AppRoutes } from "../App";
 import { SessionProvider } from "../auth/session";
 import { fakeApi, ME } from "./fakeApi";
@@ -12,7 +12,7 @@ beforeEach(() => { document.cookie = "mdms_csrf=tok123; path=/"; });
 const inst = { id: "i1", meter_position_id: "q2", meter_id: "m1", meter_number: "N-1", serial: "S-1",
   installed_earliest: "2026-10-01T00:00:00Z", installed_latest: "2026-10-03T00:00:00Z", removed_earliest: null, removed_latest: null,
   reported_installed: "early October", reported_removed: null, removal_reason: null, corrects_id: null, recorded_at: "2026-10-04T00:00:00Z",
-  possibly_there: true, definitely_there: true };
+  possibly_there: true, definitely_there: true, location: null };
 const point = (id: string, name: string, purpose: string, pos: string, installation: typeof inst | null = null, third = false) => ({
   id, name, purpose, is_third_party: third, created_at: "2026-10-01T00:00:00Z",
   positions: [{ id: pos, channel: "primary", description: null, installation, history: installation ? [installation] : [] }] });
@@ -77,5 +77,28 @@ describe("site layout", () => {
     await userEvent.selectOptions(within(feed).getByLabelText("Feeds into"), "p1");
     await userEvent.click(within(feed).getByRole("button", { name: "Add a feed" }));
     expect(await within(feed.parentElement!).findByText(/would make water flow in a loop/)).toBeInTheDocument();
+  });
+
+  it("records the device's position for an installation, and typed coordinates as typed", async () => {
+    vi.stubGlobal("navigator", Object.assign(Object.create(navigator), { geolocation: {
+      getCurrentPosition: (ok: PositionCallback) => ok({ coords: { latitude: -24.62820049, longitude: 25.9231, accuracy: 4.46 },
+        timestamp: Date.parse("2026-12-22T10:00:00Z") } as GeolocationPosition) } }));
+    const calls = fakeApi({ ...base, "POST /api/installations/i1/location": { status: 201, body: { id: "l1", replaces: null } } });
+    renderAt("/clients/c1/sites/s1");
+    expect(await screen.findByText("no coordinates")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Add coordinates" }));
+    const form = screen.getByRole("form", { name: "Coordinates of N-1 at Bulk" });
+    await userEvent.click(within(form).getByRole("button", { name: "Use this device's position" }));
+    expect(within(form).getByLabelText("Latitude")).toHaveValue(-24.6282);
+    await userEvent.click(within(form).getByRole("button", { name: "Save" }));
+    expect(await screen.findByText("Coordinates of N-1 saved.")).toBeInTheDocument();
+    expect(calls.find((c) => c.method === "POST")!.body).toEqual({ latitude: "-24.628200", longitude: "25.923100", capture_method: "device",
+      accuracy_m: "4.5", captured_by: "Amy Admin", captured_at: "2026-12-22T10:00:00.000Z" });
+
+    await userEvent.click(screen.getByRole("button", { name: "Add coordinates" }));
+    await userEvent.click(screen.getByRole("button", { name: "Use this device's position" }));
+    await userEvent.type(screen.getByLabelText("Latitude"), "1");
+    expect(screen.getByText("Recorded as: entered by hand.")).toBeInTheDocument();
+    vi.unstubAllGlobals();
   });
 });

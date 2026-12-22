@@ -6,7 +6,9 @@ import datetime as dt
 import uuid
 
 import psycopg
+import pytest
 
+from tests.db.conftest import as_app
 from tests.db.test_clients import client_permissions, register_meter  # noqa: F401  (grants client.* to admin)
 
 from .test_clients import _as, csrf
@@ -189,3 +191,73 @@ def test_writes_need_permission_and_stay_in_the_tenant(client, world):
                                                     "installed_earliest": iso(1)}, headers=csrf(client))
         assert r.status_code in (403, 409, 422)
         assert m not in {x["meter_id"] for x in client.get("/api/installable-meters").json()["meters"]}
+
+
+def _place(lat="-24.628200", lon="25.923100", **kw) -> dict:
+    return {"latitude": lat, "longitude": lon, "captured_at": iso(60), "captured_by": "K. Moeng", "capture_method": "device",
+            "accuracy_m": "4.5", **kw}
+
+
+def _bulk(client, site) -> dict:
+    return next(p for p in client.get(f"/api/sites/{site}").json()["points"] if p["name"] == "Bulk")["positions"][0]
+
+
+def test_coordinates_belong_to_the_installation_and_keep_their_history(client, world):
+    m = register_meter(world, world.a)
+    with _as(client, world.a.tokens["admin"]):
+        lay, elsewhere = _layout(client), _layout(client)
+        r = client.post("/api/installations", headers=csrf(client), json={
+            "meter_id": m, "meter_position_id": lay["points"]["bulk_supply"]["position_id"], "installed_earliest": iso(60), "location": _place()})
+        assert r.status_code == 201, r.text
+        first = r.json()["id"]
+        loc = _bulk(client, lay["site"])["installation"]["location"]
+        assert (loc["latitude"], loc["longitude"], loc["captured_by"], loc["accuracy_m"]) == ("-24.628200", "25.923100", "K. Moeng", "4.5")
+
+        url = f"/api/installations/{first}/location"
+        better = _place("-24.628300", capture_method="manual", accuracy_m=None)
+        r = client.post(url, json=better, headers=csrf(client))
+        assert r.status_code == 422 and r.json()["error"] == "location_reason_required"
+        r = client.post(url, json={**better, "reason": "read from the wrong gate"}, headers=csrf(client))
+        assert r.status_code == 201, r.text
+        for bad, code in ((_place("0", "0"), "location_is_zero"), (_place(captured_at=iso(-2)), "captured_in_future")):
+            r = client.post(url, json={**bad, "reason": "testing"}, headers=csrf(client))
+            assert r.status_code == 422 and r.json()["error"] == code
+        assert client.post(url, json={**_place("-91"), "reason": "testing"}, headers=csrf(client)).status_code == 422
+
+        # Correcting the record's dates keeps the place.
+        r = client.post(f"/api/installations/{first}/correct", json={"installed_earliest": iso(61), "reason": "job card"}, headers=csrf(client))
+        assert r.status_code == 201, r.text
+        now = _bulk(client, lay["site"])["installation"]
+        assert now["id"] == r.json()["id"] and now["location"]["latitude"] == "-24.628300"
+        stale = client.post(url, json={**better, "reason": "too late"}, headers=csrf(client))
+        assert stale.status_code == 409 and stale.json()["error"] == "installation_not_current"
+
+        # The meter moves: the new installation starts without coordinates, the old one keeps its own.
+        client.post(f"/api/installations/{now['id']}/remove", json={"removed_earliest": iso(10), "removal_reason": "moved"}, headers=csrf(client))
+        r = client.post("/api/installations", headers=csrf(client), json={
+            "meter_id": m, "meter_position_id": elsewhere["points"]["bulk_supply"]["position_id"], "installed_earliest": iso(9)})
+        assert r.status_code == 201, r.text
+        assert client.get(f"/api/meters/{m}/overview").json()["installation"]["location"] is None
+        assert _bulk(client, lay["site"])["history"][0]["location"]["latitude"] == "-24.628300"
+        events = [e for e in client.get(f"/api/meters/{m}/history").json()["events"] if e["kind"] == "located"]
+        assert sorted((e["latitude"], e["superseded"], e["reason"]) for e in events) == [
+            ("-24.628200", True, None), ("-24.628300", False, "read from the wrong gate")]
+    with _as(client, world.b.tokens["admin"]):
+        assert client.post(url, json={**better, "reason": "not mine"}, headers=csrf(client)).status_code == 404
+
+
+def test_recorded_coordinates_cannot_be_rewritten(client, world):
+    m = register_meter(world, world.a)
+    with _as(client, world.a.tokens["admin"]):
+        lay = _layout(client)
+        r = client.post("/api/installations", headers=csrf(client), json={
+            "meter_id": m, "meter_position_id": lay["points"]["bulk_supply"]["position_id"], "installed_earliest": iso(60), "location": _place()})
+        inst = r.json()["id"]
+    with as_app(world, world.a.tokens["admin"]) as c, pytest.raises(psycopg.errors.InsufficientPrivilege):
+        c.execute("UPDATE client.installation_location SET latitude = 1 WHERE installation_id = %s", (inst,))
+    with _as(client, world.a.tokens["author"]):                          # no installation.manage
+        r = client.post(f"/api/installations/{inst}/location", json={**_place(), "reason": "not allowed"}, headers=csrf(client))
+        assert r.status_code == 403
+    with as_app(world, world.a.tokens["author"]) as c, pytest.raises(psycopg.errors.InsufficientPrivilege):
+        c.execute("INSERT INTO client.installation_location (organization_id, installation_id, latitude, longitude, captured_at, "
+                  "captured_by, capture_method) VALUES (%s, %s, 1, 1, now(), 'x', 'manual')", (world.a.org_id, inst))

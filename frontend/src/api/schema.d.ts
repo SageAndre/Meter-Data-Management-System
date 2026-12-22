@@ -930,6 +930,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/installations/{installation_id}/location": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Set Location
+         * @description Record an installation's coordinates, or replace them with better ones. Earlier ones are kept.
+         */
+        post: operations["set_location_api_installations__installation_id__location_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/installations/{installation_id}/remove": {
         parameters: {
             query?: never;
@@ -1945,6 +1965,70 @@ export interface components {
             /** Roles */
             roles?: string[];
         };
+        /**
+         * Location
+         * @description Where the meter physically is, captured at the installation (D-83).
+         */
+        Location: {
+            /**
+             * Accuracy M
+             * @description radius in metres, when known
+             */
+            accuracy_m?: number | string | null;
+            /**
+             * Capture Method
+             * @description read from a device's position, or typed in
+             * @enum {string}
+             */
+            capture_method: "device" | "manual";
+            /**
+             * Captured At
+             * Format: date-time
+             */
+            captured_at: string;
+            /**
+             * Captured By
+             * @description the technician who captured it
+             */
+            captured_by: string;
+            /** Latitude */
+            latitude: number | string;
+            /** Longitude */
+            longitude: number | string;
+        };
+        /** LocationChange */
+        LocationChange: {
+            /**
+             * Accuracy M
+             * @description radius in metres, when known
+             */
+            accuracy_m?: number | string | null;
+            /**
+             * Capture Method
+             * @description read from a device's position, or typed in
+             * @enum {string}
+             */
+            capture_method: "device" | "manual";
+            /**
+             * Captured At
+             * Format: date-time
+             */
+            captured_at: string;
+            /**
+             * Captured By
+             * @description the technician who captured it
+             */
+            captured_by: string;
+            /** Latitude */
+            latitude: number | string;
+            /** Longitude */
+            longitude: number | string;
+            /**
+             * Reason
+             * @description needed when a location is already recorded
+             */
+            reason?: string | null;
+        };
         /** NewAssignment */
         NewAssignment: {
             /**
@@ -2071,6 +2155,8 @@ export interface components {
              * @description when the time is not known exactly; default = earliest
              */
             installed_latest?: string | null;
+            /** @description coordinates captured at the installation */
+            location?: components["schemas"]["Location"] | null;
             /**
              * Meter Id
              * Format: uuid
@@ -4038,6 +4124,43 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["Correction"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_location_api_installations__installation_id__location_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                installation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LocationChange"];
             };
         };
         responses: {

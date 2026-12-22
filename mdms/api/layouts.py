@@ -13,6 +13,8 @@ from __future__ import annotations
 import datetime as dt
 import json
 import uuid
+from decimal import Decimal
+from typing import Literal
 
 import psycopg
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -31,6 +33,8 @@ _CONSTRAINTS = {
     "customer_site_site_id_valid_during_key": "site_has_client",
     "measurement_point_organization_id_site_id_name_key": "point_name_taken",
     "meter_position_measurement_point_id_channel_key": "channel_taken",
+    "installation_location_first": "location_changed",
+    "installation_location_replaced_once": "location_changed",
     "point_relationship_upstream_point_id_downstream_point_id_va_key": "relationship_exists",
 }
 
@@ -164,10 +168,11 @@ def site_layout(site_id: uuid.UUID, at: dt.datetime | None = Query(None, descrip
     positions = conn.execute("""
         SELECT id, measurement_point_id, channel, description FROM client.meter_position
          WHERE measurement_point_id = ANY(%s) ORDER BY channel <> 'primary', channel""", (ids,)).fetchall()
-    installs = conn.execute("""
+    installs = conn.execute(f"""
         SELECT i.id, i.meter_position_id, i.meter_id, c.meter_number, m.manufacturer_serial_as_printed AS serial,
                i.installed_earliest, i.installed_latest, i.removed_earliest, i.removed_latest,
                i.reported_installed, i.reported_removed, i.removal_reason, i.corrects_id, i.recorded_at,
+               {LOCATION_JSON.format(installation="i.id")} AS location,
                i.occupancy @> %(at)s::timestamptz AS possibly_there,
                tstzrange(i.installed_latest, i.removed_earliest, '[)') @> %(at)s::timestamptz AS definitely_there
           FROM client.meter_installation i
@@ -322,12 +327,48 @@ def installable_meters(q: str | None = Query(None, max_length=100), conn=Depends
     return {"meters": rows}
 
 
+# The location that stands for an installation, as JSON (null when none was captured).
+LOCATION_JSON = """(SELECT jsonb_build_object('id', l.id, 'latitude', l.latitude::text, 'longitude', l.longitude::text,
+      'captured_at', l.captured_at, 'captured_by', l.captured_by, 'capture_method', l.capture_method,
+      'accuracy_m', l.accuracy_m::text)
+   FROM client.installation_current_location l WHERE l.installation_id = {installation})"""
+
+
+class Location(BaseModel):
+    """Where the meter physically is, captured at the installation (D-83)."""
+    latitude: Decimal = Field(ge=-90, le=90, decimal_places=6)
+    longitude: Decimal = Field(ge=-180, le=180, decimal_places=6)
+    captured_at: dt.datetime
+    captured_by: str = Field(min_length=1, max_length=200, description="the technician who captured it")
+    capture_method: Literal["device", "manual"] = Field(description="read from a device's position, or typed in")
+    accuracy_m: Decimal | None = Field(None, ge=0, lt=1000000, description="radius in metres, when known")
+
+
+def _add_location(conn, installation_id, loc: Location, replaces=None, reason: str | None = None) -> dict:
+    if loc.captured_at.tzinfo is None:
+        raise HTTPException(status_code=422, detail="time_zone_required")
+    if loc.captured_at > dt.datetime.now(dt.timezone.utc) + dt.timedelta(minutes=5):
+        raise HTTPException(status_code=422, detail="captured_in_future")
+    if loc.latitude == 0 and loc.longitude == 0:
+        raise HTTPException(status_code=422, detail="location_is_zero")
+    row = _write(conn, """
+        INSERT INTO client.installation_location (organization_id, installation_id, latitude, longitude, captured_at,
+               captured_by, capture_method, accuracy_m, replaces_id, replace_reason, recorded_by)
+        VALUES (tenancy.current_org(), %s, %s, %s, %s, %s, %s, %s, %s, %s, tenancy.current_user_id()) RETURNING id""",
+                 (installation_id, loc.latitude, loc.longitude, loc.captured_at, loc.captured_by.strip(), loc.capture_method,
+                  loc.accuracy_m, replaces, reason))
+    _audit(conn, "installation.location", "installation_location", row["id"],
+           {**loc.model_dump(), "installation_id": installation_id, "replaces": replaces}, reason)
+    return row
+
+
 class NewInstallation(BaseModel):
     meter_id: uuid.UUID
     meter_position_id: uuid.UUID
     installed_earliest: dt.datetime
     installed_latest: dt.datetime | None = Field(None, description="when the time is not known exactly; default = earliest")
     reported_installed: str | None = Field(None, max_length=200, description="the date as reported, kept as reported")
+    location: Location | None = Field(None, description="coordinates captured at the installation")
 
 
 @router.post("/installations", status_code=201)
@@ -341,8 +382,32 @@ def install(body: NewInstallation, conn=Depends(tenant_tx)) -> dict:
                installed_latest, reported_installed, recorded_by)
         VALUES (tenancy.current_org(), %s, %s, %s, %s, %s, tenancy.current_user_id()) RETURNING id""",
                  (body.meter_id, body.meter_position_id, body.installed_earliest, latest, body.reported_installed))
-    _audit(conn, "installation.create", "meter_installation", row["id"], {**body.model_dump(), "installed_latest": latest})
+    _audit(conn, "installation.create", "meter_installation", row["id"], {**body.model_dump(exclude={"location"}), "installed_latest": latest})
+    if body.location:
+        _add_location(conn, row["id"], body.location)
     return {"id": row["id"]}
+
+
+class LocationChange(Location):
+    reason: str | None = Field(None, min_length=3, max_length=500, description="needed when a location is already recorded")
+
+
+@router.post("/installations/{installation_id}/location", status_code=201)
+def set_location(installation_id: uuid.UUID, body: LocationChange, conn=Depends(tenant_tx)) -> dict:
+    """Record an installation's coordinates, or replace them with better ones. Earlier ones are kept."""
+    _require(conn, "installation.manage")
+    inst = conn.execute("SELECT superseded_by FROM client.meter_installation WHERE id = %s", (installation_id,)).fetchone()
+    if not inst:
+        raise HTTPException(status_code=404, detail="not_found")
+    if inst["superseded_by"]:
+        raise HTTPException(status_code=409, detail="installation_not_current")
+    cur = conn.execute("SELECT id FROM client.installation_current_location WHERE installation_id = %s",
+                       (installation_id,)).fetchone()
+    reason = body.reason.strip() if body.reason else None
+    if cur and not reason:
+        raise HTTPException(status_code=422, detail="location_reason_required")
+    row = _add_location(conn, installation_id, body, cur and cur["id"], reason if cur else None)
+    return {"id": row["id"], "replaces": cur and cur["id"]}
 
 
 class Removal(BaseModel):
