@@ -102,6 +102,9 @@ This register is the authoritative record of product-owner decisions. Recommenda
 | P-24 | Firmware history (`communication_device_firmware`) for reproducible decoder selection. | Model §4C |
 | P-25 | Stage plan 1a to 1d with the 1a acceptance criteria. | implementation-stages.md |
 | P-30 | Device clock convention recorded per communication device model, with per-device override. | analysis F6 |
+| CW-P1 | Each organization has its own client categories, seeded Domestic and Business, editable; a client has at most one category, separate from its free type label. | api-implementation-notes (client workspace) |
+| CW-P2 | A client's monitored meters are those installed now at one of its current sites; uninstalled meters are not attributed to a client. | api-implementation-notes (client workspace) |
+| CW-P3 | One meter profile with overview, history, messages, network and details, reached from the meter list or from a client. | api-implementation-notes (client workspace) |
 | U-CV | Defaults pending CV-Q1..CV-Q6, built as settings: suspect readings included and flagged (Q1); utility bills may be prorated, marked (Q2); summary signal = best gateway of the last uplink (Q3); tolerances 2 % utility vs bulk, 5 % bulk vs zones (Q4); missing-uplink limit 26 h (Q5); any user with the permission may finalize (Q6). Not business rules until confirmed. | client-view-reconciliation-v0.1.md §12 |
 
 ## Deferred

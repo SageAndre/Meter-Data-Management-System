@@ -7,11 +7,11 @@ import { GlobalSearch } from "./Search";
 // Screens arrive step by step (plan §7); the ones not built yet are listed, not linked.
 const NAV: { to?: string; label: MessageKey; permission?: string }[] = [
   { to: "/", label: "nav.home" },
+  { to: "/clients", label: "nav.clients" },
   { to: "/meters", label: "nav.meters" },
   { to: "/messages", label: "nav.messages" },
   { to: "/integrations", label: "nav.integrations" },
   { label: "nav.decoders" },
-  { label: "nav.clients" },
   { label: "nav.reconciliation" },
   { to: "/users", label: "nav.users" },
   { to: "/settings/sign-in", label: "nav.signInSettings", permission: "organization.manage" },

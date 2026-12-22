@@ -26,6 +26,11 @@
   --color-success: #047857;
   --color-success-bg: #ecfdf5;
   --color-focus: #0369a1;
+  /* charts: one hue for single-series usage (the existing system's usage blue) */
+  --color-chart: #2563eb;
+  --color-chart-soft: #dbeafe;
+  --color-chart-grid: #e2e8f0;
+  --color-chart-axis: #475569;
 
   /* type */
   --font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;

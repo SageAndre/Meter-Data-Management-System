@@ -9,11 +9,12 @@ import { t, type MessageKey } from "../i18n";
 
 const TYPES: SearchResult["type"][] = ["meter", "device_identity", "registration", "client", "site"];
 
-/** Where a result opens. Clients and sites have no screen until A5, so they are listed without a link. */
+/** Where a result opens. Sites have no screen of their own yet, so they are listed without a link. */
 export function resultPath(r: SearchResult): string | null {
   if (r.type === "meter") return `/meters/${r.meter_id}`;
   if (r.type === "device_identity") return r.meter_id ? `/meters/${r.meter_id}` : null;
   if (r.type === "registration") return `/integrations/${r.integration_id}`;
+  if (r.type === "client") return `/clients/${r.id}`;
   return null;
 }
 
@@ -51,7 +52,7 @@ function Results({ results, onPick }: { results: SearchResult[]; onPick?: () => 
                   <span className="muted">
                     {r.detail}
                     {r.matched_on.length > 0 && <> · {t("search.matched", { what: r.matched_on.map((m) => t(`search.on.${m}` as MessageKey)).join(", ") })}</>}
-                    {!path && <> · {t(type === "device_identity" ? "search.noMeter" : "search.later")}</>}
+                    {!path && <> · {t(type === "device_identity" ? "search.noMeter" : "search.siteLater")}</>}
                   </span>
                 </>
               );
