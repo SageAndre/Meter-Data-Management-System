@@ -206,10 +206,11 @@ export function ClientDetail() {
 
       <h2>{t("clients.sites")}</h2>
       {d.sites.length === 0 ? <p className="muted">{t("clients.noSites")}</p> : (
-        <ul className="plain">{d.sites.map((s) => (
-          <li key={s.id}><strong>{s.name}</strong>{s.address && <> · {s.address}</>}
+        <ul className="plain" aria-label={t("clients.sites")}>{d.sites.map((s) => (
+          <li key={s.id}><Link to={keep(`/clients/${c.id}/sites/${s.id}`)}><strong>{s.name}</strong></Link>{s.address && <> · {s.address}</>}
             <span className="muted"> · {t("clients.siteSince", { at: formatDate(s.since, tz), n: s.measurement_points })}</span></li>))}</ul>
       )}
+      {can("client.manage") && <AddSite clientId={c.id} onAdded={(site) => navigate(keep(`/clients/${c.id}/sites/${site}`))} />}
 
       {can("client.manage") && (
         <div className="form-card">
@@ -218,6 +219,34 @@ export function ClientDetail() {
         </div>
       )}
     </article>
+  );
+}
+
+function AddSite({ clientId, onAdded }: { clientId: string; onAdded: (siteId: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const [f, setF] = useState({ name: "", address: "", since: "" });
+  const [error, setError] = useState<unknown>(null);
+  if (!open) return <p><Button onClick={() => setOpen(true)}>{t("clients.addSite")}</Button></p>;
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    setError(null);
+    try {
+      const r = await call<{ id: string }>(api.POST("/api/clients/{client_id}/sites", { params: { path: { client_id: clientId } },
+        body: { name: f.name, address: f.address || undefined, since: f.since ? new Date(f.since).toISOString() : undefined } }));
+      onAdded(r.id);
+    } catch (err) { setError(err); }
+  }
+  return (
+    <form className="form-card" onSubmit={submit} aria-label={t("clients.addSite")}>
+      <h3>{t("clients.addSite")}</h3>
+      <ErrorNotice error={error} />
+      <Field label={t("clients.siteName")} required value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
+      <Field label={t("clients.siteAddress")} value={f.address} onChange={(e) => setF({ ...f, address: e.target.value })} />
+      <Field label={t("clients.siteFrom")} type="datetime-local" value={f.since} hint={t("layout.sinceHint")}
+        onChange={(e) => setF({ ...f, since: e.target.value })} />
+      <div className="row"><Button type="submit" variant="primary">{t("clients.addSite")}</Button>
+        <Button onClick={() => setOpen(false)}>{t("common.cancel")}</Button></div>
+    </form>
   );
 }
 

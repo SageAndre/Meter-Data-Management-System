@@ -195,3 +195,12 @@ label.inline { display: inline-flex; gap: var(--space-2); align-items: center; m
 .issues { padding-left: 1.2rem; }
 .issues li { margin: var(--space-1) 0; }
 .break { word-break: break-all; }
+/* A5: site layout tree */
+ul.tree { list-style: none; padding: 0; margin: 0 0 var(--space-3); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md); }
+ul.tree > li { border-bottom: 1px solid var(--color-border); padding-top: var(--space-2); padding-bottom: var(--space-2); padding-right: var(--space-3); }
+ul.tree > li:last-child { border-bottom: none; }
+ul.tree > li > .form-card { margin: var(--space-2) 0 0 var(--space-3); }
+.tree-row { margin-left: var(--space-3); }
+.tree-meter { display: flex; gap: var(--space-3); align-items: center; justify-content: space-between; margin-top: var(--space-1); }
+.tree-actions { display: flex; gap: var(--space-2); flex-shrink: 0; }
+label.check { display: flex; gap: var(--space-2); align-items: center; margin: var(--space-2) 0; }
