@@ -144,7 +144,8 @@ def test_integration_writes_need_permission_even_directly(world):
 
 
 def test_message_explorer_shows_the_evidence_chain(admin, world, site):
-    r = ingest(world, site["integration"], envelope(site["eui"], payload(total=4321), fcnt=77))
+    sent = payload(total=4321)              # the payload embeds the current time: compare with the bytes actually sent
+    r = ingest(world, site["integration"], envelope(site["eui"], sent, fcnt=77))
     assert r.decode_outcome in ("decoded", "decoded_with_warnings")
     ingest(world, site["integration"], envelope("FFFFFFFFFFFFFFF1", payload(), fcnt=1))   # unknown device
     page = admin.get("/api/messages", params={"integration_id": site["integration"]}).json()
@@ -153,7 +154,7 @@ def test_message_explorer_shows_the_evidence_chain(admin, world, site):
     assert unknown["resolution"] == "unresolved" and unknown["meter_number"] is None
     assert known["resolution"] == "resolved" and known["meter_id"] == str(site["meter_id"])
     assert known["decoding"] in ("decoded", "decoded_with_warnings") and known["gateways"] == 1
-    assert known["payload_hex"] == payload(total=4321).hex().upper()[:len(known["payload_hex"])]
+    assert known["payload_hex"] == sent.hex().upper()
     only = admin.get("/api/messages", params={"integration_id": site["integration"], "outcome": "unresolved"}).json()
     assert [m["id"] for m in only["messages"]] == [unknown["id"]]
     # pagination
