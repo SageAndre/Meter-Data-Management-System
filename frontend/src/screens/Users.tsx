@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { api, call } from "../api/client";
-import type { IdentityProvider, Role, UserRow } from "../api/types";
+import type { IdentityProvider, Perspective, Role, RolePerspective, UserRow } from "../api/types";
 import { useSession } from "../auth/session";
 import { Button, ErrorNotice, Field, Loading, Notice, Page, Select } from "../components/ui";
 import { t, type MessageKey } from "../i18n";
@@ -118,6 +118,8 @@ export function Users() {
         </table>
       )}
 
+      <RolePerspectives manage={manage} />
+
       {manage && (
         <form onSubmit={sendInvite} className="card" style={{ marginTop: "var(--space-6)", maxWidth: "32rem" }} aria-label={t("users.invite.title")}>
           <h2 style={{ marginTop: 0 }}>{t("users.invite.title")}</h2>
@@ -142,5 +144,62 @@ export function Users() {
         </form>
       )}
     </Page>
+  );
+}
+
+/** W6: the default starting point per role in this organization. Not a permission. */
+function RolePerspectives({ manage }: { manage: boolean }) {
+  const [rows, setRows] = useState<RolePerspective[] | null>(null);
+  const [error, setError] = useState<unknown>(null);
+  const [done, setDone] = useState<string | null>(null);
+  const load = useCallback(async () => {
+    try {
+      setRows((await call<{ roles: RolePerspective[] }>(api.GET("/api/role-perspectives"))).roles);
+    } catch (e) {
+      setError(e);
+    }
+  }, []);
+  useEffect(() => { load(); }, [load]);
+
+  async function change(r: RolePerspective, value: string) {
+    setError(null);
+    setDone(null);
+    try {
+      await call(api.PUT("/api/role-perspectives/{role_code}", { params: { path: { role_code: r.code } },
+        body: { perspective: (value || null) as Perspective | null } }));
+      setDone(t("perspectives.saved", { role: r.name }));
+      await load();
+    } catch (e) {
+      setError(e);
+    }
+  }
+
+  const options = [{ value: "", label: t("perspectives.none") },
+    ...(["operations", "technical", "management"] as const).map((p) => ({ value: p, label: t(`home.perspective.${p}` as MessageKey) }))];
+  return (
+    <section aria-label={t("perspectives.title")} style={{ marginTop: "var(--space-6)" }}>
+      <h2>{t("perspectives.title")}</h2>
+      <p className="muted" style={{ maxWidth: "48rem" }}>{t("perspectives.hint")}</p>
+      <ErrorNotice error={error} />
+      {done && <Notice kind="success">{done}</Notice>}
+      {!rows ? (!error && <Loading />) : (
+        <table className="data" style={{ maxWidth: "40rem" }}>
+          <thead><tr><th>{t("perspectives.role")}</th><th>{t("home.perspective")}</th></tr></thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.code}>
+                <td>{r.name}</td>
+                <td>{manage ? (
+                  <select aria-label={`${t("home.perspective")}: ${r.name}`} value={r.perspective ?? ""}
+                    onChange={(e) => change(r, e.target.value)}>
+                    {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+                  </select>
+                ) : (r.perspective ? t(`home.perspective.${r.perspective}` as MessageKey) : t("perspectives.none"))}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </section>
   );
 }

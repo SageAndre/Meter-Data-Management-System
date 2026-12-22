@@ -4,7 +4,9 @@ export interface Me {
   user: { id: string; display_name: string; email: string };
   organization: { id: string; name: string; time_zone: string };
   permissions: string[];
+  default_perspective?: { perspective: Perspective; source: "role" | "default" };
 }
+export type Perspective = "operations" | "technical" | "management";
 export interface AuthConfig { oidc: boolean; provider: string | null; multi_tenant: boolean; dev_login: boolean }
 export interface Organization { id: string; name: string }
 export interface UserRow {
@@ -221,3 +223,31 @@ export type GatewayDetail = {
     meter_number: string | null; external_device_ref: string; fport: number | null }[];
 };
 export type ReceptionDay = { day: string; uplinks: number; receptions: number; gateways: number; avg_best_rssi: string | null; avg_best_snr: string | null };
+
+// W6 home pages.
+export type StateCounts = { installed: number; online: number; delayed: number; offline: number; unknown: number; registered: number };
+export type HomeExceptions = {
+  active: number; focus: ExceptionCategory[]; focus_active: number;
+  by_severity: Record<Severity, number>; by_category: Record<ExceptionCategory, number>;
+  by_age: { under_1_day: number; days_1_to_7: number; over_7_days: number };
+  top: { id: string; type_code: string; category: ExceptionCategory; severity: Severity; status: ExceptionStatus; reason: string;
+    detected_at: string; meter_id: string | null; meter_number: string | null }[];
+};
+export type ClientAttention = { id: string; name: string; meters_installed: number; meters_online: number; meters_delayed: number;
+  meters_offline: number; meters_unknown: number };
+export type HomeMessages = { received: number; resolved: number; not_resolved: number; decoded: number; decoded_with_warnings: number;
+  not_decoded: number; gateways: number; last_received_at: string | null };
+export type ClientFigures = {
+  id: string; name: string; meters_installed: number;
+  usage_month_to_date: { start: string; end: string; unit: string; value: string | null; status: string; lower_bound: boolean;
+    points: { measurement_point_id: string; name: string; value: string | null; status: string }[] };
+  reconciliation: null | { template: string; run_id: string; period_start: string; period_end: string; unit: string;
+    upstream_total: string | null; downstream_total: string | null; difference: string | null; difference_percent: string | null;
+    tolerance_percent: string | null; assessment: string; finalized_at: string };
+};
+export type HomeBody = {
+  perspective: Perspective; default: { perspective: Perspective; source: "role" | "default" };
+  states: StateCounts; exceptions: HomeExceptions;
+  clients_needing_attention?: ClientAttention[]; messages?: HomeMessages; clients?: ClientFigures[];
+};
+export type RolePerspective = { code: string; name: string; platform: boolean; perspective: Perspective | null; set_at: string | null };

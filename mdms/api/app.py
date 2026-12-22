@@ -11,7 +11,7 @@ from fastapi import Depends, FastAPI, Request
 from fastapi.exceptions import HTTPException
 from fastapi.responses import JSONResponse
 
-from mdms.api import auth, clients, communication, exceptions, gateways, messages, meter_profile, registry, search, users
+from mdms.api import auth, clients, communication, exceptions, gateways, home, messages, meter_profile, registry, search, users
 from mdms.api.config import Settings
 from mdms.api.db import Database
 from mdms.api.deps import tenant_tx
@@ -78,7 +78,7 @@ def create_app(settings: Settings | None = None, db: Database | None = None,
         return {"user": {"id": str(row["user_id"]), "display_name": row["display_name"], "email": row["email"]},
                 "organization": {"id": str(row["organization_id"]), "name": row["organization_name"],
                                  "time_zone": row["time_zone"]},
-                "permissions": perms}
+                "permissions": perms, "default_perspective": home.default_perspective(conn)}
 
     app.include_router(auth.router)
     app.include_router(users.router)
@@ -90,4 +90,5 @@ def create_app(settings: Settings | None = None, db: Database | None = None,
     app.include_router(communication.router)
     app.include_router(exceptions.router)
     app.include_router(gateways.router)
+    app.include_router(home.router)
     return app
