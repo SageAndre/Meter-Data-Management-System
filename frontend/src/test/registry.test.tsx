@@ -33,7 +33,8 @@ describe("meters", () => {
     renderAt("/meters");
     expect(await screen.findByRole("link", { name: "N-001" })).toHaveAttribute("href", "/meters/m1");
     expect(screen.getByText("0011223344556677")).toBeInTheDocument();
-    const form = screen.getByRole("form", { name: "Register a meter" });
+    await userEvent.click(screen.getByRole("link", { name: "Register a meter" }));
+    const form = await screen.findByRole("form", { name: "Register a meter" });
     await within(form).findByRole("option", { name: "Maker METER-1" });
     await userEvent.selectOptions(within(form).getByLabelText("Meter model"), "mm1");
     await userEvent.type(within(form).getByLabelText("Manufacturer serial, exactly as printed"), "XY 9");
@@ -54,7 +55,7 @@ describe("meters", () => {
       "GET /api/catalog/identity-namespaces": { body: { identity_namespaces: namespaces } },
       "POST /api/meters": { body: { outcome: "refused", meter_id: null, message: "This serial can't be registered. Contact support or request a transfer." } },
     });
-    renderAt("/meters");
+    renderAt("/meters/new");
     const form = await screen.findByRole("form", { name: "Register a meter" });
     await within(form).findByRole("option", { name: "Maker METER-1" });
     await userEvent.selectOptions(within(form).getByLabelText("Meter model"), "mm1");
@@ -68,7 +69,7 @@ describe("meters", () => {
     fakeApi({ "GET /api/me": { body: { ...ME, permissions: [] } }, "GET /api/meters": { body: { meters: [meter] } } });
     renderAt("/meters");
     await screen.findByText("N-001");
-    expect(screen.queryByRole("form", { name: "Register a meter" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Register a meter" })).toBeNull();
   });
 });
 

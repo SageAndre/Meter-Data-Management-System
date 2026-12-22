@@ -3,7 +3,8 @@ import { Link, useParams } from "react-router-dom";
 import { api, call } from "../api/client";
 import type { MeterDetail as Detail } from "../api/types";
 import { useSession } from "../auth/session";
-import { ErrorNotice, Loading, Page } from "../components/ui";
+import { ErrorNotice, Loading } from "../components/ui";
+import { CloseDetail } from "../components/workspace";
 import { formatDate, formatInstant } from "../format";
 import { t, type MessageKey } from "../i18n";
 
@@ -15,14 +16,20 @@ export function MeterDetail() {
   const [error, setError] = useState<unknown>(null);
 
   useEffect(() => {
-    call<Detail>(api.GET("/api/meters/{meter_id}", { params: { path: { meter_id: id! } } })).then(setD, setError);
+    // A new selection replaces the old one; a late answer for a previous selection is ignored.
+    let current = true;
+    setD(null); setError(null);
+    call<Detail>(api.GET("/api/meters/{meter_id}", { params: { path: { meter_id: id! } } }))
+      .then((x) => current && setD(x), (e) => current && setError(e));
+    return () => { current = false; };
   }, [id]);
 
-  if (error) return <Page title={t("meters.title")}><ErrorNotice error={error} /></Page>;
+  if (error) return <><div className="pane-head"><span /><CloseDetail to="/meters" /></div><ErrorNotice error={error} /></>;
   if (!d) return <Loading />;
   return (
-    <Page title={`${d.meter.meter_number}`}>
-      <p className="muted"><Link to="/meters">{t("meters.title")}</Link> · {d.meter.manufacturer} {d.meter.model} · <span className="mono">{d.meter.serial}</span></p>
+    <article aria-label={d.meter.meter_number}>
+      <div className="pane-head"><h1>{d.meter.meter_number}</h1><CloseDetail to="/meters" /></div>
+      <p className="muted">{d.meter.manufacturer} {d.meter.model} · <span className="mono">{d.meter.serial}</span></p>
       <p><Link to={`/messages?meter_id=${d.meter.id}`}>{t("meters.detail.messages")}</Link></p>
 
       <h2>{t("meters.detail.readings")}</h2>
@@ -61,6 +68,6 @@ export function MeterDetail() {
 
       <h2>{t("meters.detail.custody")}</h2>
       <ul>{d.custody.map((c) => <li key={c.valid_from}>{c.meter_number}: {formatDate(c.valid_from, tz)} – {c.valid_until ? formatDate(c.valid_until, tz) : t("meters.detail.now")}</li>)}</ul>
-    </Page>
+    </article>
   );
 }
