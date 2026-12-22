@@ -1305,6 +1305,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/points/{point_id}/utility-figures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Point Figures
+         * @description A measurement point's utility figures, newest first, corrected ones included (marked superseded).
+         */
+        get: operations["point_figures_api_points__point_id__utility_figures_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/points/{point_id}/utility-usage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Point Utility Usage
+         * @description Usage over a period worked out from the point's utility figures, with how it was worked out.
+         */
+        get: operations["point_utility_usage_api_points__point_id__utility_usage_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/registrations/{registration_id}/close": {
         parameters: {
             query?: never;
@@ -1587,6 +1627,104 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/utility-documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Documents */
+        get: operations["list_documents_api_utility_documents_get"];
+        put?: never;
+        /**
+         * Upload Document
+         * @description Keep a bill or photo. The same file uploaded twice is one document: its id comes back with duplicate=true.
+         */
+        post: operations["upload_document_api_utility_documents_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/utility-documents/{document_id}/content": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Document Content
+         * @description The file itself, for someone in the organization that holds it.
+         */
+        get: operations["document_content_api_utility_documents__document_id__content_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/utility-figures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Enter Figure */
+        post: operations["enter_figure_api_utility_figures_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/utility-figures/{figure_id}/correct": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Correct Figure
+         * @description A corrected figure replaces this one and names it; the original stays, superseded. It needs checking again.
+         */
+        post: operations["correct_figure_api_utility_figures__figure_id__correct_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/utility-figures/{figure_id}/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Verify Figure
+         * @description A second person confirms the figure against the bill. The database refuses the person who entered it.
+         */
+        post: operations["verify_figure_api_utility_figures__figure_id__verify_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1615,6 +1753,21 @@ export interface components {
              * @description meter model id or meter id; empty for the organization
              */
             target_id?: string | null;
+        };
+        /** Body_upload_document_api_utility_documents_post */
+        Body_upload_document_api_utility_documents_post: {
+            /** Bill Reference */
+            bill_reference?: string | null;
+            /**
+             * Document Kind
+             * @default bill
+             */
+            document_kind: string;
+            /**
+             * File
+             * Format: binary
+             */
+            file: string;
         };
         /** CategoryChange */
         CategoryChange: {
@@ -1741,6 +1894,27 @@ export interface components {
             /** Reason */
             reason: string;
         };
+        /** FigureCorrection */
+        FigureCorrection: {
+            /** Document Id */
+            document_id?: string | null;
+            /** Meter Identifier As Printed */
+            meter_identifier_as_printed?: string | null;
+            /** Note */
+            note?: string | null;
+            /** Period End */
+            period_end?: string | null;
+            /** Period Start */
+            period_start?: string | null;
+            /** Reading At */
+            reading_at?: string | null;
+            /** Reason */
+            reason: string;
+            /** Unit */
+            unit?: string | null;
+            /** Value */
+            value?: string | null;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -1830,6 +2004,47 @@ export interface components {
             name: string;
             /** Payload Protocol Key */
             payload_protocol_key: string;
+        };
+        /** NewFigure */
+        NewFigure: {
+            /**
+             * Document Id
+             * @description the bill or photo it was read from; not for a manual reading
+             */
+            document_id?: string | null;
+            /** Kind */
+            kind: string;
+            /**
+             * Measurement Point Id
+             * Format: uuid
+             */
+            measurement_point_id: string;
+            /** Meter Identifier As Printed */
+            meter_identifier_as_printed?: string | null;
+            /** Note */
+            note?: string | null;
+            /** Period End */
+            period_end?: string | null;
+            /**
+             * Period Start
+             * @description for a billed volume
+             */
+            period_start?: string | null;
+            /**
+             * Reading At
+             * @description for a reading
+             */
+            reading_at?: string | null;
+            /**
+             * Unit
+             * @default m3
+             */
+            unit: string;
+            /**
+             * Value
+             * @description exactly as printed, e.g. 1234.5; never rounded
+             */
+            value: string;
         };
         /** NewIdentityProvider */
         NewIdentityProvider: {
@@ -4631,6 +4846,76 @@ export interface operations {
             };
         };
     };
+    point_figures_api_points__point_id__utility_figures_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                point_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    point_utility_usage_api_points__point_id__utility_usage_get: {
+        parameters: {
+            query: {
+                start: string;
+                end: string;
+                unit?: string;
+            };
+            header?: never;
+            path: {
+                point_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     close_registration_api_registrations__registration_id__close_post: {
         parameters: {
             query?: never;
@@ -5166,6 +5451,210 @@ export interface operations {
                 "application/json": components["schemas"]["Roles"];
             };
         };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_documents_api_utility_documents_get: {
+        parameters: {
+            query?: {
+                q?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    upload_document_api_utility_documents_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_upload_document_api_utility_documents_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    document_content_api_utility_documents__document_id__content_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    enter_figure_api_utility_figures_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewFigure"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    correct_figure_api_utility_figures__figure_id__correct_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                figure_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FigureCorrection"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    verify_figure_api_utility_figures__figure_id__verify_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                figure_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             /** @description Successful Response */
             200: {
