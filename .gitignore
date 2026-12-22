@@ -4,3 +4,6 @@ __pycache__/
 *.egg-info/
 .venv/
 build/
+
+# Local document and import storage (MDMS_STORAGE=file://...): may hold real uploaded data
+.dev-storage/
