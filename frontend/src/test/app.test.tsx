@@ -93,7 +93,8 @@ describe("signed in", () => {
     expect(await screen.findByText("Signed in as Amy Admin · Alpha Water")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Users" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Sign-in settings" })).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: "Meters" })).toBeNull();      // listed, not linked yet
+    expect(screen.getByRole("link", { name: "Meters" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Decoders" })).toBeNull();    // listed, not linked yet
   });
 
   it("hides sign-in settings without organization.manage", async () => {

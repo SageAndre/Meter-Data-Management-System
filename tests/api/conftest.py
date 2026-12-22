@@ -10,7 +10,7 @@ from fastapi.testclient import TestClient
 
 from mdms.api.app import create_app
 from mdms.api.config import Settings
-from tests.db.conftest import ADMIN_DSN, World, as_app, open_session, world  # noqa: F401
+from tests.db.conftest import ADMIN_DSN, World, as_app, decoder, open_session, world  # noqa: F401
 
 API_ROLE = "mdms_api_test"
 API_PASSWORD = "api-test-only"
