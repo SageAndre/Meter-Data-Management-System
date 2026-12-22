@@ -57,3 +57,11 @@ export function periodDays(n: number, timeZone?: string): string[] {
   for (let i = n - 1; i >= 0; i--) out.push(dayKey(new Date(Date.now() - i * 86400000).toISOString(), timeZone));
   return [...new Set(out)];
 }
+
+/** An instant as the value of a datetime-local input, in the browser's time, and back. */
+export function localInput(iso: string | null | undefined): string {
+  if (!iso) return "";
+  const d = new Date(iso);
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+}
+export const toIso = (local: string) => new Date(local).toISOString();

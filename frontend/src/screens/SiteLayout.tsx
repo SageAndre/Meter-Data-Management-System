@@ -9,23 +9,16 @@ import type { InstallableMeter, LayoutInstallation, LayoutPoint, LayoutPosition,
 import { useSession } from "../auth/session";
 import { Button, ErrorNotice, Field, Loading, Select } from "../components/ui";
 import { CloseDetail, Crumbs, useKeepQuery } from "../components/workspace";
-import { formatDate, formatInstant } from "../format";
+import { EMPTY_LOCATION, LocationFields, locationBody, locationSource } from "../components/Location";
+import { formatDate, formatInstant, localInput, toIso } from "../format";
 import { t } from "../i18n";
 
 type Action =
   | { kind: "site" } | { kind: "point" } | { kind: "feed"; downstream?: string } | { kind: "endFeed"; rel: LayoutRelationship }
   | { kind: "install"; point: LayoutPoint; position: LayoutPosition }
   | { kind: "remove"; point: LayoutPoint; inst: LayoutInstallation }
-  | { kind: "correct"; point: LayoutPoint; inst: LayoutInstallation };
-
-const toIso = (local: string) => new Date(local).toISOString();
-
-/** An instant as the value of a datetime-local input, in the browser's time. */
-export function localInput(iso: string | null | undefined): string {
-  if (!iso) return "";
-  const d = new Date(iso);
-  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
-}
+  | { kind: "correct"; point: LayoutPoint; inst: LayoutInstallation }
+  | { kind: "location"; point: LayoutPoint; inst: LayoutInstallation };
 
 export function SiteLayout() {
   const { id, siteId } = useParams();
@@ -200,10 +193,14 @@ function PointRow({ point, depth, layout, tz, clientId, actions, children }: {
                   <span className="muted small"> · {installedText(i, tz)}</span>
                   {!i.definitely_there && <> <span className="tag tag-warning">{t("layout.uncertain")}</span></>}
                   {i.removed_earliest && <span className="muted small"> · {t("layout.removedOn", { at: formatInstant(i.removed_earliest, tz) })}</span>}
+                  <span className="small"> · {i.location
+                    ? <span title={locationSource(i.location)}>{i.location.latitude}, {i.location.longitude}</span>
+                    : <span className="tag tag-warning">{t("location.none")}</span>}</span>
                 </> : <span className="muted">{t("layout.noMeter")}</span>}
               </span>
               {actions && <span className="tree-actions">
                 {i && !i.removed_earliest && <Button onClick={() => actions({ kind: "remove", point, inst: i })}>{t("layout.remove")}</Button>}
+                {i && <Button onClick={() => actions({ kind: "location", point, inst: i })}>{t(i.location ? "location.change" : "location.add")}</Button>}
                 {i && <Button onClick={() => actions({ kind: "correct", point, inst: i })}>{t("layout.correct")}</Button>}
                 {!i && <Button variant="primary" onClick={() => actions({ kind: "install", point, position: pos })}>{t("layout.install")}</Button>}
               </span>}
@@ -257,6 +254,7 @@ function ActionForm({ action, layout, tz, onCancel, onDone }: {
       case "endFeed": return <EndFeedForm {...props} rel={action.rel} />;
       case "install": return <InstallForm {...props} point={action.point} position={action.position} />;
       case "remove": return <RemoveForm {...props} point={action.point} inst={action.inst} />;
+      case "location": return <LocationForm {...props} point={action.point} inst={action.inst} />;
       case "correct": return <CorrectForm {...props} point={action.point} inst={action.inst} />;
     }
   })();
@@ -356,6 +354,8 @@ function InstallForm({ point, position, tz, busy, onCancel, run }: FormProps & {
   const [q, setQ] = useState("");
   const [meters, setMeters] = useState<InstallableMeter[] | null>(null);
   const [f, setF] = useState({ meter: "", from: "", to: "", exact: true, reported: "" });
+  const [place, setPlace] = useState(EMPTY_LOCATION);
+  const placed = !!(place.latitude || place.longitude);
   useEffect(() => {
     let current = true;
     call<{ meters: InstallableMeter[] }>(api.GET("/api/installable-meters", { params: { query: q ? { q } : {} } }))
@@ -366,7 +366,8 @@ function InstallForm({ point, position, tz, busy, onCancel, run }: FormProps & {
   return (
     <form aria-label={t("layout.installAt", { name: point.name })} onSubmit={(e) => run(e, () => call(api.POST("/api/installations", { body: {
       meter_id: f.meter, meter_position_id: position.id, installed_earliest: toIso(f.from),
-      installed_latest: f.exact ? undefined : toIso(f.to), reported_installed: f.reported || undefined } })),
+      installed_latest: f.exact ? undefined : toIso(f.to), reported_installed: f.reported || undefined,
+      location: placed ? locationBody(place) : undefined } })),
       t("layout.installed_done", { meter: chosen?.meter_number ?? "", name: point.name }))}>
       <h3>{t("layout.installAt", { name: point.name })}</h3>
       <Field label={t("layout.findMeter")} type="search" value={q} hint={t("layout.findMeterHint")} onChange={(e) => setQ(e.target.value)} />
@@ -380,7 +381,29 @@ function InstallForm({ point, position, tz, busy, onCancel, run }: FormProps & {
       <Bounds label={t("layout.installedAt")} from={f.from} to={f.to} exact={f.exact}
         set={(v) => setF({ ...f, ...(v.from !== undefined && { from: v.from }), ...(v.to !== undefined && { to: v.to }), ...(v.exact !== undefined && { exact: v.exact }) })} />
       <Field label={t("layout.reportedAs")} value={f.reported} hint={t("layout.reportedHint")} onChange={(e) => setF({ ...f, reported: e.target.value })} />
+      <fieldset className="plain-fieldset"><legend>{t("location.title")}</legend>
+        <LocationFields value={place} onChange={setPlace} required={placed} />
+        {!placed && <p className="muted small">{t("location.later")}</p>}
+      </fieldset>
       <Actions busy={busy} onCancel={onCancel} label={t("layout.install")} />
+    </form>
+  );
+}
+
+function LocationForm({ point, inst, tz, busy, onCancel, run }: FormProps & { point: LayoutPoint; inst: LayoutInstallation }) {
+  const meter = inst.meter_number ?? inst.serial;
+  const [place, setPlace] = useState(EMPTY_LOCATION);
+  const [reason, setReason] = useState("");
+  const old = inst.location;
+  return (
+    <form aria-label={t("location.of", { meter, name: point.name })} onSubmit={(e) => run(e, () => call(api.POST("/api/installations/{installation_id}/location", {
+      params: { path: { installation_id: inst.id } }, body: { ...locationBody(place), reason: old ? reason : undefined } })), t("location.saved", { meter }))}>
+      <h3>{t("location.of", { meter, name: point.name })}</h3>
+      {old && <p className="muted small">{t("location.current", { lat: old.latitude, lon: old.longitude, source: locationSource(old), who: old.captured_by,
+        at: formatInstant(old.captured_at, tz) })}</p>}
+      <LocationFields value={place} onChange={setPlace} required />
+      {old && <Field label={t("location.reason")} required minLength={3} value={reason} onChange={(e) => setReason(e.target.value)} />}
+      <Actions busy={busy} onCancel={onCancel} label={t("common.save")} />
     </form>
   );
 }

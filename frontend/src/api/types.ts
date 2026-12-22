@@ -149,7 +149,8 @@ export type MeterOverview = {
   communication: Communication & { last_received_at?: string; uplink_at?: string; uplink_at_basis?: string; gateway_ref?: string | null;
     rssi?: number | null; snr?: string | null; gateway_count?: number };
   installation: { installation_id: string; measurement_point: string; purpose: string; site_id: string; site: string;
-    address: string | null; client_id: string; client: string; installed_earliest: string; installed_latest: string; uncertain: boolean } | null;
+    address: string | null; client_id: string; client: string; installed_earliest: string; installed_latest: string; uncertain: boolean;
+    location: InstallationLocation | null } | null;
   alarms: { code: string; occurred_at: string }[];
   last_readings: LatestReading[];
   latest_measurements: LatestMeasurement[];
@@ -164,6 +165,7 @@ export type HistoryEvent = {
   namespace?: string; value?: string; client?: string | null; site?: string; measurement_point?: string;
   earliest?: string; latest?: string; reported?: string | null; reason?: string | null; action?: string; entity?: string;
   client_id?: string | null; exception_id?: string; exception_type?: string; severity?: Severity;
+  latitude?: string; longitude?: string; captured_by?: string; capture_method?: string; accuracy_m?: string | null;
 };
 
 export type TimelineMessage = {
@@ -284,11 +286,15 @@ export type TrialResult = { source: "typed" | "raw_message"; fport: number; payl
 export type RunResult = { id: string; outcome: "passed" | "failed"; suite_revision: number;
   results: { test_case_id: string; passed: boolean; differences: { path: string; expected: unknown; actual: unknown }[] | null }[] };
 
+// N2: coordinates captured for an installation.
+export type InstallationLocation = { id: string; latitude: string; longitude: string; captured_at: string; captured_by: string;
+  capture_method: "device" | "manual"; accuracy_m: string | null };
+
 // A5: a site's metering layout at a time.
 export type LayoutInstallation = { id: string; meter_position_id: string; meter_id: string; meter_number: string | null; serial: string;
   installed_earliest: string; installed_latest: string; removed_earliest: string | null; removed_latest: string | null;
   reported_installed: string | null; reported_removed: string | null; removal_reason: string | null; corrects_id: string | null;
-  recorded_at: string; possibly_there: boolean; definitely_there: boolean };
+  recorded_at: string; possibly_there: boolean; definitely_there: boolean; location: InstallationLocation | null };
 export type LayoutPosition = { id: string; channel: string; description: string | null; installation: LayoutInstallation | null;
   history: LayoutInstallation[] };
 export type LayoutPoint = { id: string; name: string; purpose: string; is_third_party: boolean; created_at: string; positions: LayoutPosition[] };
