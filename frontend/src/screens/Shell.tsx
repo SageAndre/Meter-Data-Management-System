@@ -9,12 +9,14 @@ const NAV: { to?: string; label: MessageKey; permission?: string }[] = [
   { to: "/", label: "nav.home" },
   { to: "/clients", label: "nav.clients" },
   { to: "/meters", label: "nav.meters" },
+  { to: "/exceptions", label: "nav.exceptions" },
   { to: "/messages", label: "nav.messages" },
   { to: "/integrations", label: "nav.integrations" },
   { label: "nav.decoders" },
   { label: "nav.reconciliation" },
   { to: "/users", label: "nav.users" },
   { to: "/settings/reporting", label: "nav.reporting" },
+  { to: "/settings/exceptions", label: "nav.exceptionSettings" },
   { to: "/settings/sign-in", label: "nav.signInSettings", permission: "organization.manage" },
 ];
 
