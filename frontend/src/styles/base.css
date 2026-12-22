@@ -27,6 +27,9 @@ code, .mono { font-family: var(--font-mono); font-size: var(--font-size-sm); }
   font: inherit; padding: var(--space-2) var(--space-3); border: 1px solid var(--color-border);
   border-radius: var(--radius-sm); background: var(--color-surface); color: var(--color-text);
 }
+.field select { max-width: 36rem; }
+td .field { margin-bottom: 0; }
+td .field label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .field .hint { color: var(--color-text-muted); font-size: var(--font-size-sm); }
 
 .notice { padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); margin-bottom: var(--space-4); }
@@ -126,6 +129,8 @@ details { margin-top: var(--space-6); }
 .crumb { margin: 0 0 var(--space-2); font-size: var(--font-size-sm); }
 .tag-good { background: var(--color-success-bg); color: var(--color-success); }
 .tag-danger { background: var(--color-danger-bg); color: var(--color-danger); }
+.tag-warning { background: var(--color-warning-bg); color: var(--color-warning); }
+.tag-muted { background: var(--color-surface-muted); color: var(--color-text-muted); border: 1px solid var(--color-border); }
 .segmented { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px; background: var(--color-surface-muted);
   border: 1px solid var(--color-border); border-radius: var(--radius-sm); margin-bottom: var(--space-3); }
 .segmented button, .tabs button { font: inherit; border: 0; background: none; padding: var(--space-1) var(--space-3);
@@ -139,6 +144,7 @@ details { margin-top: var(--space-6); }
   border-radius: var(--radius-sm); padding: var(--space-3); }
 .tile-good { border-top-color: var(--color-success); }
 .tile-bad { border-top-color: var(--color-danger); }
+.tile-warn { border-top-color: var(--color-warning); }
 .tile-unknown { border-top-color: var(--color-text-muted); }
 .tile-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--color-text-muted); font-weight: var(--font-weight-strong); }
 .tile-value { font-size: var(--font-size-lg); font-weight: 700; margin: var(--space-1) 0; }

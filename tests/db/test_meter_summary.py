@@ -54,20 +54,22 @@ def test_reporting_meter_is_online_with_signal_and_alarm(world, decoder):  # noq
     assert summary(world, s["meter_id"])["active_alarms"] == []
 
 
-def test_meter_silent_for_over_24h_is_offline_since_last_uplink(world, decoder):  # noqa: F811
+def test_meter_silent_for_over_24h_is_not_online_since_last_uplink(world, decoder):  # noqa: F811
+    # Since W2 (0019) the state follows the reporting profile: under the provisional default (24 h expected,
+    # 72 h offline) 30 h of silence is Delayed. Details in test_communication_states.py.
     s = installed_site(world, decoder)
     t = NOW() - dt.timedelta(hours=30)
     wall = t.replace(tzinfo=None, microsecond=0) + dt.timedelta(hours=2)
     ingest(world, s["integration"], envelope(s["eui"], payload(wall=wall), fcnt=3, gw_time=t), received=t)
     row = summary(world, s["meter_id"])
-    assert not row["online"]
+    assert not row["online"] and row["communication_state"] == "delayed"
     assert abs((row["offline_since"] - t).total_seconds()) < 1
 
 
-def test_meter_that_never_reported_is_offline(world, decoder):  # noqa: F811
+def test_meter_that_never_reported_is_unknown(world, decoder):  # noqa: F811
     s = installed_site(world, decoder)
     row = summary(world, s["meter_id"])
-    assert not row["online"] and row["last_uplink_at"] is None and row["offline_since"] is None
+    assert not row["online"] and row["communication_state"] == "unknown" and row["last_uplink_at"] is None and row["offline_since"] is None
 
 
 def test_wrong_meter_clock_does_not_change_online(world, decoder):  # noqa: F811

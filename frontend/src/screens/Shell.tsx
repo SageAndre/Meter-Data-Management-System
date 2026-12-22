@@ -14,6 +14,7 @@ const NAV: { to?: string; label: MessageKey; permission?: string }[] = [
   { label: "nav.decoders" },
   { label: "nav.reconciliation" },
   { to: "/users", label: "nav.users" },
+  { to: "/settings/reporting", label: "nav.reporting" },
   { to: "/settings/sign-in", label: "nav.signInSettings", permission: "organization.manage" },
 ];
 

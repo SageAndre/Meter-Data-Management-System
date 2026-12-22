@@ -227,7 +227,7 @@ export interface paths {
         };
         /**
          * List Clients
-         * @description Clients with sites, installed meters and how many reported in the online window (D-41).
+         * @description Clients with sites, installed meters and how many are Online, Delayed, Offline or Unknown (W2).
          */
         get: operations["list_clients_api_clients_get"];
         put?: never;
@@ -402,7 +402,8 @@ export interface paths {
         };
         /**
          * List Meters
-         * @description Meters in this organization's custody now. q matches meter number, serial or a device identity.
+         * @description Meters in this organization's custody now, with their communication state (W2). q matches meter number,
+         *     serial or a device identity; state filters by Online, Delayed, Offline or Unknown.
          */
         get: operations["list_meters_api_meters_get"];
         put?: never;
@@ -580,6 +581,69 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/reporting-profiles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Profiles
+         * @description Profiles this organization can use, and its current assignments (organization default, meter model
+         *     defaults, meter overrides) with how many meters each profile applies to now.
+         */
+        get: operations["profiles_api_reporting_profiles_get"];
+        put?: never;
+        /** Add Profile */
+        post: operations["add_profile_api_reporting_profiles_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reporting-profiles/assignment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Assign
+         * @description Set or remove the profile for the organization, a meter model or a meter, from now on. The current
+         *     assignment is closed, never rewritten, so earlier states stay explainable.
+         */
+        put: operations["assign_api_reporting_profiles_assignment_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reporting-profiles/{profile_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Change Profile
+         * @description Name, note and whether it can be chosen. The intervals never change: make a new profile instead.
+         */
+        patch: operations["change_profile_api_reporting_profiles__profile_id__patch"];
+        trace?: never;
+    };
     "/api/roles": {
         parameters: {
             query?: never;
@@ -685,6 +749,26 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** Assignment */
+        Assignment: {
+            /** Reason */
+            reason?: string | null;
+            /**
+             * Reporting Profile Id
+             * @description empty removes the assignment
+             */
+            reporting_profile_id?: string | null;
+            /**
+             * Scope
+             * @enum {string}
+             */
+            scope: "organization" | "meter_model" | "meter";
+            /**
+             * Target Id
+             * @description meter model id or meter id; empty for the organization
+             */
+            target_id?: string | null;
+        };
         /** CategoryChange */
         CategoryChange: {
             /** Active */
@@ -824,6 +908,25 @@ export interface components {
             /** Name */
             name: string;
         };
+        /** NewProfile */
+        NewProfile: {
+            /**
+             * Basis
+             * @default configured
+             * @enum {string}
+             */
+            basis: "configured" | "inferred" | "manufacturer_documented" | "experimentally_verified";
+            /** Code */
+            code: string;
+            /** Expected Minutes */
+            expected_minutes: number;
+            /** Name */
+            name: string;
+            /** Note */
+            note?: string | null;
+            /** Offline After Minutes */
+            offline_after_minutes: number;
+        };
         /** NewRegistration */
         NewRegistration: {
             /**
@@ -835,6 +938,15 @@ export interface components {
             external_device_ref: string;
             /** Valid From */
             valid_from?: string | null;
+        };
+        /** ProfileChange */
+        ProfileChange: {
+            /** Active */
+            active?: boolean | null;
+            /** Name */
+            name?: string | null;
+            /** Note */
+            note?: string | null;
         };
         /** RegisterMeter */
         RegisterMeter: {
@@ -1644,6 +1756,7 @@ export interface operations {
         parameters: {
             query?: {
                 q?: string | null;
+                state?: string | null;
                 limit?: number;
                 offset?: number;
             };
@@ -1989,6 +2102,135 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["CloseRegistration"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    profiles_api_reporting_profiles_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    add_profile_api_reporting_profiles_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewProfile"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    assign_api_reporting_profiles_assignment_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Assignment"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_profile_api_reporting_profiles__profile_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                profile_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProfileChange"];
             };
         };
         responses: {

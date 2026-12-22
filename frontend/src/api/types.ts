@@ -27,7 +27,33 @@ export interface MeterRow {
   id: string; meter_number: string; serial: string; model: string; manufacturer: string; custody_since: string;
   last_uplink_at: string | null; last_uplink_basis: string | null; rssi: number | null; snr: string | null;
   best_gateway: string | null; identities: { namespace: string; value: string }[];
+  gateway_count: number | null; communication_state: CommState;
+  reporting_profile_id: string | null; reporting_profile_name: string | null; reporting_profile_source: ProfileSource | null;
+  reporting_profile_basis: string | null; expected_seconds: number | null; offline_after_seconds: number | null;
+  delayed_from: string | null; offline_from: string | null;
 }
+
+export type CommState = "online" | "delayed" | "offline" | "unknown";
+export type ProfileSource = "meter" | "meter_model" | "organization";
+export type Communication = {
+  state: CommState; last_uplink_at: string | null; last_uplink_basis: string | null;
+  delayed_from: string | null; offline_from: string | null;
+  profile: { id: string; name: string; source: ProfileSource; basis: string; expected_seconds: number; offline_after_seconds: number } | null;
+};
+export type ReportingProfile = {
+  id: string; shared: boolean; code: string; name: string; expected_seconds: number; offline_after_seconds: number;
+  basis: string; note: string | null; active: boolean; created_at: string; meters: number;
+};
+export type ProfileAssignment = {
+  id: string; scope: ProfileSource; reporting_profile_id: string; profile_name: string; basis: string; reason: string | null;
+  valid_from: string; meter_model_id: string | null; meter_model: string | null; meter_id: string | null;
+  meter_number: string | null; set_by: string | null;
+};
+export type ReportingSettings = {
+  profiles: ReportingProfile[]; assignments: ProfileAssignment[];
+  meter_models: { id: string; model_code: string; manufacturer: string }[];
+  meters_by_state: Record<CommState, number>; meters_without_profile: number;
+};
 export interface MeterDetail {
   meter: MeterRow;
   registers: { id: string; code: string; unit: string; decimals: number; measurement_type: string; multiplier: string; valid_from: string; valid_until: string | null }[];
@@ -90,7 +116,7 @@ export type ClientCategory = { id: string; code: string; name: string; display_o
 export type ClientRow = {
   id: string; name: string; customer_type: string; reference: string | null; status: string;
   category_id: string | null; category: string | null; sites: number; meters_installed: number;
-  meters_online: number; meters_offline: number; meters_with_alarms: number;
+  meters_online: number; meters_delayed: number; meters_offline: number; meters_unknown: number; meters_with_alarms: number;
 };
 
 export type LatestReading = { register: string; value: string; unit: string; measured_at: string; quality_status: string };
@@ -101,7 +127,7 @@ export type ClientMeter = {
   meter_id: string; meter_number: string; serial: string; site_id: string; site_name: string;
   measurement_point_id: string; measurement_point_name: string; purpose: string; installation_uncertain: boolean;
   last_uplink_at: string | null; last_uplink_basis: string | null; best_gateway: string | null;
-  rssi: number | null; snr: string | null; gateway_count: number | null; online: boolean; offline_since: string | null;
+  rssi: number | null; snr: string | null; gateway_count: number | null; online: boolean; offline_since: string | null; communication: Communication;
   clock_check_failed: boolean | null; last_reading_suspect: boolean | null; last_uplink_not_decoded: boolean;
   active_alarms: string[]; usage_today: UsageValue; usage_month_to_date: UsageValue;
   last_readings: LatestReading[]; latest_measurements: LatestMeasurement[];
@@ -118,15 +144,14 @@ export type DailyUsage = { day: string; value: string | null; unit: string; stat
 
 export type MeterOverview = {
   meter: MeterRow;
-  communication: { last_received_at: string; uplink_at: string; uplink_at_basis: string; gateway_ref: string | null;
-    rssi: number | null; snr: string | null; gateway_count: number; online: boolean } | null;
+  communication: Communication & { last_received_at?: string; uplink_at?: string; uplink_at_basis?: string; gateway_ref?: string | null;
+    rssi?: number | null; snr?: string | null; gateway_count?: number };
   installation: { installation_id: string; measurement_point: string; purpose: string; site_id: string; site: string;
     address: string | null; client_id: string; client: string; installed_earliest: string; installed_latest: string; uncertain: boolean } | null;
   alarms: { code: string; occurred_at: string }[];
   last_readings: LatestReading[];
   latest_measurements: LatestMeasurement[];
   daily_usage: DailyUsage[];
-  online_rule: string;
 };
 
 export type HistoryBy = { name: string | null; kind: string; recorded_at: string } | null;

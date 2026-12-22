@@ -13,6 +13,7 @@ from zoneinfo import ZoneInfo
 from fastapi import APIRouter, Depends, HTTPException, Query
 
 from mdms.api.clients import _latest_values
+from mdms.api.communication import meter_communication
 from mdms.api.deps import tenant_tx
 from mdms.api.registry import _METER_LIST
 from mdms.client.usage import usage
@@ -40,8 +41,9 @@ def overview(meter_id: uuid.UUID, conn=Depends(tenant_tx), days: int = Query(14,
         raise HTTPException(status_code=404, detail="not_found")
     comm = conn.execute("""
         SELECT u.received_at AS last_received_at, u.uplink_at, u.uplink_at_basis, u.gateway_ref, u.rssi, u.snr::text AS snr,
-               u.gateway_count, coalesce(u.uplink_at >= now() - interval '24 hours', false) AS online
+               u.gateway_count
           FROM client.meter_last_uplink u WHERE u.meter_id = %s""", (meter_id,)).fetchone()
+    comm = {**(comm or {}), **meter_communication(conn, meter_id)}
     installation = conn.execute("""
         SELECT a.installation_id, a.measurement_point_id, mp.name AS measurement_point, mp.purpose, s.id AS site_id,
                s.name AS site, s.address, c.id AS client_id, c.name AS client, a.installed_earliest, a.installed_latest,
@@ -74,7 +76,7 @@ def overview(meter_id: uuid.UUID, conn=Depends(tenant_tx), days: int = Query(14,
                           "lower_bound": u.is_lower_bound, "flags": u.flags, "partial_day": end == now})
     return {"meter": meter, "communication": comm, "installation": installation, "alarms": alarms,
             "last_readings": latest["last_readings"], "latest_measurements": latest["latest_measurements"],
-            "daily_usage": daily, "online_rule": "D-41: reported within a rolling 24 hours"}
+            "daily_usage": daily}
 
 
 # -- history --------------------------------------------------------------------------------------------

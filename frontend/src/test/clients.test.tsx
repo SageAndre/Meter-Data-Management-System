@@ -24,7 +24,9 @@ const cats = [
   { id: "k2", code: "business", name: "Business", display_order: 20, active: true, clients: 1 },
 ];
 const school = { id: "c1", name: "Maradu Primary School", customer_type: "school", reference: "MPS", status: "active", category_id: "k2",
-  category: "Business", sites: 1, meters_installed: 2, meters_online: 1, meters_offline: 1, meters_with_alarms: 1 };
+  category: "Business", sites: 1, meters_installed: 2, meters_online: 1, meters_offline: 1, meters_with_alarms: 1,
+  meters_delayed: 0, meters_unknown: 0 };
+const daily = { id: "rp", name: "Daily reporting", source: "organization", basis: "provisional_default", expected_seconds: 86400, offline_after_seconds: 259200 };
 const usage = (v: string | null, status = "complete") => ({ value: v, unit: "m3", status, lower_bound: false, coverage: "1", flags: [] });
 const meter = (id: string, number: string, online: boolean) => ({
   meter_id: id, meter_number: number, serial: `S-${id}`, site_id: "s1", site_name: "Main campus", measurement_point_id: "p1",
@@ -32,6 +34,8 @@ const meter = (id: string, number: string, online: boolean) => ({
   last_uplink_at: online ? new Date(Date.now() - 3600e3).toISOString() : "2026-12-01T00:00:00Z", last_uplink_basis: "gateway_time",
   best_gateway: "gw-1", rssi: -110, snr: "-7", gateway_count: 2, online, offline_since: online ? null : "2026-12-01T00:00:00Z",
   clock_check_failed: false, last_reading_suspect: false, last_uplink_not_decoded: false, active_alarms: online ? [] : ["leak_alarm"],
+  communication: { state: online ? "online" : "offline", last_uplink_at: online ? new Date(Date.now() - 3600e3).toISOString() : "2026-12-01T00:00:00Z",
+    last_uplink_basis: "gateway_time", delayed_from: null, offline_from: null, profile: daily },
   usage_today: usage("1.25"), usage_month_to_date: usage("15854"),
   last_readings: [{ register: "fwd", value: "701827", unit: "m3", measured_at: "2026-12-21T04:25:20Z", quality_status: "accepted" }],
   latest_measurements: [{ type: "battery_voltage", category: "diagnostic", value: "3600", unit: "mV", measured_at: "2026-12-21T04:25:20Z" }],
@@ -43,7 +47,8 @@ const overview = {
   meter: { id: "m1", meter_number: "N-1", serial: "S-m1", model: "M-1", manufacturer: "Maker", custody_since: "2026-10-01T00:00:00Z",
     last_uplink_at: null, last_uplink_basis: null, rssi: -110, snr: "-7", best_gateway: "gw-1", identities: [{ namespace: "lorawan_dev_eui", value: "9CD0" }] },
   communication: { last_received_at: new Date(Date.now() - 3600e3).toISOString(), uplink_at: "2026-12-21T04:25:20Z", uplink_at_basis: "gateway_time",
-    gateway_ref: "gw-1", rssi: -110, snr: "-7", gateway_count: 2, online: true },
+    gateway_ref: "gw-1", rssi: -110, snr: "-7", gateway_count: 2, state: "online", last_uplink_at: new Date(Date.now() - 3600e3).toISOString(),
+    last_uplink_basis: "gateway_time", delayed_from: new Date(Date.now() + 23 * 3600e3).toISOString(), offline_from: null, profile: daily },
   installation: { installation_id: "i1", measurement_point: "Bulk", purpose: "bulk_supply", site_id: "s1", site: "Main campus", address: "Plot 15736",
     client_id: "c1", client: "Maradu Primary School", installed_earliest: "2026-10-13T00:00:00Z", installed_latest: "2026-10-13T00:00:00Z", uncertain: false },
   alarms: [], last_readings: detail.meters[0].last_readings, latest_measurements: detail.meters[0].latest_measurements,
@@ -52,7 +57,6 @@ const overview = {
     { day: "2026-12-21", value: null, unit: "m3", status: "insufficient", lower_bound: false, flags: [], partial_day: false },
     { day: "2026-12-22", value: "0.75", unit: "m3", status: "partial", lower_bound: true, flags: [], partial_day: true },
   ],
-  online_rule: "D-41",
 };
 
 describe("client workspace", () => {
@@ -116,8 +120,13 @@ describe("meter profile", () => {
   it("shows health with its evidence, and marks incomplete usage days", async () => {
     fakeApi(routes);
     renderAt("/meters/m1");
-    expect(await screen.findByText("Online")).toBeInTheDocument();
-    expect(screen.getByText(/last heard 1 h ago/)).toBeInTheDocument();
+    const status = (await screen.findByText("Status", { selector: ".tile-label" })).closest(".tile")! as HTMLElement;
+    expect(within(status).getByText("Online")).toBeInTheDocument();
+    expect(within(status).getByText(/last heard 1 h ago/)).toBeInTheDocument();
+    expect(within(status).getByText(/Delayed from .* if nothing arrives/)).toBeInTheDocument();
+    const profile = screen.getByRole("region", { name: "Reporting profile" });
+    expect(within(profile).getByText(/expected every 24 h, offline after 72 h without an uplink/)).toBeInTheDocument();
+    expect(within(profile).getByText("provisional")).toBeInTheDocument();
     expect(screen.getByText("Maradu Primary School")).toBeInTheDocument();
     await userEvent.click(screen.getByText("Show as a table"));
     const table = screen.getAllByRole("table").at(-1)!;
