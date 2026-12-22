@@ -17,6 +17,7 @@ import { ClientDetail, ClientMeterProfile, Clients, NewClient } from "./screens/
 import { Meters, RegisterMeter } from "./screens/Meters";
 import { SearchPage } from "./screens/Search";
 import { SiteLayout } from "./screens/SiteLayout";
+import { UtilityFigures } from "./screens/UtilityFigures";
 import { Shell } from "./screens/Shell";
 import { SignIn } from "./screens/SignIn";
 import { Users } from "./screens/Users";
@@ -49,6 +50,7 @@ export function AppRoutes() {
           <Route path=":id" element={<ClientDetail />} />
           <Route path=":id/meters/:meterId" element={<ClientMeterProfile />} />
           <Route path=":id/sites/:siteId" element={<SiteLayout />} />
+          <Route path=":id/sites/:siteId/points/:pointId" element={<UtilityFigures />} />
         </Route>
         <Route path="exceptions" element={<Exceptions />}>
           <Route path=":id" element={<ExceptionDetailPane />} />

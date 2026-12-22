@@ -71,6 +71,7 @@ class Settings:
     session_hours: int = 8                # the database caps sessions at 24 hours
     oidc: OidcSettings | None = None
     dev_login: bool = False               # local development only: sign in as an existing bound user
+    storage: str | None = None            # documents (D-53): file:///dir for development, s3://bucket/prefix otherwise
     extra: dict = field(default_factory=dict)
 
     @classmethod
@@ -110,4 +111,5 @@ class Settings:
             session_hours=int(os.environ.get("MDMS_SESSION_HOURS", "8")),
             oidc=oidc,
             dev_login=_flag("MDMS_DEV_LOGIN", False),
+            storage=os.environ.get("MDMS_STORAGE") or None,
         )

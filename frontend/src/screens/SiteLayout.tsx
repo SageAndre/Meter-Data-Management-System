@@ -187,6 +187,7 @@ function PointRow({ point, depth, layout, tz, clientId, actions, children }: {
           {point.is_third_party && <> <span className="tag">{t("layout.thirdParty")}</span></>}
           {from.map((r) => <span key={r.id} className="muted small"> · {t("layout.fedFrom", { name: r.upstream })}</span>)}
           {to.map((r) => <span key={r.id} className="muted small"> · {t("layout.feedsElsewhere", { name: r.downstream })}</span>)}
+          <span className="small"> · <Link to={keep(`/clients/${clientId}/sites/${layout.site.id}/points/${point.id}`)}>{t("layout.figures")}</Link></span>
         </div>
         {point.positions.map((pos) => {
           const i = pos.installation;

@@ -305,3 +305,18 @@ export type SiteLayout = {
 };
 export type InstallableMeter = { meter_id: string; meter_number: string; serial: string; model: string; custody_since: string;
   last_installation_end: string | null };
+
+// A7: utility bills and figures.
+export type FigureKind = "billed_reading" | "billed_volume" | "manual_reading";
+export type UtilityFigure = { id: string; kind: FigureKind; value: string; unit: string; reading_at: string | null;
+  period_start: string | null; period_end: string | null; source: "bill" | "manual" | "photo"; document_id: string | null;
+  bill_reference: string | null; document_kind: string | null; media_type: string | null; meter_identifier_as_printed: string | null;
+  note: string | null; status: "entered" | "verified" | "superseded"; entered_at: string; entered_by_name: string | null;
+  entered_by_me: boolean; verified_at: string | null; verified_by_name: string | null; corrects_id: string | null;
+  correction_reason: string | null; superseded_by: string | null; can_verify: boolean };
+export type PointFigures = { point: { id: string; name: string; purpose: string; is_third_party: boolean; site_id: string; site: string };
+  figures: UtilityFigure[]; can_enter: boolean; can_verify: boolean };
+export type UtilityDocument = { id: string; document_kind: string; bill_reference: string | null; media_type: string; size_bytes: number;
+  sha256: string; uploaded_at: string; uploaded_by_name: string | null; figures: number };
+export type FigureUsage = { value: string | null; unit: string; status: string; coverage: string; method: string | null;
+  actual_start: string | null; actual_end: string | null; figures_used: string[]; flags: string[] };

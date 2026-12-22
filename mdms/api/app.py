@@ -11,19 +11,20 @@ from fastapi import Depends, FastAPI, Request
 from fastapi.exceptions import HTTPException
 from fastapi.responses import JSONResponse
 
-from mdms.api import auth, clients, communication, decoders, exceptions, gateways, home, layouts, messages, meter_profile, registry, search, users
+from mdms.api import auth, clients, communication, decoders, exceptions, gateways, home, layouts, messages, meter_profile, registry, search, users, utility
 from mdms.api.config import Settings
 from mdms.api.db import Database
 from mdms.api.deps import tenant_tx
 from mdms.api.errors import database_error_handler
 from mdms.api.oidc import OidcClient
 from mdms.api.signing import Signer
+from mdms.storage import ObjectStore, store_from_config
 
 API_VERSION = "0.1.0"
 
 
 def create_app(settings: Settings | None = None, db: Database | None = None,
-               oidc_http: httpx.Client | None = None) -> FastAPI:
+               oidc_http: httpx.Client | None = None, store: ObjectStore | None = None) -> FastAPI:
     settings = settings or Settings.from_env()
     db = db or Database(settings.database_url, settings.pool_min, settings.pool_max, settings.allow_privileged_login)
 
@@ -41,6 +42,7 @@ def create_app(settings: Settings | None = None, db: Database | None = None,
     if settings.oidc and app.state.signer is None:
         raise RuntimeError("OIDC sign-in needs MDMS_SECRET_KEY")
     app.state.oidc = OidcClient(settings.oidc, oidc_http) if settings.oidc else None
+    app.state.store = store if store is not None else store_from_config(settings.storage)
     app.add_exception_handler(psycopg.Error, database_error_handler)
 
     @app.exception_handler(HTTPException)
@@ -96,4 +98,5 @@ def create_app(settings: Settings | None = None, db: Database | None = None,
     app.include_router(home.router)
     app.include_router(decoders.router)
     app.include_router(layouts.router)
+    app.include_router(utility.router)
     return app
