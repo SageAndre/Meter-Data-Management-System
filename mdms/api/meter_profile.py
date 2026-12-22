@@ -14,6 +14,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 
 from mdms.api.clients import _latest_values
 from mdms.api.communication import meter_communication
+from mdms.api.exceptions import open_exceptions_for_meter
 from mdms.api.deps import tenant_tx
 from mdms.api.registry import _METER_LIST
 from mdms.client.usage import usage
@@ -76,7 +77,7 @@ def overview(meter_id: uuid.UUID, conn=Depends(tenant_tx), days: int = Query(14,
                           "lower_bound": u.is_lower_bound, "flags": u.flags, "partial_day": end == now})
     return {"meter": meter, "communication": comm, "installation": installation, "alarms": alarms,
             "last_readings": latest["last_readings"], "latest_measurements": latest["latest_measurements"],
-            "daily_usage": daily}
+            "daily_usage": daily, "exceptions": open_exceptions_for_meter(conn, meter_id)}
 
 
 # -- history --------------------------------------------------------------------------------------------

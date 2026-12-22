@@ -173,3 +173,18 @@ figure.usage-chart .axis { fill: var(--color-chart-axis); font-size: 11px; }
 figure.usage-chart .nodata { stroke: var(--color-text-muted); stroke-width: 2; stroke-dasharray: 2 2; }
 figure.usage-chart .zero { stroke: var(--color-chart); stroke-width: 2; }
 .chart-tip { min-height: 1.5rem; font-size: var(--font-size-sm); }
+
+/* Exceptions (W3) */
+.lead { font-size: var(--font-size-lg); margin: var(--space-2) 0 var(--space-3); }
+dl.facts { display: grid; grid-template-columns: max-content 1fr; gap: var(--space-1) var(--space-4); margin: 0 0 var(--space-3); }
+dl.facts .fact { display: contents; }
+dl.facts dt { color: var(--color-text-muted); text-transform: capitalize; }
+dl.facts dd { margin: 0; overflow-wrap: anywhere; }
+ol.timeline { list-style: none; padding: 0 0 0 var(--space-3); margin: 0; border-left: 2px solid var(--color-border); }
+ol.timeline li { padding: var(--space-1) 0; }
+.exception-actions { background: var(--color-surface-muted); border: 1px solid var(--color-border); border-radius: var(--radius-md, 6px);
+  padding: var(--space-3); margin: var(--space-3) 0; }
+.exception-actions textarea { width: 100%; max-width: 36rem; font: inherit; }
+.exception-types td .field { margin: 0; }
+.exception-types td .field label, .exception-types td label.field-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+label.inline { display: inline-flex; gap: var(--space-2); align-items: center; margin-top: var(--space-1); }

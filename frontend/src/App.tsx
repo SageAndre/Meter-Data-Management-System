@@ -4,6 +4,7 @@ import { SessionProvider, useSession } from "./auth/session";
 import { Loading } from "./components/ui";
 import { ChooseOrganization } from "./screens/ChooseOrganization";
 import { Home } from "./screens/Home";
+import { ExceptionDetailPane, Exceptions, ExceptionTypes } from "./screens/Exceptions";
 import { ReportingProfiles } from "./screens/ReportingProfiles";
 import { IdentityProviders } from "./screens/IdentityProviders";
 import { Integrations } from "./screens/Integrations";
@@ -45,10 +46,14 @@ export function AppRoutes() {
           <Route path=":id" element={<ClientDetail />} />
           <Route path=":id/meters/:meterId" element={<ClientMeterProfile />} />
         </Route>
+        <Route path="exceptions" element={<Exceptions />}>
+          <Route path=":id" element={<ExceptionDetailPane />} />
+        </Route>
         <Route path="search" element={<SearchPage />} />
         <Route path="users" element={<Users />} />
         <Route path="settings/sign-in" element={<IdentityProviders />} />
         <Route path="settings/reporting" element={<ReportingProfiles />} />
+        <Route path="settings/exceptions" element={<ExceptionTypes />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>

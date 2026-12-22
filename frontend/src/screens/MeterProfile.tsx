@@ -8,6 +8,7 @@ import { useSession } from "../auth/session";
 import { ProfileLine, StateEvidence, TILE_TONE, profileRule } from "../components/CommState";
 import { Button, ErrorNotice, Loading, Select } from "../components/ui";
 import { UsageChart } from "../components/UsageChart";
+import { MeterExceptions } from "./Exceptions";
 import { CloseDetail } from "../components/workspace";
 import { dayKey, formatDate, formatDay, formatDecimal, formatInstant, formatTime } from "../format";
 import { t, type MessageKey } from "../i18n";
@@ -145,6 +146,7 @@ function OverviewTab({ o, meterId, onChanged }: { o: MeterOverview; meterId: str
           </Tile>
         ))}
       </div>
+      <MeterExceptions items={o.exceptions ?? []} />
       <ReportingProfile c={c} meterId={meterId} onChanged={onChanged} />
 
       <h2>{t("profile.alarms")}</h2>

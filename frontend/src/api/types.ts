@@ -152,6 +152,7 @@ export type MeterOverview = {
   last_readings: LatestReading[];
   latest_measurements: LatestMeasurement[];
   daily_usage: DailyUsage[];
+  exceptions: ExceptionRow[];
 };
 
 export type HistoryBy = { name: string | null; kind: string; recorded_at: string } | null;
@@ -175,4 +176,33 @@ export type NetworkView = {
   uplinks: { id: string; received_at: string; fport: number | null; frame_counter: number | null; transmission_id: string | null;
     correlation: string | null; is_representative: boolean | null; receptions: { gateway_ref: string; rssi: number | null; snr: string | null; frequency_hz: number | null;
       gateway_time: string | null; channel: number | null }[] }[];
+};
+
+// Exceptions (W3).
+export type Severity = "critical" | "warning" | "information";
+export type ExceptionStatus = "open" | "acknowledged" | "resolved" | "dismissed";
+export type ExceptionCategory = "communication" | "data_processing" | "data_quality" | "asset_operations";
+export type ExceptionRow = {
+  id: string; type_code: string; category: ExceptionCategory; severity: Severity; subject_kind: string; subject_key: string;
+  status: ExceptionStatus; reason: string; first_detected_at: string; last_seen_at: string; occurrence_count: number;
+  acknowledged_at: string | null; closed_at: string | null; closed_by_kind: "user" | "system" | null;
+  meter_id: string | null; meter_number: string | null; customer_id: string | null; customer_name: string | null; site_name: string | null;
+  meter_register_id: string | null; integration_id: string | null; integration_name: string | null;
+  external_device_ref: string | null; fport: number | null; suppress_until: string | null; previous_exception_id: string | null;
+};
+export type ExceptionDetail = ExceptionRow & {
+  evidence: Record<string, unknown>; clearing_evidence: Record<string, unknown> | null; close_reason: string | null;
+  acknowledged_by: string | null; closed_by: string | null;
+  history: { at: string; action: string; actor_kind: "user" | "system"; actor: string | null; reason: string | null; evidence: Record<string, unknown> | null }[];
+  occurrences: { id: string; evidence_key: string; ref_kind: string | null; ref_id: string | null; observed_at: string | null; detail: Record<string, unknown>; recorded_at: string }[];
+  earlier: { id: string; status: ExceptionStatus; first_detected_at: string; closed_at: string | null }[];
+};
+export type ExceptionSummary = {
+  active: number; by_severity: Record<Severity, number>; by_category: Record<ExceptionCategory, number>;
+  last_detection_at: string | null; detector_errors: { type_code: string; error: string; started_at: string }[];
+};
+export type ExceptionType = {
+  code: string; category: ExceptionCategory; kind: "condition" | "event"; subject_kind: string; description: string;
+  default_severity: Severity; auto_resolve_default: boolean; set_from: string | null; set_by: string | null; active: number;
+  effective: { enabled: boolean; severity: Severity; auto_resolve: boolean; parameters: Record<string, unknown> };
 };
