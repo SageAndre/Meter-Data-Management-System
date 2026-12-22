@@ -69,3 +69,23 @@ def test_permissions_tenants_and_type_settings(client, world, decoder):
         assert client.post(f"/api/exceptions/{e['id']}/acknowledge", json={}, headers=csrf(client)).status_code == 403
         assert client.put("/api/exception-types/meter_not_reporting", json={"enabled": False},
                           headers=csrf(client)).status_code == 403
+
+
+def test_meter_history_shows_exceptions_and_links_installations(client, world, decoder):
+    s = installed_site(world, decoder)
+    heard(world, s, 90, 820)
+    detect(world)
+    mid = str(s["meter_id"])
+    with _as(client, world.a.tokens["admin"]):
+        h = client.get(f"/api/meters/{mid}/history").json()["events"]
+        [raised] = [e for e in h if e["kind"] == "exception_detected"]
+        assert raised["exception_type"] == "meter_not_reporting" and raised["severity"] == "warning" and raised["exception_id"]
+        assert raised["by"]["kind"] == "system"
+        assert [e for e in h if e["kind"] == "installed"][0]["client_id"] == str(s["customer"])
+        r = client.post(f"/api/exceptions/{raised['exception_id']}/resolve", json={"reason": "Meter replaced"}, headers=csrf(client))
+        assert r.status_code == 200
+        h = client.get(f"/api/meters/{mid}/history").json()["events"]
+        [closed] = [e for e in h if e["kind"] == "exception_resolved"]
+        assert closed["reason"] == "Meter replaced" and closed["by"]["kind"] == "user" and closed["by"]["name"]
+        listed = client.get("/api/exceptions", params={"meter_id": mid, "status": "all"}).json()["items"]
+        assert raised["exception_id"] in [x["id"] for x in listed]

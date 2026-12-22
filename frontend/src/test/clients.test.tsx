@@ -98,8 +98,10 @@ describe("meter profile", () => {
     "GET /api/meters": { body: { meters: [] } },
     "GET /api/meters/m1/overview": { body: overview },
     "GET /api/meters/m1/history": { body: { events: [
+      { at: "2026-12-21T09:00:00Z", kind: "exception_detected", exception_id: "e1", exception_type: "meter_not_reporting", severity: "warning",
+        reason: "No uplink for 3 d", by: { name: null, kind: "system", recorded_at: "2026-12-21T09:00:00Z" } },
       { at: "2026-10-13T08:00:00Z", kind: "installed", client: "Maradu Primary School", site: "Main campus", measurement_point: "Bulk",
-        earliest: "2026-10-13T06:00:00Z", latest: "2026-10-13T08:00:00Z", reported: "morning of the 13th", superseded: false, correction: false,
+        client_id: "c1", earliest: "2026-10-13T06:00:00Z", latest: "2026-10-13T08:00:00Z", reported: "morning of the 13th", superseded: false, correction: false,
         by: { name: "Amy Admin", kind: "user", recorded_at: "2026-10-13T12:00:00Z" } },
       { at: "2026-10-01T00:00:00Z", kind: "custody_start", meter_number: "N-1", by: { name: "Amy Admin", kind: "user", recorded_at: "2026-10-01T00:00:00Z" } },
     ] } },
@@ -109,6 +111,12 @@ describe("meter profile", () => {
       { id: "r1", received_at: "2026-12-20T10:00:00Z", fport: 2, frame_counter: 7, payload_status: "normal", payload_length: 11, decoding: "no_frame",
         correlation: null, is_representative: null, gateways: 1, values: [] },
     ] } },
+    "GET /api/exceptions": { body: { total: 1, items: [{ id: "e0", type_code: "decoding_failure", category: "data_processing", severity: "warning",
+      subject_kind: "meter", subject_key: "m1", status: "resolved", reason: "A payload could not be decoded: payload invalid.",
+      first_detected_at: "2026-12-01T09:00:00Z", last_seen_at: "2026-12-01T09:00:00Z", occurrence_count: 1, acknowledged_at: null,
+      closed_at: "2026-12-02T09:00:00Z", closed_by_kind: "system", meter_id: "m1", meter_number: "N-1", customer_id: null, customer_name: null,
+      site_name: null, meter_register_id: null, integration_id: null, integration_name: null, external_device_ref: null, fport: null,
+      suppress_until: null, previous_exception_id: null }] } },
     "GET /api/meters/m1/network": { body: { days: 30, gateways: [
       { gateway_ref: "gw-1", receptions: 40, last_received_at: "2026-12-21T10:00:00Z", avg_rssi: "-110.5", avg_snr: "-7.0", latest_rssi: -112, latest_snr: "-8", min_rssi: -118, max_rssi: -101 },
       { gateway_ref: "gw-2", receptions: 12, last_received_at: "2026-12-21T10:00:00Z", avg_rssi: "-115.0", avg_snr: "-9.5", latest_rssi: -116, latest_snr: "-10", min_rssi: -120, max_rssi: -110 },
@@ -142,6 +150,8 @@ describe("meter profile", () => {
     expect(await screen.findByText("Installed at Maradu Primary School · Main campus · Bulk")).toBeInTheDocument();
     expect(screen.getByText(/as reported: “morning of the 13th”/)).toBeInTheDocument();
     expect(screen.getAllByText(/recorded by Amy Admin/)).toHaveLength(2);
+    expect(screen.getByRole("link", { name: "open client" })).toHaveAttribute("href", "/clients/c1");
+    expect(screen.getByRole("link", { name: "Exception raised: Meter not reporting" })).toHaveAttribute("href", "/exceptions/e1");
 
     await userEvent.click(screen.getByRole("tab", { name: "Messages" }));
     const mon = await screen.findByRole("region", { name: "Mon 21 Dec 2026" });
@@ -154,5 +164,9 @@ describe("meter profile", () => {
     expect(await screen.findByText("-110.5 dBm · -7.0 dB")).toBeInTheDocument();
     const heard = screen.getAllByRole("table")[1];
     expect(within(heard).getAllByText(/gw-/).map((x) => x.textContent)).toEqual(["gw-1", "gw-2"]);
+
+    await userEvent.click(screen.getByRole("tab", { name: "Exceptions" }));
+    expect(await screen.findByRole("link", { name: "Decoding failure" })).toHaveAttribute("href", "/exceptions/e0");
+    expect(screen.getByText("Resolved")).toBeInTheDocument();
   });
 });

@@ -135,6 +135,8 @@ def history(meter_id: uuid.UUID, conn=Depends(tenant_tx)) -> dict:
         SELECT i.id, i.installed_earliest, i.installed_latest, i.removed_earliest, i.removed_latest, i.reported_installed,
                i.reported_removed, i.removal_reason, i.recorded_at, i.corrects_id, i.superseded_by,
                u.display_name AS recorded_by, mp.name AS measurement_point, s.name AS site,
+               (SELECT c.id FROM client.customer_site cs JOIN client.customer c ON c.id = cs.customer_id
+                 WHERE cs.site_id = s.id AND cs.valid_during && i.occupancy ORDER BY lower(cs.valid_during) DESC LIMIT 1) AS client_id,
                (SELECT c.name FROM client.customer_site cs JOIN client.customer c ON c.id = cs.customer_id
                  WHERE cs.site_id = s.id AND cs.valid_during && i.occupancy ORDER BY lower(cs.valid_during) DESC LIMIT 1) AS client
           FROM client.meter_installation i
@@ -143,7 +145,7 @@ def history(meter_id: uuid.UUID, conn=Depends(tenant_tx)) -> dict:
           JOIN client.site s ON s.id = mp.site_id
           LEFT JOIN tenancy.app_user u ON u.id = i.recorded_by
          WHERE i.meter_id = %s ORDER BY i.installed_earliest""", (meter_id,)):
-        place = {"client": i["client"], "site": i["site"], "measurement_point": i["measurement_point"],
+        place = {"client": i["client"], "client_id": i["client_id"], "site": i["site"], "measurement_point": i["measurement_point"],
                  "superseded": i["superseded_by"] is not None, "correction": i["corrects_id"] is not None}
         by = {"name": i["recorded_by"], "kind": "user" if i["recorded_by"] else "system", "recorded_at": i["recorded_at"]}
         actor(i["id"], ("installation.record", "installation.correct", "installation.remove"))
@@ -153,6 +155,19 @@ def history(meter_id: uuid.UUID, conn=Depends(tenant_tx)) -> dict:
             events.append({"at": i["removed_earliest"], "kind": "removed", **place, "earliest": i["removed_earliest"],
                            "latest": i["removed_latest"], "reported": i["reported_removed"], "reason": i["removal_reason"],
                            "by": by})
+
+    # Exceptions about this meter (W3): when each was detected and how it was closed. Each opens its record.
+    for x in conn.execute("""
+        SELECT e.id, e.type_code, e.severity, e.status, e.reason, e.first_detected_at, e.closed_at, e.closed_by_kind,
+               e.close_reason, u.display_name AS closed_by
+          FROM ops.exception e LEFT JOIN tenancy.app_user u ON u.id = e.closed_by_user_id
+         WHERE e.meter_id = %s""", (meter_id,)):
+        ex = {"exception_id": x["id"], "exception_type": x["type_code"], "severity": x["severity"]}
+        events.append({"at": x["first_detected_at"], "kind": "exception_detected", **ex, "reason": x["reason"],
+                       "by": {"name": None, "kind": "system", "recorded_at": x["first_detected_at"]}})
+        if x["closed_at"]:
+            events.append({"at": x["closed_at"], "kind": f"exception_{x['status']}", **ex, "reason": x["close_reason"],
+                           "by": {"name": x["closed_by"], "kind": x["closed_by_kind"], "recorded_at": x["closed_at"]}})
 
     for a in audit:   # recorded changes not already shown as one of the facts above
         if (a["entity_id"], a["action"], a["recorded_at"]) in used:
