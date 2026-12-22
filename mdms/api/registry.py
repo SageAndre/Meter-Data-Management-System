@@ -51,6 +51,11 @@ _METER_LIST = """
     SELECT m.id, c.meter_number, m.manufacturer_serial_as_printed AS serial, mm.model_code AS model,
            p.legal_name AS manufacturer, lower(c.valid_during) AS custody_since,
            u.uplink_at AS last_uplink_at, u.uplink_at_basis AS last_uplink_basis, u.rssi, u.snr::text AS snr, u.gateway_ref AS best_gateway,
+           u.gateway_count, coalesce(mc.communication_state, 'unknown') AS communication_state,
+           mc.reporting_profile_id, mc.reporting_profile_name, mc.reporting_profile_source, mc.reporting_profile_basis,
+           extract(epoch FROM mc.expected_interval)::bigint AS expected_seconds,
+           extract(epoch FROM mc.offline_after)::bigint AS offline_after_seconds,
+           mc.delayed_from, mc.offline_from,
            coalesce((SELECT jsonb_agg(jsonb_build_object('namespace', ns.code, 'value', di.identity_value) ORDER BY ns.code)
                        FROM registry.meter_communication_link l
                        JOIN registry.device_identity di ON di.communication_device_id = l.communication_device_id
@@ -63,22 +68,27 @@ _METER_LIST = """
       JOIN catalog.manufacturer mf ON mf.id = mm.manufacturer_id
       JOIN tenancy.party p ON p.id = mf.party_id
       LEFT JOIN client.meter_last_uplink u ON u.meter_id = m.id
+      LEFT JOIN client.meter_communication mc ON mc.meter_id = m.id
      WHERE c.valid_during @> now()
 """
 
 
 @router.get("/meters")
 def list_meters(conn=Depends(tenant_tx), q: str | None = Query(None, max_length=100),
+                state: str | None = Query(None, pattern="^(online|delayed|offline|unknown)$"),
                 limit: int = Query(100, ge=1, le=500), offset: int = Query(0, ge=0)) -> dict:
-    """Meters in this organization's custody now. q matches meter number, serial or a device identity."""
+    """Meters in this organization's custody now, with their communication state (W2). q matches meter number,
+    serial or a device identity; state filters by Online, Delayed, Offline or Unknown."""
     sql = _METER_LIST
     if q:
         sql += """ AND (c.meter_number ILIKE %(q)s OR m.manufacturer_serial_normalized ILIKE %(q)s
                    OR EXISTS (SELECT 1 FROM registry.meter_communication_link l
                                 JOIN registry.device_identity di ON di.communication_device_id = l.communication_device_id
                                WHERE l.meter_id = m.id AND l.superseded_by IS NULL AND di.identity_value ILIKE %(q)s))"""
+    if state:
+        sql += " AND coalesce(mc.communication_state, 'unknown') = %(state)s"
     sql += " ORDER BY c.meter_number, m.id LIMIT %(limit)s OFFSET %(offset)s"
-    params = {"q": f"%{q.strip()}%" if q else None, "limit": limit, "offset": offset}
+    params = {"q": f"%{q.strip()}%" if q else None, "state": state, "limit": limit, "offset": offset}
     return {"meters": conn.execute(sql, params).fetchall()}
 
 

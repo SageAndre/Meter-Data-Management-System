@@ -3,12 +3,13 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Link, useLocation, useMatch, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { api, call } from "../api/client";
-import type { ClientCategory, ClientDetail as Detail, ClientMeter, ClientRow, UsageValue } from "../api/types";
+import type { ClientCategory, ClientDetail as Detail, ClientMeter, ClientRow, CommState, UsageValue } from "../api/types";
 import { useSession } from "../auth/session";
+import { STATES, StateTag, TILE_TONE, profileRule } from "../components/CommState";
 import { Button, ErrorNotice, Field, Loading, Select } from "../components/ui";
 import { CloseDetail, SortHeader, SplitView, sortRows, useKeepQuery, useSort } from "../components/workspace";
 import { formatAgo, formatDate, formatDecimal, formatInstant } from "../format";
-import { t } from "../i18n";
+import { t, type MessageKey } from "../i18n";
 import { MeterProfile } from "./MeterProfile";
 
 export function Clients() {
@@ -50,7 +51,7 @@ function ClientList() {
   }
 
   const sorted = rows && sortRows(rows, sort, (c, k) => ({
-    name: c.name, category: c.category, meters: c.meters_installed, offline: c.meters_offline, alarms: c.meters_with_alarms,
+    name: c.name, category: c.category, meters: c.meters_installed, offline: c.meters_offline * 1000 + c.meters_delayed, alarms: c.meters_with_alarms,
   } as Record<string, string | number | null>)[k]);
 
   return (
@@ -78,7 +79,7 @@ function ClientList() {
             <SortHeader label={t("clients.name")} k="name" sort={sort} onSort={onSort} />
             <SortHeader label={t("clients.category")} k="category" sort={sort} onSort={onSort} className="wide-only" />
             <SortHeader label={t("clients.meters")} k="meters" sort={sort} onSort={onSort} />
-            <SortHeader label={t("clients.offline")} k="offline" sort={sort} onSort={onSort} />
+            <SortHeader label={t("clients.status")} k="offline" sort={sort} onSort={onSort} />
             <SortHeader label={t("clients.alarms")} k="alarms" sort={sort} onSort={onSort} className="wide-only" />
           </tr></thead>
           <tbody>{sorted.map((c) => (
@@ -86,7 +87,7 @@ function ClientList() {
               <td><Link to={keep(`/clients/${c.id}`)}>{c.name}</Link><div className="muted small">{c.customer_type}{c.reference && ` · ${c.reference}`}</div></td>
               <td className="wide-only">{c.category ?? <span className="muted">{t("common.none")}</span>}</td>
               <td>{c.meters_installed}</td>
-              <td>{c.meters_offline > 0 ? <span className="tag tag-danger">{c.meters_offline}</span> : <span className="muted">0</span>}</td>
+              <td><StateCounts c={c} /></td>
               <td className="wide-only">{c.meters_with_alarms > 0 ? <span className="tag tag-danger">{c.meters_with_alarms}</span> : <span className="muted">0</span>}</td>
             </tr>))}</tbody>
         </table>
@@ -111,7 +112,8 @@ function MeterRowGlance({ m, to }: { m: ClientMeter; to: string }) {
         <div className="muted small">{m.site_name} · {m.measurement_point_name}</div>
       </td>
       <td>
-        <span className={`tag ${m.online ? "tag-good" : "tag-danger"}`}>{m.online ? t("profile.state.online") : t("profile.state.offline")}</span>
+        <span title={m.communication.profile ? `${m.communication.profile.name}: ${profileRule(m.communication.profile)}` : t("state.noProfile")}>
+          <StateTag state={m.communication.state} /></span>
         <div className="muted small">{m.last_uplink_at ? t("profile.lastHeard", { ago: formatAgo(m.last_uplink_at) }) : t("profile.neverHeard")}</div>
         {m.active_alarms.map((a) => <span key={a} className="tag tag-danger">{a}</span>)}
         {m.last_uplink_not_decoded && <span className="tag tag-danger">{t("clients.notDecoded")}</span>}
@@ -131,6 +133,15 @@ function MeterRowGlance({ m, to }: { m: ClientMeter; to: string }) {
       </td>
     </tr>
   );
+}
+
+/** Non-zero counts per state, worst first, each with its word so colour is never the only signal. */
+function StateCounts({ c }: { c: ClientRow }) {
+  const counts: [CommState, number][] = [["offline", c.meters_offline], ["delayed", c.meters_delayed],
+    ["unknown", c.meters_unknown], ["online", c.meters_online]];
+  const shown = counts.filter(([, n]) => n > 0);
+  if (shown.length === 0) return <span className="muted">{t("common.none")}</span>;
+  return <span className="state-counts">{shown.map(([s, n]) => <span key={s} className="nowrap-inline"><StateTag state={s} /> {n}</span>)}</span>;
 }
 
 export function ClientDetail() {
@@ -164,7 +175,7 @@ export function ClientDetail() {
   if (error) return <><div className="pane-head"><span /><CloseDetail to="/clients" /></div><ErrorNotice error={error} /></>;
   if (!d) return <Loading />;
   const c = d.client;
-  const online = d.meters.filter((m) => m.online).length;
+  const count = (state: CommState) => d.meters.filter((m) => m.communication.state === state).length;
   return (
     <article aria-label={c.name}>
       <div className="pane-head">
@@ -177,8 +188,9 @@ export function ClientDetail() {
       </div>
       <div className="tiles">
         <div className="tile"><div className="tile-label">{t("clients.meters")}</div><div className="tile-value">{d.meters.length}</div></div>
-        <div className="tile tile-good"><div className="tile-label">{t("profile.state.online")}</div><div className="tile-value">{online}</div></div>
-        <div className="tile tile-bad"><div className="tile-label">{t("profile.state.offline")}</div><div className="tile-value">{d.meters.length - online}</div></div>
+        {STATES.map((s) => (
+          <div key={s} className={`tile tile-${TILE_TONE[s]}`}><div className="tile-label">{t(`state.${s}` as MessageKey)}</div><div className="tile-value">{count(s)}</div></div>
+        ))}
         <div className="tile"><div className="tile-label">{t("clients.sites")}</div><div className="tile-value">{d.sites.length}</div></div>
       </div>
 
@@ -190,7 +202,7 @@ export function ClientDetail() {
           <tbody>{d.meters.map((m) => <MeterRowGlance key={m.meter_id} m={m} to={keep(`/clients/${c.id}/meters/${m.meter_id}`)} />)}</tbody>
         </table>
       )}
-      <p className="muted small">{t("profile.onlineRule")}</p>
+      <p className="muted small">{t("state.explain")}</p>
 
       <h2>{t("clients.sites")}</h2>
       {d.sites.length === 0 ? <p className="muted">{t("clients.noSites")}</p> : (

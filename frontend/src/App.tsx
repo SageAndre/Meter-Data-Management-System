@@ -4,6 +4,7 @@ import { SessionProvider, useSession } from "./auth/session";
 import { Loading } from "./components/ui";
 import { ChooseOrganization } from "./screens/ChooseOrganization";
 import { Home } from "./screens/Home";
+import { ReportingProfiles } from "./screens/ReportingProfiles";
 import { IdentityProviders } from "./screens/IdentityProviders";
 import { Integrations } from "./screens/Integrations";
 import { MessageDetail } from "./screens/MessageDetail";
@@ -47,6 +48,7 @@ export function AppRoutes() {
         <Route path="search" element={<SearchPage />} />
         <Route path="users" element={<Users />} />
         <Route path="settings/sign-in" element={<IdentityProviders />} />
+        <Route path="settings/reporting" element={<ReportingProfiles />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>

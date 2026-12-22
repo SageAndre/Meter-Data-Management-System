@@ -3,12 +3,13 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { api, call } from "../api/client";
-import type { HistoryEvent, MeterDetail, MeterOverview, NetworkView, TimelineMessage } from "../api/types";
+import type { Communication, HistoryEvent, MeterDetail, MeterOverview, NetworkView, ReportingSettings, TimelineMessage } from "../api/types";
 import { useSession } from "../auth/session";
-import { Button, ErrorNotice, Loading } from "../components/ui";
+import { ProfileLine, StateEvidence, TILE_TONE, profileRule } from "../components/CommState";
+import { Button, ErrorNotice, Loading, Select } from "../components/ui";
 import { UsageChart } from "../components/UsageChart";
 import { CloseDetail } from "../components/workspace";
-import { dayKey, formatAgo, formatDate, formatDay, formatDecimal, formatInstant, formatTime } from "../format";
+import { dayKey, formatDate, formatDay, formatDecimal, formatInstant, formatTime } from "../format";
 import { t, type MessageKey } from "../i18n";
 
 const TABS = ["overview", "history", "messages", "network", "details"] as const;
@@ -32,7 +33,8 @@ export function MeterProfile({ back, backLabel }: { back: string; backLabel?: st
   const mid = meterId ?? id!;
   const [params, setParams] = useSearchParams();
   const tab = (TABS as readonly string[]).includes(params.get("tab") ?? "") ? (params.get("tab") as Tab) : "overview";
-  const { data, error } = useLoad(() => call<MeterOverview>(api.GET("/api/meters/{meter_id}/overview", { params: { path: { meter_id: mid } } })), [mid]);
+  const [version, setVersion] = useState(0);
+  const { data, error } = useLoad(() => call<MeterOverview>(api.GET("/api/meters/{meter_id}/overview", { params: { path: { meter_id: mid } } })), [mid, version]);
 
   function show(next: Tab) {
     const p = new URLSearchParams(params);
@@ -62,7 +64,7 @@ export function MeterProfile({ back, backLabel }: { back: string; backLabel?: st
         ))}
       </div>
       <div role="tabpanel" aria-label={t(`profile.tab.${tab}` as MessageKey)}>
-        {tab === "overview" && <OverviewTab o={data} />}
+        {tab === "overview" && <OverviewTab o={data} meterId={mid} onChanged={() => setVersion((v) => v + 1)} />}
         {tab === "history" && <HistoryTab meterId={mid} />}
         {tab === "messages" && <MessagesTab meterId={mid} />}
         {tab === "network" && <NetworkTab meterId={mid} />}
@@ -82,7 +84,42 @@ function Tile({ label, children, note, tone }: { label: string; children: ReactN
   );
 }
 
-function OverviewTab({ o }: { o: MeterOverview }) {
+/** Which reporting profile judged the state, and (with catalog.manage) a profile for this meter alone. */
+function ReportingProfile({ c, meterId, onChanged }: { c: Communication; meterId: string; onChanged: () => void }) {
+  const { can } = useSession();
+  const manage = can("catalog.manage");
+  const [settings, setSettings] = useState<ReportingSettings | null>(null);
+  const [error, setError] = useState<unknown>(null);
+  useEffect(() => {
+    if (manage) call<ReportingSettings>(api.GET("/api/reporting-profiles")).then(setSettings, setError);
+  }, [manage]);
+  const own = c.profile?.source === "meter" ? c.profile.id : "";
+
+  async function choose(value: string) {
+    setError(null);
+    try {
+      await call(api.PUT("/api/reporting-profiles/assignment", { body: { scope: "meter", target_id: meterId,
+        reporting_profile_id: value || null } }));
+      onChanged();
+    } catch (e) { setError(e); }
+  }
+
+  return (
+    <section className="reporting" aria-label={t("state.profile")}>
+      <h2>{t("state.profile")}</h2>
+      <p><ProfileLine c={c} /></p>
+      <p className="muted small">{t("state.explain")}</p>
+      {manage && settings && (
+        <Select label={t("state.change")} value={own} onChange={(e) => choose(e.target.value)}
+          options={[{ value: "", label: t("state.useInherited") },
+            ...settings.profiles.filter((p) => p.active || p.id === own).map((p) => ({ value: p.id, label: `${p.name} (${profileRule(p)})` }))]} />
+      )}
+      <ErrorNotice error={error} />
+    </section>
+  );
+}
+
+function OverviewTab({ o, meterId, onChanged }: { o: MeterOverview; meterId: string; onChanged: () => void }) {
   const { me } = useSession();
   const tz = me?.organization.time_zone;
   const c = o.communication;
@@ -90,12 +127,11 @@ function OverviewTab({ o }: { o: MeterOverview }) {
   return (
     <>
       <div className="tiles">
-        <Tile label={t("profile.status")} tone={!c ? "unknown" : c.online ? "good" : "bad"}
-          note={c ? <>{t("profile.lastHeard", { ago: formatAgo(c.last_received_at) })}<br />{formatInstant(c.last_received_at, tz)}</> : t("profile.neverHeard")}>
-          {!c ? t("profile.state.unknown") : c.online ? t("profile.state.online") : t("profile.state.offline")}
+        <Tile label={t("profile.status")} tone={TILE_TONE[c.state]} note={<StateEvidence c={c} tz={tz} />}>
+          {t(`state.${c.state}` as MessageKey)}
         </Tile>
-        <Tile label={t("profile.signal")} note={c?.gateway_ref ? t("profile.bestGateway", { gw: c.gateway_ref, n: c.gateway_count }) : undefined}>
-          {c && c.rssi !== null ? `${c.rssi} dBm · ${c.snr} dB` : t("common.noData")}
+        <Tile label={t("profile.signal")} note={c.gateway_ref ? t("profile.bestGateway", { gw: c.gateway_ref, n: c.gateway_count ?? 0 }) : undefined}>
+          {c.rssi != null ? `${c.rssi} dBm · ${c.snr} dB` : t("common.noData")}
         </Tile>
         {o.last_readings.map((r) => (
           <Tile key={r.register} label={t("profile.register", { register: r.register })}
@@ -109,7 +145,7 @@ function OverviewTab({ o }: { o: MeterOverview }) {
           </Tile>
         ))}
       </div>
-      <p className="muted small">{t("profile.onlineRule")}</p>
+      <ReportingProfile c={c} meterId={meterId} onChanged={onChanged} />
 
       <h2>{t("profile.alarms")}</h2>
       {o.alarms.length === 0 ? <p className="muted">{t("profile.noAlarms")}</p> : (

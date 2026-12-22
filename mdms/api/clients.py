@@ -13,6 +13,7 @@ import uuid
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 
+from mdms.api.communication import communication_of
 from mdms.api.deps import tenant_tx
 from mdms.client.usage import meter_summary_with_usage
 
@@ -79,7 +80,7 @@ def change_category(category_id: uuid.UUID, body: CategoryChange, conn=Depends(t
 @router.get("/clients")
 def list_clients(conn=Depends(tenant_tx), category: str | None = Query(None, description="category id, or 'none'"),
                  q: str | None = Query(None, max_length=100), status: str | None = Query(None, pattern="^(active|inactive)$")) -> dict:
-    """Clients with sites, installed meters and how many reported in the online window (D-41)."""
+    """Clients with sites, installed meters and how many are Online, Delayed, Offline or Unknown (W2)."""
     where, p = ["true"], {}
     if category == "none":
         where.append("c.category_id IS NULL")
@@ -96,7 +97,8 @@ def list_clients(conn=Depends(tenant_tx), category: str | None = Query(None, des
         where.append("o.status = %(status)s"); p["status"] = status
     rows = conn.execute(f"""
         SELECT o.customer_id AS id, o.name, o.customer_type, o.reference, o.status, c.category_id, k.name AS category,
-               o.sites, o.meters_installed, o.meters_online, o.meters_offline, o.meters_with_alarms
+               o.sites, o.meters_installed, o.meters_online, o.meters_delayed, o.meters_offline, o.meters_unknown,
+               o.meters_with_alarms
           FROM client.client_overview o
           JOIN client.customer c ON c.id = o.customer_id
           LEFT JOIN client.customer_category k ON k.id = c.category_id
@@ -125,6 +127,9 @@ def client_detail(client_id: uuid.UUID, conn=Depends(tenant_tx)) -> dict:
     for m in meters:
         m.update(latest.get(m["meter_id"], {"last_readings": [], "latest_measurements": []}))
         m["snr"] = None if m.get("snr") is None else str(m["snr"])
+        m["communication"] = communication_of(m)
+        for k in ("expected_interval", "offline_after"):
+            m.pop(k, None)
     return {"client": client, "sites": sites, "meters": meters}
 
 

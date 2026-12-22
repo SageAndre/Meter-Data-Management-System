@@ -21,13 +21,16 @@ const where = () => screen.getByRole("status", { name: "location" }).textContent
 beforeEach(() => { document.cookie = "mdms_csrf=tok123; path=/"; });
 
 const base = { serial: "S", model: "M-1", manufacturer: "Maker", custody_since: "2026-12-01T00:00:00Z", last_uplink_basis: "gateway_time",
-  snr: "5.5", best_gateway: "gw", identities: [] };
+  snr: "5.5", best_gateway: "gw", identities: [], gateway_count: 1, communication_state: "online", reporting_profile_id: "rp",
+  reporting_profile_name: "Daily", reporting_profile_source: "organization", reporting_profile_basis: "provisional_default",
+  expected_seconds: 86400, offline_after_seconds: 259200, delayed_from: null, offline_from: null };
 const meters = [
   { ...base, id: "m1", meter_number: "N-001", last_uplink_at: "2026-12-19T10:00:00Z", rssi: -110 },
   { ...base, id: "m2", meter_number: "N-002", last_uplink_at: "2026-12-20T10:00:00Z", rssi: -90 },
 ];
-const detail = (id: string, number: string) => ({ meter: { ...base, id, meter_number: number }, communication: null, installation: null,
-  alarms: [], last_readings: [], latest_measurements: [], daily_usage: [], online_rule: "D-41" });
+const detail = (id: string, number: string) => ({ meter: { ...base, id, meter_number: number }, communication: { state: "unknown", last_uplink_at: null,
+  last_uplink_basis: null, delayed_from: null, offline_from: null, profile: null }, installation: null,
+  alarms: [], last_readings: [], latest_measurements: [], daily_usage: [] });
 
 describe("list beside detail", () => {
   it("opens a meter beside the list and keeps search, sort and selection in the address", async () => {

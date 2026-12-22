@@ -103,7 +103,7 @@ def test_meter_profile_overview_history_timeline_and_network(client, world, deco
     mid = s["meter_id"]
     with _as(client, world.a.tokens["admin"]):
         o = client.get(f"/api/meters/{mid}/overview").json()
-        assert o["installation"]["client_id"] == str(s["customer"]) and o["communication"]["online"]
+        assert o["installation"]["client_id"] == str(s["customer"]) and o["communication"]["state"] == "online"
         assert o["communication"]["gateway_ref"] == "gw-test"
         assert len(o["daily_usage"]) == 14 and o["daily_usage"][-1]["partial_day"]
         assert o["last_readings"][0]["value"] == "2.1"

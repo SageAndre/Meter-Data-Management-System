@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Link, useLocation, useMatch, useNavigate, useSearchParams } from "react-router-dom";
 import { api, call } from "../api/client";
-import type { MeterModel, MeterRow, Namespace, RegisterOutcome } from "../api/types";
+import type { CommState, MeterModel, MeterRow, Namespace, RegisterOutcome } from "../api/types";
 import { useSession } from "../auth/session";
+import { STATES, StateTag, profileRule } from "../components/CommState";
 import { Button, ErrorNotice, Field, Loading, Notice, Select } from "../components/ui";
 import { CloseDetail, SortHeader, SplitView, sortRows, useKeepQuery, useSort } from "../components/workspace";
 import { formatInstant } from "../format";
@@ -17,6 +18,7 @@ function MeterList() {
   const tz = me?.organization.time_zone;
   const [params, setParams] = useSearchParams();
   const query = params.get("q") ?? "";
+  const state = (params.get("state") ?? "") as CommState | "";
   const [q, setQ] = useState(query);
   const [meters, setMeters] = useState<MeterRow[] | null>(null);
   const [error, setError] = useState<unknown>(null);
@@ -26,16 +28,22 @@ function MeterList() {
   const location = useLocation();
 
   const load = useCallback(() => {
-    call<{ meters: MeterRow[] }>(api.GET("/api/meters", { params: { query: { q: query || undefined } } }))
+    call<{ meters: MeterRow[] }>(api.GET("/api/meters", { params: { query: { q: query || undefined, state: state || undefined } } }))
       .then((r) => setMeters(r.meters), setError);
-  }, [query]);
+  }, [query, state]);
   // Reload when the query changes, and after a registration (the form passes { registered } in its navigation state).
   useEffect(load, [load, location.state]);
 
   const rows = meters && sortRows(meters, sort, (m, k) => ({
     number: m.meter_number, serial: m.serial, model: `${m.manufacturer} ${m.model}`,
-    last_uplink: m.last_uplink_at, rssi: m.rssi,
+    last_uplink: m.last_uplink_at, rssi: m.rssi, state: STATES.indexOf(m.communication_state),
   } as Record<string, string | number | null>)[k]);
+
+  function setState(next: string) {
+    const p = new URLSearchParams(params);
+    if (next) p.set("state", next); else p.delete("state");
+    setParams(p);
+  }
 
   function submit(e: FormEvent) {
     e.preventDefault();
@@ -50,6 +58,13 @@ function MeterList() {
         <h1>{t("meters.title")}</h1>
         {can("meter.register") && <Link className="btn btn-primary" to={keep("/meters/new")}>{t("meters.register.title")}</Link>}
       </div>
+      <div className="segmented" role="tablist" aria-label={t("state.filter")}>
+        <button type="button" role="tab" aria-selected={!state} className={!state ? "on" : ""} onClick={() => setState("")}>{t("state.all")}</button>
+        {STATES.map((s) => (
+          <button key={s} type="button" role="tab" aria-selected={state === s} className={state === s ? "on" : ""}
+            onClick={() => setState(s)}>{t(`state.${s}` as MessageKey)}</button>
+        ))}
+      </div>
       <form className="row" onSubmit={submit} role="search">
         <input aria-label={t("meters.search")} placeholder={t("meters.search")} value={q} onChange={(e) => setQ(e.target.value)}
           className="search" />
@@ -63,6 +78,7 @@ function MeterList() {
             <SortHeader label={t("meters.serial")} k="serial" sort={sort} onSort={onSort} className="wide-only" />
             <SortHeader label={t("meters.model")} k="model" sort={sort} onSort={onSort} className="wide-only" />
             <th>{t("meters.identities")}</th>
+            <SortHeader label={t("profile.status")} k="state" sort={sort} onSort={onSort} />
             <SortHeader label={t("meters.lastUplink")} k="last_uplink" sort={sort} onSort={onSort} />
             <SortHeader label={t("meters.signal")} k="rssi" sort={sort} onSort={onSort} className="wide-only" />
           </tr></thead>
@@ -73,6 +89,8 @@ function MeterList() {
                 <td className="mono wide-only">{m.serial}</td>
                 <td className="wide-only">{m.manufacturer} {m.model}</td>
                 <td>{m.identities.map((i) => <span key={i.namespace + i.value} className="tag mono" title={i.namespace}>{i.value}</span>)}</td>
+                <td className="nowrap" title={m.expected_seconds && m.offline_after_seconds ? `${m.reporting_profile_name}: ${profileRule({ expected_seconds: m.expected_seconds, offline_after_seconds: m.offline_after_seconds })}` : t("state.noProfile")}>
+                  <StateTag state={m.communication_state} /></td>
                 <td><span className="nowrap-inline">{formatInstant(m.last_uplink_at, tz)}</span>{m.last_uplink_basis && <span className="muted"> ({t(`meters.basis.${m.last_uplink_basis}` as MessageKey)})</span>}</td>
                 <td className="wide-only">{m.rssi !== null ? `${m.rssi} dBm / ${m.snr} dB` : t("common.none")}</td>
               </tr>
