@@ -95,6 +95,7 @@ This register is the authoritative record of product-owner decisions. Recommenda
 | D-78 | A5-P1: A new measurement point gets its `primary` meter position at once, so a meter can be installed straight away; further positions are added only for a point with more than one meter. | Product owner, 2026-12-22 ("yes to all" on the open proposals) |
 | D-79 | A7-P1: Bills and photos are accepted only as PDF, JPEG, PNG or WebP, recognised from their first bytes, up to 15 MB each; the same file is kept once per organization. | Product owner, 2026-12-22 ("yes to all" on the open proposals) |
 | D-80 | A7-P2: Documents are read only through the API after its tenant check: streamed from local storage, or by a presigned S3 link that lives 60 seconds. | Product owner, 2026-12-22 ("yes to all" on the open proposals) |
+| D-81 | Reconciliation covers three comparisons: the utility's supply meter against our bulk meter installed right after it (the bulk meter being the more accurate side); the utility's bill against a bill the MDMS works out for the same period, in volume and in money; and our bulk meter against the zone meters downstream. The bill comparison needs tariffs as data first. | Product owner, 2026-12-22 (explained in the thread; chose "Volumes and money") |
 
 ## Proposed (awaiting approval)
 
@@ -130,6 +131,7 @@ This register is the authoritative record of product-owner decisions. Recommenda
 | F-02 | Alarms, prepaid, commands, tariffs | Later phases |
 | F-03 | Native partitioning vs TimescaleDB | When measured ingestion volume is known |
 | F-04 | Multiple communication channels per meter in practice | When a real dual-radio meter appears |
+| F-05 | Reconciliation screens (A8) and the tariff and bill design that comparison 2 of D-81 needs. The database and calculation from client view step 6 stay as built. | When the product owner has real utility bills and the tariff sheet (deferred 2026-12-22) |
 | F-05 | Cross-tenant transmission correlation (two tenants' network servers hearing one device) | Only if a real deployment needs it |
 
 ## Rejected
