@@ -14,7 +14,7 @@ import datetime as dt
 import json
 import uuid
 from decimal import Decimal
-from typing import Literal
+from typing import Annotated, Literal
 
 import psycopg
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -92,11 +92,17 @@ def add_site(client_id: uuid.UUID, body: NewSite, conn=Depends(tenant_tx)) -> di
     return {"id": site["id"], "client_site_id": link["id"]}
 
 
+Latitude = Annotated[float, Field(ge=-90, le=90)]
+Longitude = Annotated[float, Field(ge=-180, le=180)]
+
+
 class SiteChange(BaseModel):
     name: str | None = Field(None, min_length=1, max_length=200)
     address: str | None = Field(None, max_length=300)
-    latitude: float | None = Field(None, ge=-90, le=90)
-    longitude: float | None = Field(None, ge=-180, le=180)
+    latitude: Latitude | None = None
+    longitude: Longitude | None = None
+    boundary: list[tuple[Latitude, Longitude]] | None = Field(
+        None, min_length=3, max_length=500, description="the site's corners in order, [latitude, longitude]; null removes it")
 
 
 @router.patch("/sites/{site_id}")
@@ -107,8 +113,13 @@ def change_site(site_id: uuid.UUID, body: SiteChange, conn=Depends(tenant_tx)) -
         raise HTTPException(status_code=422, detail="nothing_to_change")
     if "name" in changes and changes["name"] is None:
         raise HTTPException(status_code=422, detail="name_required")
+    if ("latitude" in changes) != ("longitude" in changes) or (changes.get("latitude") is None) != (changes.get("longitude") is None):
+        raise HTTPException(status_code=422, detail="latitude_and_longitude_together")
+    params = {**changes, "id": site_id}
+    if changes.get("boundary") is not None:
+        params["boundary"] = json.dumps(changes["boundary"])
     sets = ", ".join(f"{k} = %({k})s" for k in changes)
-    row = conn.execute(f"UPDATE client.site SET {sets} WHERE id = %(id)s RETURNING id", {**changes, "id": site_id}).fetchone()
+    row = conn.execute(f"UPDATE client.site SET {sets} WHERE id = %(id)s RETURNING id", params).fetchone()
     if not row:
         raise HTTPException(status_code=404, detail="not_found")
     _audit(conn, "site.change", "site", site_id, changes)
@@ -152,7 +163,7 @@ def site_layout(site_id: uuid.UUID, at: dt.datetime | None = Query(None, descrip
                 conn=Depends(tenant_tx)) -> dict:
     """A site's metering layout at a time: its points, positions with the meter there, and who feeds whom."""
     when = _at(at)
-    site = conn.execute("SELECT id, name, address, latitude::text, longitude::text, created_at FROM client.site WHERE id = %s",
+    site = conn.execute("SELECT id, name, address, latitude::text, longitude::text, boundary, created_at FROM client.site WHERE id = %s",
                         (site_id,)).fetchone()
     if not site:
         raise HTTPException(status_code=404, detail="not_found")
@@ -344,13 +355,17 @@ class Location(BaseModel):
     accuracy_m: Decimal | None = Field(None, ge=0, lt=1000000, description="radius in metres, when known")
 
 
-def _add_location(conn, installation_id, loc: Location, replaces=None, reason: str | None = None) -> dict:
+def check_capture(loc: Location) -> None:
     if loc.captured_at.tzinfo is None:
         raise HTTPException(status_code=422, detail="time_zone_required")
     if loc.captured_at > dt.datetime.now(dt.timezone.utc) + dt.timedelta(minutes=5):
         raise HTTPException(status_code=422, detail="captured_in_future")
     if loc.latitude == 0 and loc.longitude == 0:
         raise HTTPException(status_code=422, detail="location_is_zero")
+
+
+def _add_location(conn, installation_id, loc: Location, replaces=None, reason: str | None = None) -> dict:
+    check_capture(loc)
     row = _write(conn, """
         INSERT INTO client.installation_location (organization_id, installation_id, latitude, longitude, captured_at,
                captured_by, capture_method, accuracy_m, replaces_id, replace_reason, recorded_by)

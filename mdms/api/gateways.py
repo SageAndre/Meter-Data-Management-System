@@ -1,7 +1,7 @@
 """Gateway view (W5, OW-P9): what each gateway heard, from the receptions already stored with every message.
 
-A gateway is identified by its network-server reference (`ingest.gateway_reception.gateway_ref`). Names,
-locations and a gateway asset register come with the map and location work; nothing here invents them.
+A gateway is identified by its network-server reference (`ingest.gateway_reception.gateway_ref`). Its name and
+place are what the organization recorded (N4, `client.gateway_place`, append-only); nothing here invents them.
 Everything is read under the organization's row-level security, so a gateway shared by several
 organizations shows each one only its own receptions.
 """
@@ -11,8 +11,10 @@ from __future__ import annotations
 import uuid
 
 from fastapi import APIRouter, Depends, HTTPException, Query
+from pydantic import Field
 
 from mdms.api.deps import tenant_tx
+from mdms.api.layouts import LocationChange, _audit, _require, _write, check_capture
 
 router = APIRouter(prefix="/api", tags=["gateways"])
 
@@ -28,6 +30,11 @@ _RX = """
 """
 
 
+PLACE = """(SELECT jsonb_build_object('name', g.name, 'latitude', g.latitude::text, 'longitude', g.longitude::text,
+      'captured_at', g.captured_at, 'captured_by', g.captured_by, 'capture_method', g.capture_method, 'accuracy_m', g.accuracy_m::text)
+   FROM client.gateway_current_place g WHERE g.gateway_ref = {ref})"""
+
+
 @router.get("/gateways")
 def gateways(days: int = Query(30, ge=1, le=366), q: str | None = None, conn=Depends(tenant_tx)) -> dict:
     """Every gateway that heard this organization's messages in the period: meters heard, receptions,
@@ -38,9 +45,11 @@ def gateways(days: int = Query(30, ge=1, le=366), q: str | None = None, conn=Dep
         SELECT gateway_ref, count(*) AS receptions, count(DISTINCT meter_id) AS meters,
                count(*) FILTER (WHERE meter_id IS NULL) AS unresolved_receptions,
                max(received_at) AS last_received_at,
-               round(avg(rssi), 1)::text AS avg_rssi, round(avg(snr), 1)::text AS avg_snr
+               round(avg(rssi), 1)::text AS avg_rssi, round(avg(snr), 1)::text AS avg_snr,
+               {PLACE.format(ref="rx.gateway_ref")} AS place
           FROM rx
          WHERE %(q)s::text IS NULL OR gateway_ref ILIKE %(q)s
+            OR EXISTS (SELECT 1 FROM client.gateway_current_place n WHERE n.gateway_ref = rx.gateway_ref AND n.name ILIKE %(q)s)
          GROUP BY gateway_ref ORDER BY max(received_at) DESC, gateway_ref""", p).fetchall()
     return {"days": days, "gateways": rows}
 
@@ -63,7 +72,12 @@ def gateway(gateway_ref: str, days: int = Query(30, ge=1, le=366), conn=Depends(
           LEFT JOIN client.customer c ON c.id = ms.customer_id
          GROUP BY rx.meter_id, cu.meter_number, ms.customer_id, c.name
          ORDER BY rx.meter_id IS NULL, count(*) DESC, cu.meter_number""", p).fetchall()
-    if not meters:
+    places = conn.execute("""
+        SELECT g.id, g.name, g.latitude::text, g.longitude::text, g.captured_at, g.captured_by, g.capture_method,
+               g.accuracy_m::text, g.replace_reason, g.recorded_at,
+               NOT EXISTS (SELECT 1 FROM client.gateway_place n WHERE n.replaces_id = g.id) AS current
+          FROM client.gateway_place g WHERE g.gateway_ref = %(gw)s ORDER BY g.recorded_at DESC, g.id DESC""", p).fetchall()
+    if not meters and not places:
         raise HTTPException(status_code=404, detail="not_found")
     tz = conn.execute("SELECT default_time_zone AS tz FROM tenancy.organization WHERE id = tenancy.current_org()").fetchone()["tz"]
     daily = conn.execute(f"""
@@ -80,7 +94,36 @@ def gateway(gateway_ref: str, days: int = Query(30, ge=1, le=366), conn=Depends(
           LEFT JOIN registry.meter_custody cu ON cu.meter_id = rx.meter_id AND cu.valid_during @> now()
          ORDER BY rx.received_at DESC LIMIT 50""", p).fetchall()
     return {"gateway_ref": gateway_ref, "days": days, "meters": meters, "daily": daily, "recent": recent,
-            "receptions": sum(m["receptions"] for m in meters)}
+            "receptions": sum(m["receptions"] for m in meters),
+            "place": next((x for x in places if x["current"]), None), "earlier_places": [x for x in places if not x["current"]]}
+
+
+class GatewayPlace(LocationChange):
+    """Where a gateway is installed: its own record, never a meter's position."""
+    name: str | None = Field(None, max_length=200, description="the organization's own name for the gateway")
+
+
+@router.post("/gateways/{gateway_ref}/place", status_code=201)
+def set_gateway_place(gateway_ref: str, body: GatewayPlace, conn=Depends(tenant_tx)) -> dict:
+    """Record where a gateway is, or replace that with a reason. Earlier places are kept."""
+    _require(conn, "integration.manage")
+    check_capture(body)
+    cur = conn.execute("SELECT id FROM client.gateway_current_place WHERE gateway_ref = %s", (gateway_ref,)).fetchone()
+    # Only a gateway that heard this organization's messages: a mistyped reference would never match anything.
+    if not cur and not conn.execute("SELECT 1 FROM ingest.gateway_reception WHERE gateway_ref = %s LIMIT 1", (gateway_ref,)).fetchone():
+        raise HTTPException(status_code=404, detail="not_found")
+    reason = body.reason.strip() if body.reason else None
+    if cur and not reason:
+        raise HTTPException(status_code=422, detail="location_reason_required")
+    row = _write(conn, """
+        INSERT INTO client.gateway_place (organization_id, gateway_ref, name, latitude, longitude, captured_at, captured_by,
+               capture_method, accuracy_m, replaces_id, replace_reason, recorded_by)
+        VALUES (tenancy.current_org(), %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, tenancy.current_user_id()) RETURNING id""",
+                 (gateway_ref, (body.name or "").strip() or None, body.latitude, body.longitude, body.captured_at,
+                  body.captured_by.strip(), body.capture_method, body.accuracy_m, cur and cur["id"], reason if cur else None))
+    _audit(conn, "gateway.place", "gateway_place", row["id"],
+           {**body.model_dump(), "gateway_ref": gateway_ref, "replaces": cur and cur["id"]}, reason)
+    return {"id": row["id"], "replaces": cur and cur["id"]}
 
 
 def meter_reception_history(conn, meter_id: uuid.UUID, days: int) -> list[dict]:

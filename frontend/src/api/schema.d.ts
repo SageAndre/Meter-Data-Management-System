@@ -833,6 +833,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/gateways/{gateway_ref}/place": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Set Gateway Place
+         * @description Record where a gateway is, or replace that with a reason. Earlier places are kept.
+         */
+        post: operations["set_gateway_place_api_gateways__gateway_ref__place_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/health": {
         parameters: {
             query?: never;
@@ -1017,6 +1037,27 @@ export interface paths {
         put?: never;
         /** Set Integration Status */
         post: operations["set_integration_status_api_integrations__integration_id__status_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/map/infrastructure": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Map Infrastructure
+         * @description The other layers: gateways (heard in the last 30 days, or with a recorded place) and sites with their boundary.
+         *     Those without a place or boundary are listed too, so they can be completed.
+         */
+        get: operations["map_infrastructure_api_map_infrastructure_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1955,6 +1996,47 @@ export interface components {
             /** Value */
             value?: string | null;
         };
+        /**
+         * GatewayPlace
+         * @description Where a gateway is installed: its own record, never a meter's position.
+         */
+        GatewayPlace: {
+            /**
+             * Accuracy M
+             * @description radius in metres, when known
+             */
+            accuracy_m?: number | string | null;
+            /**
+             * Capture Method
+             * @description read from a device's position, or typed in
+             * @enum {string}
+             */
+            capture_method: "device" | "manual";
+            /**
+             * Captured At
+             * Format: date-time
+             */
+            captured_at: string;
+            /**
+             * Captured By
+             * @description the technician who captured it
+             */
+            captured_by: string;
+            /** Latitude */
+            latitude: number | string;
+            /** Longitude */
+            longitude: number | string;
+            /**
+             * Name
+             * @description the organization's own name for the gateway
+             */
+            name?: string | null;
+            /**
+             * Reason
+             * @description needed when a location is already recorded
+             */
+            reason?: string | null;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -2412,6 +2494,14 @@ export interface components {
         SiteChange: {
             /** Address */
             address?: string | null;
+            /**
+             * Boundary
+             * @description the site's corners in order, [latitude, longitude]; null removes it
+             */
+            boundary?: [
+                number,
+                number
+            ][] | null;
             /** Latitude */
             latitude?: number | null;
             /** Longitude */
@@ -4009,6 +4099,43 @@ export interface operations {
             };
         };
     };
+    set_gateway_place_api_gateways__gateway_ref__place_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                gateway_ref: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GatewayPlace"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     health_api_health_get: {
         parameters: {
             query?: never;
@@ -4405,6 +4532,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    map_infrastructure_api_map_infrastructure_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
         };

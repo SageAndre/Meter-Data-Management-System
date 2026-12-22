@@ -24,7 +24,8 @@ export function locationBody(d: LocationDraft) {
     capture_method: d.capture_method, accuracy_m: d.accuracy_m.trim() || undefined };
 }
 
-export function LocationFields({ value, onChange, required }: { value: LocationDraft; onChange: (d: LocationDraft) => void; required: boolean }) {
+export function LocationFields({ value, onChange, required, hint = t("location.hint") }: {
+  value: LocationDraft; onChange: (d: LocationDraft) => void; required: boolean; hint?: string }) {
   const { me } = useSession();
   const [state, setState] = useState<"idle" | "reading" | "refused">("idle");
   // Coordinates someone types over are typed coordinates, whatever the device said before.
@@ -44,7 +45,7 @@ export function LocationFields({ value, onChange, required }: { value: LocationD
 
   return (
     <>
-      <p className="muted small">{t("location.hint")}</p>
+      <p className="muted small">{hint}</p>
       <p><Button onClick={readDevice} disabled={state === "reading"}>{t(state === "reading" ? "location.reading" : "location.useDevice")}</Button></p>
       {state === "refused" && <Notice kind="warning">{t("location.refused")}</Notice>}
       <div className="field-row">

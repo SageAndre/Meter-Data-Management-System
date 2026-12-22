@@ -205,3 +205,11 @@ The message chain (raw message, decoding with byte-level evidence, readings) and
 - **Not colour alone.** Each state has a symbol, a ring marks open exceptions, and the list beside the map offers the same meters to keyboards and screen readers.
 - **Base map is a setting** (U-MAP): `MDMS_MAP_TILE_URL`, `MDMS_MAP_ATTRIBUTION` (required with your own provider), `MDMS_MAP_MAX_ZOOM`. `none` shows meters without streets. The browser fetches the tiles, so the provider learns which area is viewed and the site's address, never meters or customers.
 - Leaflet and supercluster load only when the map opens.
+
+## N4: gateways and site boundaries on the map (`0026`, `mdms/api/gateways.py`, `frontend/src/components/MapCards.tsx`)
+
+- **A gateway's place is its own record** (`client.gateway_place`), never a meter's position (D-83). It holds the organization's name for the gateway, coordinates and how they were captured. It is append-only: a change needs a reason and earlier places are kept. It needs `integration.manage`, and only a gateway that has heard the organization's messages can be placed, so a mistyped reference is refused.
+- **Private per organization.** Two organizations heard by one gateway each record their own name and place.
+- **A site's boundary** is its corners in order (`client.site.boundary`, 3 to 500). It is drawn by clicking on the map or by typing the corners. Changing it updates the site; every value set is in the audit trail.
+- **Layers.** Meters, gateways and site boundaries are switched separately; the choice is in the address (`/map?layers=meters,gateways`). Gateways are squares and boundaries are outlines, so neither looks like a meter. Gateways without a place and sites without a boundary are listed.
+- The outline is for orientation: nothing decides from it which site a meter belongs to.

@@ -1,11 +1,12 @@
 // Gateway view (W5, OW-P9): every gateway that heard this organization's messages, and for one gateway the
 // meters it hears, its daily receptions and signal, and its latest receptions linked to the messages.
-// A gateway is known by its network-server reference; names and locations come with the map work.
+// A gateway is known by its network-server reference, and by the name and place the organization records for it.
 import { useCallback, useEffect, useState } from "react";
 import { Link, useMatch, useParams, useSearchParams } from "react-router-dom";
 import { api, call } from "../api/client";
 import type { GatewayDetail, GatewayRow } from "../api/types";
 import { useSession } from "../auth/session";
+import { GatewayPlace } from "../components/GatewayPlace";
 import { DailyLine } from "../components/DailyLine";
 import { Button, ErrorNotice, Loading } from "../components/ui";
 import { CloseDetail, SortHeader, SplitView, sortRows, useKeepQuery, useSort } from "../components/workspace";
@@ -71,7 +72,8 @@ function GatewayList() {
           </tr></thead>
           <tbody>{sorted.map((g) => (
             <tr key={g.gateway_ref} className={g.gateway_ref === selected ? "selected" : undefined} aria-selected={g.gateway_ref === selected}>
-              <td className="mono"><Link to={keep(`/gateways/${encodeURIComponent(g.gateway_ref)}`)}>{g.gateway_ref}</Link></td>
+              <td className="mono"><Link to={keep(`/gateways/${encodeURIComponent(g.gateway_ref)}`)}>{g.gateway_ref}</Link>
+                {g.place?.name && <div className="muted">{g.place.name}</div>}</td>
               <td>{g.meters}{g.unresolved_receptions > 0 && <div className="muted">{t("gateways.unresolved")}: {g.unresolved_receptions}</div>}</td>
               <td>{g.receptions}</td>
               <td className="wide-only">{g.avg_rssi ?? "?"} dBm · {g.avg_snr ?? "?"} dB</td>
@@ -90,18 +92,20 @@ export function GatewayPane() {
   const [days, setDays] = usePeriod();
   const [g, setG] = useState<GatewayDetail | null>(null);
   const [error, setError] = useState<unknown>(null);
-  useEffect(() => {
-    setG(null); setError(null);
-    call<GatewayDetail>(api.GET("/api/gateways/{gateway_ref}", { params: { path: { gateway_ref: ref! }, query: { days } } })).then(setG, setError);
+  const load = useCallback(() => {
+    setError(null);
+    return call<GatewayDetail>(api.GET("/api/gateways/{gateway_ref}", { params: { path: { gateway_ref: ref! }, query: { days } } })).then(setG, setError);
   }, [ref, days]);
+  useEffect(() => { setG(null); load(); }, [load]);
 
   if (error) return <><div className="pane-head"><span /><CloseDetail to="/gateways" /></div><ErrorNotice error={error} /></>;
   if (!g) return <Loading />;
   const meters = g.meters.filter((m) => m.meter_id).length;
   return (
     <article aria-label={t("gateways.ref")}>
-      <div className="pane-head"><h1><span className="mono">{g.gateway_ref}</span></h1><CloseDetail to="/gateways" /></div>
+      <div className="pane-head"><div><h1><span className="mono">{g.gateway_ref}</span></h1>{g.place?.name && <p className="muted">{g.place.name}</p>}</div><CloseDetail to="/gateways" /></div>
       <p className="muted">{t("gateways.summary", { receptions: g.receptions, meters, days: g.days })}</p>
+      <GatewayPlace key={g.gateway_ref} gateway={g} onSaved={load} />
       <div className="row">
         {PERIODS.map((n) => <Button key={n} variant={n === days ? "primary" : "default"} onClick={() => setDays(n)}>{(n === 1 ? t("gateways.day1") : t("gateways.days", { n }))}</Button>)}
       </div>
