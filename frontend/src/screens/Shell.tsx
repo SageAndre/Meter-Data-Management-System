@@ -6,8 +6,9 @@ import { t, type MessageKey } from "../i18n";
 // Screens arrive step by step (plan §7); the ones not built yet are listed, not linked.
 const NAV: { to?: string; label: MessageKey; permission?: string }[] = [
   { to: "/", label: "nav.home" },
-  { label: "nav.meters" },
-  { label: "nav.messages" },
+  { to: "/meters", label: "nav.meters" },
+  { to: "/messages", label: "nav.messages" },
+  { to: "/integrations", label: "nav.integrations" },
   { label: "nav.decoders" },
   { label: "nav.clients" },
   { label: "nav.reconciliation" },

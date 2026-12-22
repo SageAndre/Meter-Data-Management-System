@@ -5,6 +5,11 @@ import { Loading } from "./components/ui";
 import { ChooseOrganization } from "./screens/ChooseOrganization";
 import { Home } from "./screens/Home";
 import { IdentityProviders } from "./screens/IdentityProviders";
+import { Integrations } from "./screens/Integrations";
+import { MessageDetail } from "./screens/MessageDetail";
+import { Messages } from "./screens/Messages";
+import { MeterDetail } from "./screens/MeterDetail";
+import { Meters } from "./screens/Meters";
 import { Shell } from "./screens/Shell";
 import { SignIn } from "./screens/SignIn";
 import { Users } from "./screens/Users";
@@ -24,6 +29,11 @@ export function AppRoutes() {
       <Route path="/choose-organization" element={<ChooseOrganization />} />
       <Route element={<RequireSession><Shell /></RequireSession>}>
         <Route index element={<Home />} />
+        <Route path="meters" element={<Meters />} />
+        <Route path="meters/:id" element={<MeterDetail />} />
+        <Route path="messages" element={<Messages />} />
+        <Route path="messages/:id" element={<MessageDetail />} />
+        <Route path="integrations" element={<Integrations />} />
         <Route path="users" element={<Users />} />
         <Route path="settings/sign-in" element={<IdentityProviders />} />
         <Route path="*" element={<Navigate to="/" replace />} />

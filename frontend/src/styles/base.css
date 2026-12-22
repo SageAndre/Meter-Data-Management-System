@@ -55,3 +55,27 @@ table.data th { font-size: var(--font-size-sm); color: var(--color-text-muted); 
 .muted { color: var(--color-text-muted); }
 .row { display: flex; gap: var(--space-3); align-items: center; flex-wrap: wrap; }
 .tag { display: inline-block; padding: 0 var(--space-2); border-radius: var(--radius-sm); background: var(--color-bg); border: 1px solid var(--color-border); font-size: var(--font-size-sm); margin-right: var(--space-1); }
+
+.search { font: inherit; padding: var(--space-2) var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-sm); min-width: 18rem; }
+form[role="search"] { margin-bottom: var(--space-4); }
+.linklike { background: none; border: 0; padding: 0; font: inherit; color: var(--color-primary); text-decoration: underline; cursor: pointer; }
+.form-card { margin-top: var(--space-6); max-width: 34rem; }
+.form-card h2 { margin-top: 0; }
+.filters { align-items: flex-end; }
+.filters .field { min-width: 12rem; }
+.hex-cell { max-width: 18rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+ul.plain { list-style: none; padding: 0; margin: 0; }
+ul.plain li { padding: var(--space-1) 0; }
+tr.row-on td { background: var(--color-warning-bg); }
+.bytes { display: flex; flex-wrap: wrap; gap: var(--space-1); background: var(--color-surface); border: 1px solid var(--color-border);
+  border-radius: var(--radius-md); padding: var(--space-3); }
+.byte { display: inline-flex; flex-direction: column; align-items: center; min-width: 2.2rem; padding: var(--space-1);
+  border-radius: var(--radius-sm); }
+.byte-offset { font-size: 0.65rem; color: var(--color-text-muted); }
+.byte-on { background: var(--color-warning-bg); outline: 1px solid var(--color-warning); }
+.evidence-manufacturer_documented, .evidence-experimentally_verified { background: var(--color-success-bg); color: var(--color-success); }
+.evidence-inferred { background: var(--color-warning-bg); color: var(--color-warning); }
+.evidence-unverified { background: var(--color-danger-bg); color: var(--color-danger); }
+pre.envelope { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md);
+  padding: var(--space-3); overflow: auto; max-height: 28rem; }
+details { margin-top: var(--space-6); }
