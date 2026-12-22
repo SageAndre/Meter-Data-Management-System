@@ -49,3 +49,21 @@ Where the API build refines the plan (`api-and-admin-ui-plan-v0.1.md`). Step num
 6. **Screens (U2):** Meters (search, register with DevEUI for LoRaWAN models), meter detail (readings with time basis and quality, devices, registers, custody, link to its messages), Integrations (list, add, open one to see and manage registrations, find a meter and register its device ID), Messages (filters, older pages) and message detail: payload bytes with offsets, decoded fields with byte ranges, raw bytes, values and evidence level (manufacturer documented, inferred, verified by experiment, unverified, colour-coded per D-44), and hovering a field highlights its bytes.
 7. **Tests:** `tests/api/test_registry.py` (registration outcomes, tenant invisibility, permissions, secrets refused, registrations lifecycle, foreign devices refused, the message evidence chain and pagination) and `frontend/src/test/registry.test.tsx`. Also walked through in a real browser against a database with decoded messages.
 8. **Not in this step:** a network-server push endpoint (it needs per-integration credentials behind `secret_ref`); messages still arrive through the intake adapters. Planned with the integration settings when the first deployment's network server is confirmed (D-52).
+
+## W1: workspace layout and unified search (`mdms/api/search.py`, `frontend/src/components/workspace.tsx`, `frontend/src/screens/Search.tsx`)
+
+First step of the operational workspace plan (OW-P2, OW-P3), started on the product owner's go-ahead (2026-12-22).
+
+1. **Style.** The design tokens now carry the existing system's card palette: pale slate page, white rounded cards, dark headings, `#0369A1` primary. Its blue (`#2589CE`, active item `#85D3FF`) is kept for the main navigation only. There is one style; no supplier or customer branding is built in. Components did not change; only tokens and a few shared classes did.
+2. **List beside detail.** Meters, messages and integrations open the selected record in a pane beside the list (`SplitView`). The list stays mounted, so opening a record never reloads or reorders it. Filters, search text, sort order (`?sort=key` or `?sort=-key`) and the selected record live in the address, so back, refresh and shared links return to the same view. Links to a record keep the list's query string. Registering a meter (`/meters/new`) and adding an integration (`/integrations/new`) also open in the detail pane. With a record open, the list hides its less important columns (`wide-only`). Very long identifiers are cut with an ellipsis, and the pane scrolls sideways if it must.
+3. **Unified search.** `GET /api/search?q=` (2 to 100 characters) returns typed results:
+   - meters, by meter number or normalized serial
+   - device identities in any namespace; hex input is matched with or without separators and in either case
+   - clients, by name or reference
+   - sites, by name or address
+   - network-server registrations, by external reference
+
+   Each result carries `type`, `label`, `detail`, `matched_on`, and where it opens (`meter_id`, `integration_id`). A query matching several types returns all of them; nothing is guessed. Up to 10 results per type. Row-level security keeps results inside the organization, and the user's own `%` and `_` are matched literally.
+4. **Search box.** It sits in the top bar. Results appear grouped by type as you type (after 250 ms), and Enter opens the full results page (`/search?q=`). Clients and sites are listed without a link until their screens arrive (A5). A device ID not linked to a meter now says so.
+5. **Not in W1.** Communication states (W2) and exceptions (W3), which need the open questions OW-Q1 and OW-Q2. Older-message pages loaded with "Older" are not restored after a full page refresh; the list starts again at the newest message with the same filters.
+6. **Tests.** `tests/api/test_search.py`: each type found by its identifier, separators and case in DevEUIs, literal wildcards, short queries refused, no cross-organization results. `frontend/src/test/workspace.test.tsx`: the list keeps search, sort and selection when a record opens and closes; registrations open beside integrations; search results are grouped and open meters; Enter opens the results page. Also walked through in a real browser.

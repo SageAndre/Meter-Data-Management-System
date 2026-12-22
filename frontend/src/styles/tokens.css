@@ -1,22 +1,31 @@
 /* Design tokens (D-55). Every colour, size and radius in the UI comes from here, so a customer's branding
-   later means changing these values, not the components. Neutral, professional defaults. */
+   later means changing these values, not the components.  */
 :root {
-  /* colour */
-  --color-bg: #f6f7f9;
+  /* colour: taken from the organization's existing system (look-and-feel guide, 2026-12-22): its card style
+     everywhere, with its blue kept for the main navigation so the product feels familiar (OW-P2). */
+  --color-bg: #f1f5f9;
   --color-surface: #ffffff;
-  --color-border: #d9dde3;
-  --color-text: #1c232b;
-  --color-text-muted: #5b6672;
-  --color-primary: #1f5f99;
-  --color-primary-hover: #194e7e;
+  --color-surface-muted: #f8fafc;
+  --color-border: #e2e8f0;
+  --color-text: #0f172a;
+  --color-text-muted: #64748b;
+  --color-primary: #0369a1;
+  --color-primary-hover: #075985;
   --color-primary-text: #ffffff;
-  --color-danger: #a8322d;
-  --color-danger-bg: #fbeceb;
-  --color-warning: #8a5a00;
-  --color-warning-bg: #fdf3e1;
-  --color-success: #23703f;
-  --color-success-bg: #e8f5ec;
-  --color-focus: #3b82c4;
+  --color-primary-soft: #e0f2fe;
+  --color-selected: #e0f2fe;
+  --color-nav: #2589ce;
+  --color-nav-strong: #1f78b6;
+  --color-nav-text: #ffffff;
+  --color-nav-active: #85d3ff;
+  --color-nav-active-text: #0f172a;
+  --color-danger: #dc2626;
+  --color-danger-bg: #fef2f2;
+  --color-warning: #b45309;
+  --color-warning-bg: #fffbeb;
+  --color-success: #047857;
+  --color-success-bg: #ecfdf5;
+  --color-focus: #0369a1;
 
   /* type */
   --font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -35,8 +44,9 @@
   --space-4: 1rem;
   --space-6: 1.5rem;
   --space-8: 2rem;
-  --radius-sm: 4px;
-  --radius-md: 6px;
-  --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.06);
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-pill: 999px;
+  --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
   --nav-width: 14rem;
 }

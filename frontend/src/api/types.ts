@@ -74,3 +74,13 @@ export interface MessageDetail {
     events: { output_ref: string; event_type: string; state: string; occurred_at: string; occurred_at_basis: string; superseded: boolean }[];
   };
 }
+
+export type SearchResult = {
+  type: "meter" | "device_identity" | "client" | "site" | "registration";
+  id: string;
+  label: string;
+  detail: string | null;
+  matched_on: string[];
+  meter_id: string | null;
+  integration_id: string | null;
+};

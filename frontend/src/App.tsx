@@ -9,7 +9,8 @@ import { Integrations } from "./screens/Integrations";
 import { MessageDetail } from "./screens/MessageDetail";
 import { Messages } from "./screens/Messages";
 import { MeterDetail } from "./screens/MeterDetail";
-import { Meters } from "./screens/Meters";
+import { Meters, RegisterMeter } from "./screens/Meters";
+import { SearchPage } from "./screens/Search";
 import { Shell } from "./screens/Shell";
 import { SignIn } from "./screens/SignIn";
 import { Users } from "./screens/Users";
@@ -29,11 +30,15 @@ export function AppRoutes() {
       <Route path="/choose-organization" element={<ChooseOrganization />} />
       <Route element={<RequireSession><Shell /></RequireSession>}>
         <Route index element={<Home />} />
-        <Route path="meters" element={<Meters />} />
-        <Route path="meters/:id" element={<MeterDetail />} />
-        <Route path="messages" element={<Messages />} />
-        <Route path="messages/:id" element={<MessageDetail />} />
-        <Route path="integrations" element={<Integrations />} />
+        <Route path="meters" element={<Meters />}>
+          <Route path="new" element={<RegisterMeter />} />
+          <Route path=":id" element={<MeterDetail />} />
+        </Route>
+        <Route path="messages" element={<Messages />}>
+          <Route path=":id" element={<MessageDetail />} />
+        </Route>
+        <Route path="integrations/*" element={<Integrations />} />
+        <Route path="search" element={<SearchPage />} />
         <Route path="users" element={<Users />} />
         <Route path="settings/sign-in" element={<IdentityProviders />} />
         <Route path="*" element={<Navigate to="/" replace />} />

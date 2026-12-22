@@ -1,57 +1,92 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation, useMatch, useNavigate, useSearchParams } from "react-router-dom";
 import { api, call } from "../api/client";
 import type { MeterModel, MeterRow, Namespace, RegisterOutcome } from "../api/types";
 import { useSession } from "../auth/session";
-import { Button, ErrorNotice, Field, Loading, Notice, Page, Select } from "../components/ui";
+import { Button, ErrorNotice, Field, Loading, Notice, Select } from "../components/ui";
+import { CloseDetail, SortHeader, SplitView, sortRows, useKeepQuery, useSort } from "../components/workspace";
 import { formatInstant } from "../format";
 import { t, type MessageKey } from "../i18n";
 
 export function Meters() {
+  return <SplitView list={<MeterList />} />;
+}
+
+function MeterList() {
   const { me, can } = useSession();
   const tz = me?.organization.time_zone;
-  const [q, setQ] = useState("");
+  const [params, setParams] = useSearchParams();
+  const query = params.get("q") ?? "";
+  const [q, setQ] = useState(query);
   const [meters, setMeters] = useState<MeterRow[] | null>(null);
   const [error, setError] = useState<unknown>(null);
+  const [sort, onSort] = useSort("number");
+  const keep = useKeepQuery();
+  const selected = useMatch("/meters/:id")?.params.id;
+  const location = useLocation();
 
-  const load = useCallback((query: string) => {
+  const load = useCallback(() => {
     call<{ meters: MeterRow[] }>(api.GET("/api/meters", { params: { query: { q: query || undefined } } }))
       .then((r) => setMeters(r.meters), setError);
-  }, []);
-  useEffect(() => load(""), [load]);
+  }, [query]);
+  // Reload when the query changes, and after a registration (the form passes { registered } in its navigation state).
+  useEffect(load, [load, location.state]);
+
+  const rows = meters && sortRows(meters, sort, (m, k) => ({
+    number: m.meter_number, serial: m.serial, model: `${m.manufacturer} ${m.model}`,
+    last_uplink: m.last_uplink_at, rssi: m.rssi,
+  } as Record<string, string | number | null>)[k]);
+
+  function submit(e: FormEvent) {
+    e.preventDefault();
+    const next = new URLSearchParams(params);
+    if (q.trim()) next.set("q", q.trim()); else next.delete("q");
+    setParams(next);
+  }
 
   return (
-    <Page title={t("meters.title")}>
-      <form className="row" onSubmit={(e) => { e.preventDefault(); load(q); }} role="search">
+    <>
+      <div className="pane-head">
+        <h1>{t("meters.title")}</h1>
+        {can("meter.register") && <Link className="btn btn-primary" to={keep("/meters/new")}>{t("meters.register.title")}</Link>}
+      </div>
+      <form className="row" onSubmit={submit} role="search">
         <input aria-label={t("meters.search")} placeholder={t("meters.search")} value={q} onChange={(e) => setQ(e.target.value)}
           className="search" />
         <Button type="submit">{t("common.search")}</Button>
       </form>
       <ErrorNotice error={error} />
-      {!meters ? (!error && <Loading />) : meters.length === 0 ? <p className="muted">{t("meters.none")}</p> : (
+      {!rows ? (!error && <Loading />) : rows.length === 0 ? <p className="muted">{t("meters.none")}</p> : (
         <table className="data">
-          <thead><tr><th>{t("meters.number")}</th><th>{t("meters.serial")}</th><th>{t("meters.model")}</th>
-            <th>{t("meters.identities")}</th><th>{t("meters.lastUplink")}</th><th>{t("meters.signal")}</th></tr></thead>
+          <thead><tr>
+            <SortHeader label={t("meters.number")} k="number" sort={sort} onSort={onSort} />
+            <SortHeader label={t("meters.serial")} k="serial" sort={sort} onSort={onSort} className="wide-only" />
+            <SortHeader label={t("meters.model")} k="model" sort={sort} onSort={onSort} className="wide-only" />
+            <th>{t("meters.identities")}</th>
+            <SortHeader label={t("meters.lastUplink")} k="last_uplink" sort={sort} onSort={onSort} />
+            <SortHeader label={t("meters.signal")} k="rssi" sort={sort} onSort={onSort} className="wide-only" />
+          </tr></thead>
           <tbody>
-            {meters.map((m) => (
-              <tr key={m.id}>
-                <td><Link to={`/meters/${m.id}`}>{m.meter_number}</Link></td>
-                <td className="mono">{m.serial}</td>
-                <td>{m.manufacturer} {m.model}</td>
+            {rows.map((m) => (
+              <tr key={m.id} className={m.id === selected ? "selected" : undefined} aria-selected={m.id === selected}>
+                <td className="nowrap"><Link to={keep(`/meters/${m.id}`)}>{m.meter_number}</Link></td>
+                <td className="mono wide-only">{m.serial}</td>
+                <td className="wide-only">{m.manufacturer} {m.model}</td>
                 <td>{m.identities.map((i) => <span key={i.namespace + i.value} className="tag mono" title={i.namespace}>{i.value}</span>)}</td>
-                <td>{formatInstant(m.last_uplink_at, tz)}{m.last_uplink_basis && <span className="muted"> ({t(`meters.basis.${m.last_uplink_basis}` as MessageKey)})</span>}</td>
-                <td>{m.rssi !== null ? `${m.rssi} dBm / ${m.snr} dB` : t("common.none")}</td>
+                <td><span className="nowrap-inline">{formatInstant(m.last_uplink_at, tz)}</span>{m.last_uplink_basis && <span className="muted"> ({t(`meters.basis.${m.last_uplink_basis}` as MessageKey)})</span>}</td>
+                <td className="wide-only">{m.rssi !== null ? `${m.rssi} dBm / ${m.snr} dB` : t("common.none")}</td>
               </tr>
             ))}
           </tbody>
         </table>
       )}
-      {can("meter.register") && <RegisterMeter onDone={() => load(q)} />}
-    </Page>
+    </>
   );
 }
 
-function RegisterMeter({ onDone }: { onDone: () => void }) {
+export function RegisterMeter() {
+  const navigate = useNavigate();
+  const keep = useKeepQuery();
   const [models, setModels] = useState<MeterModel[]>([]);
   const [namespaces, setNamespaces] = useState<Namespace[]>([]);
   const [form, setForm] = useState({ model_id: "", serial: "", meter_number: "", custody_from: "", ident: "" });
@@ -79,15 +114,18 @@ function RegisterMeter({ onDone }: { onDone: () => void }) {
         identities: ns && form.ident ? [{ namespace: ns.code, value: form.ident }] : [],
       } }));
       setResult({ ...r, number: form.meter_number });
-      if (r.outcome === "registered") { setForm({ ...form, serial: "", meter_number: "", ident: "" }); onDone(); }
+      if (r.outcome === "registered") {
+        setForm({ ...form, serial: "", meter_number: "", ident: "" });
+        navigate(keep("/meters/new"), { replace: true, state: { registered: r.meter_id } });
+      }
     } catch (err) {
       setError(err);
     }
   }
 
   return (
-    <form onSubmit={submit} className="card form-card" aria-label={t("meters.register.title")}>
-      <h2>{t("meters.register.title")}</h2>
+    <form onSubmit={submit} aria-label={t("meters.register.title")}>
+      <div className="pane-head"><h2>{t("meters.register.title")}</h2><CloseDetail to="/meters" /></div>
       <p className="muted">{t("meters.register.hint")}</p>
       <ErrorNotice error={error} />
       {result && (result.outcome === "registered"

@@ -1,26 +1,81 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { api, call } from "../api/client";
+import { Link, Route, Routes, useMatch, useNavigate, useParams } from "react-router-dom";
+import { ApiError, api, call } from "../api/client";
 import type { Integration, MeterDetail, MeterRow, Registration } from "../api/types";
 import { useSession } from "../auth/session";
-import { Button, ErrorNotice, Field, Loading, Page, Select } from "../components/ui";
+import { Button, ErrorNotice, Field, Loading, Select } from "../components/ui";
+import { CloseDetail, SortHeader, sortRows, useKeepQuery, useSort } from "../components/workspace";
 import { formatDate, formatInstant } from "../format";
 import { t, type MessageKey } from "../i18n";
 
 const TYPES = ["chirpstack_v4", "chirpstack_v3", "mqtt_generic", "http_webhook", "file_import", "manual"];
 
-export function Integrations() {
-  const { me, can } = useSession();
-  const tz = me?.organization.time_zone;
-  const manage = can("integration.manage");
-  const [rows, setRows] = useState<Integration[] | null>(null);
-  const [open, setOpen] = useState<string | null>(null);
-  const [error, setError] = useState<unknown>(null);
-  const [form, setForm] = useState({ name: "", integration_type: "chirpstack_v4", config: "{}", delay: "120" });
+type Ctx = { rows: Integration[] | null; reload: () => void };
 
+export function Integrations() {
+  const [rows, setRows] = useState<Integration[] | null>(null);
+  const [error, setError] = useState<unknown>(null);
   const load = useCallback(() => {
     call<{ integrations: Integration[] }>(api.GET("/api/integrations")).then((r) => setRows(r.integrations), setError);
   }, []);
   useEffect(load, [load]);
+  const ctx: Ctx = { rows, reload: load };
+  return (
+    <div className={`split${useMatch("/integrations/*")?.params["*"] ? " has-detail" : ""}`}>
+      <div className="pane"><IntegrationList rows={rows} error={error} /></div>
+      <Routes>
+        <Route path="new" element={<div className="pane" role="region" aria-label={t("workspace.detail")}><AddIntegration onDone={load} /></div>} />
+        <Route path=":id" element={<div className="pane" role="region" aria-label={t("workspace.detail")}><IntegrationDetail ctx={ctx} /></div>} />
+      </Routes>
+    </div>
+  );
+}
+
+function IntegrationList({ rows, error }: { rows: Integration[] | null; error: unknown }) {
+  const { me, can } = useSession();
+  const tz = me?.organization.time_zone;
+  const keep = useKeepQuery();
+  const [sort, onSort] = useSort("name");
+  const selected = useMatch("/integrations/:id")?.params.id;
+  const sorted = rows && sortRows(rows, sort, (i, k) => ({
+    name: i.name, type: i.integration_type, status: i.status, devices: i.open_registrations, last: i.last_delivery_at,
+  } as Record<string, string | number | null>)[k]);
+  return (
+    <>
+      <div className="pane-head">
+        <h1>{t("integrations.title")}</h1>
+        {can("integration.manage") && <Link className="btn btn-primary" to={keep("/integrations/new")}>{t("integrations.add.title")}</Link>}
+      </div>
+      <p className="muted wide-only">{t("integrations.intro")}</p>
+      <ErrorNotice error={error} />
+      {!sorted ? (!error && <Loading />) : (
+        <table className="data">
+          <thead><tr>
+            <SortHeader label={t("integrations.name")} k="name" sort={sort} onSort={onSort} />
+            <SortHeader label={t("integrations.type")} k="type" sort={sort} onSort={onSort} className="wide-only" />
+            <SortHeader label={t("integrations.status")} k="status" sort={sort} onSort={onSort} />
+            <SortHeader label={t("integrations.devices")} k="devices" sort={sort} onSort={onSort} />
+            <SortHeader label={t("integrations.lastDelivery")} k="last" sort={sort} onSort={onSort} className="wide-only" />
+          </tr></thead>
+          <tbody>{sorted.map((i) => (
+            <tr key={i.id} className={i.id === selected ? "selected" : undefined} aria-selected={i.id === selected}>
+              <td><Link to={keep(`/integrations/${i.id}`)}>{i.name}</Link></td>
+              <td className="mono wide-only">{i.integration_type}</td>
+              <td>{t(`integrations.status.${i.status}` as MessageKey)}</td>
+              <td>{i.open_registrations}</td>
+              <td className="wide-only">{formatInstant(i.last_delivery_at, tz)}</td>
+            </tr>))}</tbody>
+        </table>
+      )}
+    </>
+  );
+}
+
+function AddIntegration({ onDone }: { onDone: () => void }) {
+  const navigate = useNavigate();
+  const keep = useKeepQuery();
+  const [error, setError] = useState<unknown>(null);
+  const [form, setForm] = useState({ name: "", integration_type: "chirpstack_v4", config: "{}", delay: "120" });
 
   async function add(e: FormEvent) {
     e.preventDefault();
@@ -28,45 +83,34 @@ export function Integrations() {
     let config: Record<string, unknown>;
     try { config = JSON.parse(form.config || "{}"); } catch { setError(new Error("config")); return; }
     try {
-      await call(api.POST("/api/integrations", { body: { name: form.name, integration_type: form.integration_type, config,
+      const r = await call<{ id: string }>(api.POST("/api/integrations", { body: { name: form.name, integration_type: form.integration_type, config,
         max_delivery_delay_seconds: Math.round(Number(form.delay) * 60) } }));
-      setForm({ ...form, name: "" });
-      load();
+      onDone();
+      navigate(keep(`/integrations/${r.id}`));
     } catch (err) { setError(err); }
   }
 
   return (
-    <Page title={t("integrations.title")}>
-      <p className="muted">{t("integrations.intro")}</p>
+    <form onSubmit={add} aria-label={t("integrations.add.title")}>
+      <div className="pane-head"><h2>{t("integrations.add.title")}</h2><CloseDetail to="/integrations" /></div>
       <ErrorNotice error={error} />
-      {!rows ? (!error && <Loading />) : (
-        <table className="data">
-          <thead><tr><th>{t("integrations.name")}</th><th>{t("integrations.type")}</th><th>{t("integrations.status")}</th>
-            <th>{t("integrations.devices")}</th><th>{t("integrations.lastDelivery")}</th></tr></thead>
-          <tbody>{rows.map((i) => (
-            <tr key={i.id}>
-              <td><button type="button" className="linklike" onClick={() => setOpen(open === i.id ? null : i.id)} aria-expanded={open === i.id}>{i.name}</button></td>
-              <td className="mono">{i.integration_type}</td>
-              <td>{t(`integrations.status.${i.status}` as MessageKey)}</td>
-              <td>{i.open_registrations}</td>
-              <td>{formatInstant(i.last_delivery_at, tz)}</td>
-            </tr>))}</tbody>
-        </table>
-      )}
-      {open && rows && <Registrations integration={rows.find((r) => r.id === open)!} manage={manage} onChange={load} />}
-      {manage && (
-        <form onSubmit={add} className="card form-card" aria-label={t("integrations.add.title")}>
-          <h2>{t("integrations.add.title")}</h2>
-          <Field label={t("integrations.name")} required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
-          <Select label={t("integrations.type")} value={form.integration_type} onChange={(e) => setForm({ ...form, integration_type: e.target.value })}
-            options={TYPES.map((x) => ({ value: x, label: x }))} />
-          <Field label={t("integrations.add.config")} className="mono" value={form.config} onChange={(e) => setForm({ ...form, config: e.target.value })} />
-          <Field label={t("integrations.add.delay")} type="number" min={0} max={10080} value={form.delay} onChange={(e) => setForm({ ...form, delay: e.target.value })} />
-          <Button type="submit" variant="primary">{t("integrations.add.submit")}</Button>
-        </form>
-      )}
-    </Page>
+      <Field label={t("integrations.name")} required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+      <Select label={t("integrations.type")} value={form.integration_type} onChange={(e) => setForm({ ...form, integration_type: e.target.value })}
+        options={TYPES.map((x) => ({ value: x, label: x }))} />
+      <Field label={t("integrations.add.config")} className="mono" value={form.config} onChange={(e) => setForm({ ...form, config: e.target.value })} />
+      <Field label={t("integrations.add.delay")} type="number" min={0} max={10080} value={form.delay} onChange={(e) => setForm({ ...form, delay: e.target.value })} />
+      <Button type="submit" variant="primary">{t("integrations.add.submit")}</Button>
+    </form>
   );
+}
+
+function IntegrationDetail({ ctx }: { ctx: Ctx }) {
+  const { id } = useParams();
+  const { can } = useSession();
+  if (!ctx.rows) return <Loading />;
+  const integration = ctx.rows.find((r) => r.id === id);
+  if (!integration) return <><div className="pane-head"><span /><CloseDetail to="/integrations" /></div><ErrorNotice error={new ApiError(404, "not_found")} /></>;
+  return <Registrations key={integration.id} integration={integration} manage={can("integration.manage")} onChange={ctx.reload} />;
 }
 
 function Registrations({ integration, manage, onChange }: { integration: Integration; manage: boolean; onChange: () => void }) {
@@ -122,8 +166,10 @@ function Registrations({ integration, manage, onChange }: { integration: Integra
   }
 
   return (
-    <section className="card" style={{ marginTop: "var(--space-6)" }} aria-label={t("integrations.registrations")}>
-      <h2>{integration.name}: {t("integrations.registrations")}</h2>
+    <section aria-label={t("integrations.registrations")}>
+      <div className="pane-head"><h1>{integration.name}</h1><CloseDetail to="/integrations" /></div>
+      <p className="muted"><span className="mono">{integration.integration_type}</span> · {t(`integrations.status.${integration.status}` as MessageKey)}</p>
+      <h2>{t("integrations.registrations")}</h2>
       <ErrorNotice error={error} />
       {!rows ? <Loading /> : (
         <table className="data">

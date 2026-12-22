@@ -2,6 +2,7 @@ import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useSession } from "../auth/session";
 import { Button } from "../components/ui";
 import { t, type MessageKey } from "../i18n";
+import { GlobalSearch } from "./Search";
 
 // Screens arrive step by step (plan §7); the ones not built yet are listed, not linked.
 const NAV: { to?: string; label: MessageKey; permission?: string }[] = [
@@ -34,13 +35,14 @@ export function Shell() {
       </nav>
       <main>
         <div className="topbar">
-          <span>{t("shell.signedInAs", { name: me.user.display_name, organization: me.organization.name })}</span>
+          <GlobalSearch />
           <span className="row">
+            <span>{t("shell.signedInAs", { name: me.user.display_name, organization: me.organization.name })}</span>
             <Button onClick={() => navigate("/choose-organization")}>{t("shell.switch")}</Button>
             <Button onClick={async () => { await signOut(); navigate("/signin"); }}>{t("shell.signOut")}</Button>
           </span>
         </div>
-        <Outlet />
+        <div className="content"><Outlet /></div>
       </main>
     </div>
   );

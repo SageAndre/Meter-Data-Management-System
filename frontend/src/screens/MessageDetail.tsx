@@ -3,7 +3,8 @@ import { Link, useParams } from "react-router-dom";
 import { api, call } from "../api/client";
 import type { DecodedField, MessageDetail as Detail } from "../api/types";
 import { useSession } from "../auth/session";
-import { ErrorNotice, Loading, Page } from "../components/ui";
+import { ErrorNotice, Loading } from "../components/ui";
+import { CloseDetail } from "../components/workspace";
 import { bytesOf, formatInstant } from "../format";
 import { t, type MessageKey } from "../i18n";
 
@@ -60,10 +61,14 @@ export function MessageDetail() {
   const [picked, setPicked] = useState<DecodedField | null>(null);
 
   useEffect(() => {
-    call<Detail>(api.GET("/api/messages/{message_id}", { params: { path: { message_id: id! } } })).then(setD, setError);
+    let current = true;
+    setD(null); setError(null); setPicked(null);
+    call<Detail>(api.GET("/api/messages/{message_id}", { params: { path: { message_id: id! } } }))
+      .then((x) => current && setD(x), (e) => current && setError(e));
+    return () => { current = false; };
   }, [id]);
 
-  if (error) return <Page title={t("messages.detail.title")}><ErrorNotice error={error} /></Page>;
+  if (error) return <><div className="pane-head"><span /><CloseDetail to="/messages" /></div><ErrorNotice error={error} /></>;
   if (!d) return <Loading />;
   const m = d.message;
   const current = d.decodings.find((x) => x.is_current);
@@ -71,8 +76,9 @@ export function MessageDetail() {
   const obs = d.observations;
 
   return (
-    <Page title={`${t("messages.detail.title")} · ${m.external_device_ref}`}>
-      <p className="muted"><Link to="/messages">{t("messages.title")}</Link> · {formatInstant(m.received_at, tz)} · {m.integration}
+    <article aria-label={t("messages.detail.title")}>
+      <div className="pane-head"><h1>{t("messages.detail.title")} · <span className="mono">{m.external_device_ref}</span></h1><CloseDetail to="/messages" /></div>
+      <p className="muted">{formatInstant(m.received_at, tz)} · {m.integration}
         {m.fport !== null && <> · {t("messages.fport")} {m.fport}</>}{m.frame_counter !== null && <> · fCnt {m.frame_counter}</>}</p>
 
       <h2>{t("messages.detail.payload")}</h2>
@@ -133,6 +139,6 @@ export function MessageDetail() {
         <summary>{t("messages.detail.envelope")} ({m.envelope_format}, {m.parse_status})</summary>
         <pre className="envelope mono">{JSON.stringify(m.envelope_json, null, 2)}</pre>
       </details>
-    </Page>
+    </article>
   );
 }
