@@ -188,3 +188,10 @@ ol.timeline li { padding: var(--space-1) 0; }
 .exception-types td .field { margin: 0; }
 .exception-types td .field label, .exception-types td label.field-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 label.inline { display: inline-flex; gap: var(--space-2); align-items: center; margin-top: var(--space-1); }
+
+/* A4 decoder workbench */
+.code-input { width: 100%; font-size: var(--font-size-sm); line-height: 1.45; padding: var(--space-2); border: 1px solid var(--color-border);
+  border-radius: var(--radius-md, 6px); background: var(--color-surface); tab-size: 2; resize: vertical; }
+.issues { padding-left: 1.2rem; }
+.issues li { margin: var(--space-1) 0; }
+.break { word-break: break-all; }
