@@ -84,3 +84,70 @@ export type SearchResult = {
   meter_id: string | null;
   integration_id: string | null;
 };
+
+export type ClientCategory = { id: string; code: string; name: string; display_order: number; active: boolean; clients: number };
+
+export type ClientRow = {
+  id: string; name: string; customer_type: string; reference: string | null; status: string;
+  category_id: string | null; category: string | null; sites: number; meters_installed: number;
+  meters_online: number; meters_offline: number; meters_with_alarms: number;
+};
+
+export type LatestReading = { register: string; value: string; unit: string; measured_at: string; quality_status: string };
+export type LatestMeasurement = { type: string; category: string; value: string | null; unit: string | null; measured_at: string };
+export type UsageValue = { value: string | null; unit: string; status: string; lower_bound: boolean; coverage: string; flags: string[] } | null;
+
+export type ClientMeter = {
+  meter_id: string; meter_number: string; serial: string; site_id: string; site_name: string;
+  measurement_point_id: string; measurement_point_name: string; purpose: string; installation_uncertain: boolean;
+  last_uplink_at: string | null; last_uplink_basis: string | null; best_gateway: string | null;
+  rssi: number | null; snr: string | null; gateway_count: number | null; online: boolean; offline_since: string | null;
+  clock_check_failed: boolean | null; last_reading_suspect: boolean | null; last_uplink_not_decoded: boolean;
+  active_alarms: string[]; usage_today: UsageValue; usage_month_to_date: UsageValue;
+  last_readings: LatestReading[]; latest_measurements: LatestMeasurement[];
+};
+
+export type ClientDetail = {
+  client: { id: string; name: string; customer_type: string; reference: string | null; status: string; created_at: string;
+    category_id: string | null; category: string | null };
+  sites: { id: string; name: string; address: string | null; since: string; measurement_points: number }[];
+  meters: ClientMeter[];
+};
+
+export type DailyUsage = { day: string; value: string | null; unit: string; status: string; lower_bound: boolean; flags: string[]; partial_day: boolean };
+
+export type MeterOverview = {
+  meter: MeterRow;
+  communication: { last_received_at: string; uplink_at: string; uplink_at_basis: string; gateway_ref: string | null;
+    rssi: number | null; snr: string | null; gateway_count: number; online: boolean } | null;
+  installation: { installation_id: string; measurement_point: string; purpose: string; site_id: string; site: string;
+    address: string | null; client_id: string; client: string; installed_earliest: string; installed_latest: string; uncertain: boolean } | null;
+  alarms: { code: string; occurred_at: string }[];
+  last_readings: LatestReading[];
+  latest_measurements: LatestMeasurement[];
+  daily_usage: DailyUsage[];
+  online_rule: string;
+};
+
+export type HistoryBy = { name: string | null; kind: string; recorded_at: string } | null;
+export type HistoryEvent = {
+  at: string; kind: string; by?: HistoryBy;
+  meter_number?: string; comm_model?: string; technology?: string; link_basis?: string; superseded?: boolean; correction?: boolean;
+  namespace?: string; value?: string; client?: string | null; site?: string; measurement_point?: string;
+  earliest?: string; latest?: string; reported?: string | null; reason?: string | null; action?: string; entity?: string;
+};
+
+export type TimelineMessage = {
+  id: string; received_at: string; fport: number | null; frame_counter: number | null; payload_status: string; payload_length: number | null;
+  decoding: string | null; correlation: string | null; is_representative: boolean | null; gateways: number;
+  values: { kind: "reading" | "measurement" | "event"; name: string; value: string | null; unit: string | null; quality: string | null }[];
+};
+
+export type NetworkView = {
+  days: number;
+  gateways: { gateway_ref: string; receptions: number; last_received_at: string; avg_rssi: string | null; avg_snr: string | null;
+    latest_rssi: number | null; latest_snr: string | null; min_rssi: number | null; max_rssi: number | null }[];
+  uplinks: { id: string; received_at: string; fport: number | null; frame_counter: number | null; transmission_id: string | null;
+    correlation: string | null; is_representative: boolean | null; receptions: { gateway_ref: string; rssi: number | null; snr: string | null; frequency_hz: number | null;
+      gateway_time: string | null; channel: number | null }[] }[];
+};

@@ -26,14 +26,15 @@ const meters = [
   { ...base, id: "m1", meter_number: "N-001", last_uplink_at: "2026-12-19T10:00:00Z", rssi: -110 },
   { ...base, id: "m2", meter_number: "N-002", last_uplink_at: "2026-12-20T10:00:00Z", rssi: -90 },
 ];
-const detail = (id: string, number: string) => ({ meter: { ...base, id, meter_number: number }, registers: [], custody: [], devices: [], recent_readings: [] });
+const detail = (id: string, number: string) => ({ meter: { ...base, id, meter_number: number }, communication: null, installation: null,
+  alarms: [], last_readings: [], latest_measurements: [], daily_usage: [], online_rule: "D-41" });
 
 describe("list beside detail", () => {
   it("opens a meter beside the list and keeps search, sort and selection in the address", async () => {
     const calls = fakeApi({
       "GET /api/me": { body: ADMIN },
       "GET /api/meters": { body: { meters } },
-      "GET /api/meters/m2": { body: detail("m2", "N-002") },
+      "GET /api/meters/m2/overview": { body: detail("m2", "N-002") },
     });
     renderAt("/meters?q=N-0");
     expect(await screen.findByRole("link", { name: "N-001" })).toHaveAttribute("href", "/meters/m1?q=N-0");
@@ -86,7 +87,7 @@ describe("unified search", () => {
       "GET /api/me": { body: ADMIN },
       "GET /api/search": { body: { query: "00", results } },
       "GET /api/meters": { body: { meters } },
-      "GET /api/meters/m1": { body: detail("m1", "N-001") },
+      "GET /api/meters/m1/overview": { body: detail("m1", "N-001") },
     });
     renderAt("/");
     await userEvent.type(await screen.findByRole("searchbox", { name: "Search everything" }), "00");
@@ -94,7 +95,7 @@ describe("unified search", () => {
     expect(within(panel).getByRole("group", { name: "Meters" })).toBeInTheDocument();
     const devices = within(panel).getByRole("group", { name: "Device IDs" });
     expect(within(devices).getByText(/not linked to a meter now/)).toBeInTheDocument();
-    expect(within(within(panel).getByRole("group", { name: "Clients" })).queryByRole("link")).toBeNull();
+    expect(within(within(panel).getByRole("group", { name: "Clients" })).getByRole("link", { name: /Hill School/ })).toHaveAttribute("href", "/clients/c1");
     expect(calls.find((c) => c.path === "/api/search")).toBeTruthy();
 
     await userEvent.click(within(panel).getByRole("link", { name: /N-001/ }));

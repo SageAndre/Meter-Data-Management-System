@@ -1,0 +1,249 @@
+// Client workspace: clients beside their detail. Monitoring follows installation, so a client's meters are
+// the ones installed at its sites now; each opens the meter profile in the same pane.
+import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { Link, useLocation, useMatch, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { api, call } from "../api/client";
+import type { ClientCategory, ClientDetail as Detail, ClientMeter, ClientRow, UsageValue } from "../api/types";
+import { useSession } from "../auth/session";
+import { Button, ErrorNotice, Field, Loading, Select } from "../components/ui";
+import { CloseDetail, SortHeader, SplitView, sortRows, useKeepQuery, useSort } from "../components/workspace";
+import { formatAgo, formatDate, formatDecimal, formatInstant } from "../format";
+import { t } from "../i18n";
+import { MeterProfile } from "./MeterProfile";
+
+export function Clients() {
+  return <SplitView list={<ClientList />} />;
+}
+
+function useCategories() {
+  const [cats, setCats] = useState<ClientCategory[]>([]);
+  useEffect(() => {
+    call<{ categories: ClientCategory[] }>(api.GET("/api/client-categories")).then((r) => setCats(r.categories), () => {});
+  }, []);
+  return cats;
+}
+
+function ClientList() {
+  const { can } = useSession();
+  const [params, setParams] = useSearchParams();
+  const category = params.get("category") ?? "";
+  const query = params.get("q") ?? "";
+  const [q, setQ] = useState(query);
+  const [rows, setRows] = useState<ClientRow[] | null>(null);
+  const [error, setError] = useState<unknown>(null);
+  const [sort, onSort] = useSort("name");
+  const keep = useKeepQuery();
+  const cats = useCategories().filter((c) => c.active);
+  const selected = useMatch("/clients/:id/*")?.params.id;
+  const location = useLocation();
+
+  const load = useCallback(() => {
+    call<{ clients: ClientRow[] }>(api.GET("/api/clients", { params: { query: { category: category || undefined, q: query || undefined } } }))
+      .then((r) => setRows(r.clients), setError);
+  }, [category, query]);
+  useEffect(load, [load, location.state]);
+
+  function set(key: string, value: string) {
+    const next = new URLSearchParams(params);
+    if (value) next.set(key, value); else next.delete(key);
+    setParams(next);
+  }
+
+  const sorted = rows && sortRows(rows, sort, (c, k) => ({
+    name: c.name, category: c.category, meters: c.meters_installed, offline: c.meters_offline, alarms: c.meters_with_alarms,
+  } as Record<string, string | number | null>)[k]);
+
+  return (
+    <>
+      <div className="pane-head">
+        <h1>{t("clients.title")}</h1>
+        {can("client.manage") && <Link className="btn btn-primary" to={keep("/clients/new")}>{t("clients.add")}</Link>}
+      </div>
+      <div className="segmented" role="tablist" aria-label={t("clients.category")}>
+        <button type="button" role="tab" aria-selected={!category} className={!category ? "on" : ""} onClick={() => set("category", "")}>{t("clients.all")}</button>
+        {cats.map((c) => (
+          <button key={c.id} type="button" role="tab" aria-selected={category === c.id} className={category === c.id ? "on" : ""}
+            onClick={() => set("category", c.id)}>{c.name}</button>
+        ))}
+        <button type="button" role="tab" aria-selected={category === "none"} className={category === "none" ? "on" : ""} onClick={() => set("category", "none")}>{t("clients.uncategorized")}</button>
+      </div>
+      <form className="row" onSubmit={(e) => { e.preventDefault(); set("q", q.trim()); }} role="search">
+        <input aria-label={t("clients.search")} placeholder={t("clients.search")} value={q} onChange={(e) => setQ(e.target.value)} className="search" />
+        <Button type="submit">{t("common.search")}</Button>
+      </form>
+      <ErrorNotice error={error} />
+      {!sorted ? (!error && <Loading />) : sorted.length === 0 ? <p className="muted">{t("clients.none")}</p> : (
+        <table className="data">
+          <thead><tr>
+            <SortHeader label={t("clients.name")} k="name" sort={sort} onSort={onSort} />
+            <SortHeader label={t("clients.category")} k="category" sort={sort} onSort={onSort} className="wide-only" />
+            <SortHeader label={t("clients.meters")} k="meters" sort={sort} onSort={onSort} />
+            <SortHeader label={t("clients.offline")} k="offline" sort={sort} onSort={onSort} />
+            <SortHeader label={t("clients.alarms")} k="alarms" sort={sort} onSort={onSort} className="wide-only" />
+          </tr></thead>
+          <tbody>{sorted.map((c) => (
+            <tr key={c.id} className={c.id === selected ? "selected" : undefined} aria-selected={c.id === selected}>
+              <td><Link to={keep(`/clients/${c.id}`)}>{c.name}</Link><div className="muted small">{c.customer_type}{c.reference && ` · ${c.reference}`}</div></td>
+              <td className="wide-only">{c.category ?? <span className="muted">{t("common.none")}</span>}</td>
+              <td>{c.meters_installed}</td>
+              <td>{c.meters_offline > 0 ? <span className="tag tag-danger">{c.meters_offline}</span> : <span className="muted">0</span>}</td>
+              <td className="wide-only">{c.meters_with_alarms > 0 ? <span className="tag tag-danger">{c.meters_with_alarms}</span> : <span className="muted">0</span>}</td>
+            </tr>))}</tbody>
+        </table>
+      )}
+    </>
+  );
+}
+
+function usageText(u: UsageValue): string {
+  if (!u || u.value === null) return t("common.noData");
+  return `${u.lower_bound ? "≥ " : ""}${formatDecimal(u.value)} ${u.unit}`;
+}
+
+function MeterRowGlance({ m, to }: { m: ClientMeter; to: string }) {
+  const { me } = useSession();
+  const tz = me?.organization.time_zone;
+  return (
+    <tr>
+      <td>
+        <Link to={to}><strong>{m.meter_number}</strong></Link>
+        <div className="muted small mono">{m.serial}</div>
+        <div className="muted small">{m.site_name} · {m.measurement_point_name}</div>
+      </td>
+      <td>
+        <span className={`tag ${m.online ? "tag-good" : "tag-danger"}`}>{m.online ? t("profile.state.online") : t("profile.state.offline")}</span>
+        <div className="muted small">{m.last_uplink_at ? t("profile.lastHeard", { ago: formatAgo(m.last_uplink_at) }) : t("profile.neverHeard")}</div>
+        {m.active_alarms.map((a) => <span key={a} className="tag tag-danger">{a}</span>)}
+        {m.last_uplink_not_decoded && <span className="tag tag-danger">{t("clients.notDecoded")}</span>}
+      </td>
+      <td className="small">
+        {m.rssi !== null ? <>{m.rssi} dBm · {m.snr} dB<div className="muted">{m.best_gateway}</div></> : <span className="muted">{t("common.noData")}</span>}
+      </td>
+      <td className="small">
+        {m.last_readings.map((r) => <div key={r.register}><span className="muted">{r.register}</span> {formatDecimal(r.value)} {r.unit}</div>)}
+        {m.latest_measurements.map((x) => <div key={x.type}><span className="muted">{x.type.replace(/_/g, " ")}</span> {formatDecimal(x.value)} {x.unit}</div>)}
+        {m.last_readings.length + m.latest_measurements.length === 0 && <span className="muted">{t("common.noData")}</span>}
+      </td>
+      <td className="small">
+        <div><span className="muted">{t("clients.today")}</span> {usageText(m.usage_today)}</div>
+        <div><span className="muted">{t("clients.month")}</span> {usageText(m.usage_month_to_date)}</div>
+        {m.last_uplink_at && <div className="muted">{formatInstant(m.last_uplink_at, tz)}</div>}
+      </td>
+    </tr>
+  );
+}
+
+export function ClientDetail() {
+  const { id } = useParams();
+  const { me, can } = useSession();
+  const tz = me?.organization.time_zone;
+  const keep = useKeepQuery();
+  const navigate = useNavigate();
+  const cats = useCategories();
+  const [d, setD] = useState<Detail | null>(null);
+  const [error, setError] = useState<unknown>(null);
+  const [version, setVersion] = useState(0);
+
+  useEffect(() => {
+    let current = true;
+    setD(null); setError(null);
+    call<Detail>(api.GET("/api/clients/{client_id}", { params: { path: { client_id: id! } } }))
+      .then((x) => current && setD(x), (e) => current && setError(e));
+    return () => { current = false; };
+  }, [id, version]);
+
+  async function setCategory(value: string) {
+    try {
+      await call(api.PATCH("/api/clients/{client_id}", { params: { path: { client_id: id! } },
+        body: value ? { category_id: value, clear_category: false } : { clear_category: true } }));
+      setVersion((v) => v + 1);
+      navigate(keep(`/clients/${id}`), { replace: true, state: { changed: Date.now() } });
+    } catch (e) { setError(e); }
+  }
+
+  if (error) return <><div className="pane-head"><span /><CloseDetail to="/clients" /></div><ErrorNotice error={error} /></>;
+  if (!d) return <Loading />;
+  const c = d.client;
+  const online = d.meters.filter((m) => m.online).length;
+  return (
+    <article aria-label={c.name}>
+      <div className="pane-head">
+        <div>
+          <h1>{c.name}</h1>
+          <p className="muted">{c.category && <span className="tag">{c.category}</span>} {c.customer_type}{c.reference && ` · ${c.reference}`}
+            {c.status !== "active" && <> · <span className="tag tag-danger">{c.status}</span></>}</p>
+        </div>
+        <CloseDetail to="/clients" />
+      </div>
+      <div className="tiles">
+        <div className="tile"><div className="tile-label">{t("clients.meters")}</div><div className="tile-value">{d.meters.length}</div></div>
+        <div className="tile tile-good"><div className="tile-label">{t("profile.state.online")}</div><div className="tile-value">{online}</div></div>
+        <div className="tile tile-bad"><div className="tile-label">{t("profile.state.offline")}</div><div className="tile-value">{d.meters.length - online}</div></div>
+        <div className="tile"><div className="tile-label">{t("clients.sites")}</div><div className="tile-value">{d.sites.length}</div></div>
+      </div>
+
+      <h2>{t("clients.installedMeters")}</h2>
+      {d.meters.length === 0 ? <p className="muted">{t("clients.noMeters")}</p> : (
+        <table className="data" aria-label={t("clients.installedMeters")}>
+          <thead><tr><th>{t("clients.meter")}</th><th>{t("profile.status")}</th><th>{t("profile.signal")}</th>
+            <th>{t("clients.latest")}</th><th>{t("clients.usage")}</th></tr></thead>
+          <tbody>{d.meters.map((m) => <MeterRowGlance key={m.meter_id} m={m} to={keep(`/clients/${c.id}/meters/${m.meter_id}`)} />)}</tbody>
+        </table>
+      )}
+      <p className="muted small">{t("profile.onlineRule")}</p>
+
+      <h2>{t("clients.sites")}</h2>
+      {d.sites.length === 0 ? <p className="muted">{t("clients.noSites")}</p> : (
+        <ul className="plain">{d.sites.map((s) => (
+          <li key={s.id}><strong>{s.name}</strong>{s.address && <> · {s.address}</>}
+            <span className="muted"> · {t("clients.siteSince", { at: formatDate(s.since, tz), n: s.measurement_points })}</span></li>))}</ul>
+      )}
+
+      {can("client.manage") && (
+        <div className="form-card">
+          <Select label={t("clients.category")} value={c.category_id ?? ""} onChange={(e) => setCategory(e.target.value)}
+            options={[{ value: "", label: t("clients.uncategorized") }, ...cats.map((k) => ({ value: k.id, label: k.name }))]} />
+        </div>
+      )}
+    </article>
+  );
+}
+
+export function ClientMeterProfile() {
+  const { id } = useParams();
+  return <MeterProfile back={`/clients/${id}`} backLabel={t("clients.backToClient")} />;
+}
+
+export function NewClient() {
+  const navigate = useNavigate();
+  const keep = useKeepQuery();
+  const cats = useCategories().filter((c) => c.active);
+  const [form, setForm] = useState({ name: "", customer_type: "", category_id: "", reference: "" });
+  const [error, setError] = useState<unknown>(null);
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    setError(null);
+    try {
+      const r = await call<{ id: string }>(api.POST("/api/clients", { body: {
+        name: form.name, customer_type: form.customer_type.trim().toLowerCase().replace(/\s+/g, "-"),
+        category_id: form.category_id || undefined, reference: form.reference || undefined } }));
+      navigate(keep(`/clients/${r.id}`), { state: { created: r.id } });
+    } catch (err) { setError(err); }
+  }
+
+  return (
+    <form onSubmit={submit} aria-label={t("clients.add")}>
+      <div className="pane-head"><h2>{t("clients.add")}</h2><CloseDetail to="/clients" /></div>
+      <ErrorNotice error={error} />
+      <Field label={t("clients.name")} required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+      <Select label={t("clients.category")} value={form.category_id} onChange={(e) => setForm({ ...form, category_id: e.target.value })}
+        options={[{ value: "", label: t("clients.uncategorized") }, ...cats.map((k) => ({ value: k.id, label: k.name }))]} />
+      <Field label={t("clients.type")} required value={form.customer_type} hint={t("clients.typeHint")}
+        onChange={(e) => setForm({ ...form, customer_type: e.target.value })} />
+      <Field label={t("clients.reference")} value={form.reference} onChange={(e) => setForm({ ...form, reference: e.target.value })} />
+      <p className="muted small">{t("clients.installLater")}</p>
+      <Button type="submit" variant="primary">{t("clients.create")}</Button>
+    </form>
+  );
+}

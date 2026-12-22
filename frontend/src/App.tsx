@@ -8,7 +8,8 @@ import { IdentityProviders } from "./screens/IdentityProviders";
 import { Integrations } from "./screens/Integrations";
 import { MessageDetail } from "./screens/MessageDetail";
 import { Messages } from "./screens/Messages";
-import { MeterDetail } from "./screens/MeterDetail";
+import { MeterProfile } from "./screens/MeterProfile";
+import { ClientDetail, ClientMeterProfile, Clients, NewClient } from "./screens/Clients";
 import { Meters, RegisterMeter } from "./screens/Meters";
 import { SearchPage } from "./screens/Search";
 import { Shell } from "./screens/Shell";
@@ -32,12 +33,17 @@ export function AppRoutes() {
         <Route index element={<Home />} />
         <Route path="meters" element={<Meters />}>
           <Route path="new" element={<RegisterMeter />} />
-          <Route path=":id" element={<MeterDetail />} />
+          <Route path=":id" element={<MeterProfile back="/meters" />} />
         </Route>
         <Route path="messages" element={<Messages />}>
           <Route path=":id" element={<MessageDetail />} />
         </Route>
         <Route path="integrations/*" element={<Integrations />} />
+        <Route path="clients" element={<Clients />}>
+          <Route path="new" element={<NewClient />} />
+          <Route path=":id" element={<ClientDetail />} />
+          <Route path=":id/meters/:meterId" element={<ClientMeterProfile />} />
+        </Route>
         <Route path="search" element={<SearchPage />} />
         <Route path="users" element={<Users />} />
         <Route path="settings/sign-in" element={<IdentityProviders />} />

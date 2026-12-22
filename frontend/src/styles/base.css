@@ -120,3 +120,50 @@ pre.envelope { background: var(--color-surface); border: 1px solid var(--color-b
   padding: var(--space-3); overflow: auto; max-height: 28rem; }
 details { margin-top: var(--space-6); }
 .nowrap-inline { white-space: nowrap; }
+
+/* Client workspace and meter profile */
+.small { font-size: var(--font-size-sm); }
+.crumb { margin: 0 0 var(--space-2); font-size: var(--font-size-sm); }
+.tag-good { background: var(--color-success-bg); color: var(--color-success); }
+.tag-danger { background: var(--color-danger-bg); color: var(--color-danger); }
+.segmented { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px; background: var(--color-surface-muted);
+  border: 1px solid var(--color-border); border-radius: var(--radius-sm); margin-bottom: var(--space-3); }
+.segmented button, .tabs button { font: inherit; border: 0; background: none; padding: var(--space-1) var(--space-3);
+  border-radius: calc(var(--radius-sm) - 2px); cursor: pointer; color: var(--color-text-muted); }
+.segmented button.on { background: var(--color-primary); color: var(--color-primary-text); }
+.tabs { display: flex; gap: var(--space-1); border-bottom: 1px solid var(--color-border); margin: var(--space-3) 0 var(--space-4); }
+.tabs button { border-radius: 0; padding: var(--space-2) var(--space-3); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.tabs button.on { color: var(--color-primary); border-bottom-color: var(--color-primary); font-weight: var(--font-weight-strong); }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: var(--space-3); margin-bottom: var(--space-2); }
+.tile { background: var(--color-surface); border: 1px solid var(--color-border); border-top: 3px solid var(--color-primary);
+  border-radius: var(--radius-sm); padding: var(--space-3); }
+.tile-good { border-top-color: var(--color-success); }
+.tile-bad { border-top-color: var(--color-danger); }
+.tile-unknown { border-top-color: var(--color-text-muted); }
+.tile-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--color-text-muted); font-weight: var(--font-weight-strong); }
+.tile-value { font-size: var(--font-size-lg); font-weight: 700; margin: var(--space-1) 0; }
+.tile-value .unit { font-size: var(--font-size-sm); color: var(--color-text-muted); font-weight: 400; }
+.tile-note { font-size: var(--font-size-sm); color: var(--color-text-muted); }
+ol.history { list-style: none; padding: 0; margin: 0; border-left: 2px solid var(--color-border); }
+ol.history li { display: grid; grid-template-columns: 12rem 1fr; gap: var(--space-3); padding: var(--space-2) 0 var(--space-2) var(--space-4); position: relative; }
+ol.history li::before { content: ""; position: absolute; left: -6px; top: 0.9rem; width: 10px; height: 10px; border-radius: 50%;
+  background: var(--color-primary); border: 2px solid var(--color-surface); }
+ol.history li.superseded { opacity: 0.6; }
+ol.history .when { color: var(--color-text-muted); font-size: var(--font-size-sm); }
+section.day { margin-bottom: var(--space-4); }
+section.day h3 { font-size: var(--font-size-md); text-transform: uppercase; letter-spacing: 0.03em; margin: var(--space-3) 0 var(--space-2); }
+ul.timeline { list-style: none; margin: 0; padding: 0 0 0 var(--space-4); border-left: 2px solid var(--color-primary-soft); }
+ul.timeline li { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2); padding: var(--space-2) 0; position: relative;
+  border-bottom: 1px solid var(--color-border); }
+ul.timeline li::before { content: ""; position: absolute; left: calc(-1 * var(--space-4) - 5px); top: 0.95rem; width: 8px; height: 8px;
+  border-radius: 50%; background: var(--color-chart); }
+.tl-time { font-weight: var(--font-weight-strong); font-variant-numeric: tabular-nums; }
+.tl-values { display: inline-flex; flex-wrap: wrap; gap: var(--space-3); flex: 1; }
+.tl-value { font-variant-numeric: tabular-nums; }
+figure.usage-chart { margin: 0; }
+figure.usage-chart svg { width: 100%; max-width: 44rem; height: auto; display: block; }
+figure.usage-chart .grid { stroke: var(--color-chart-grid); stroke-width: 1; }
+figure.usage-chart .axis { fill: var(--color-chart-axis); font-size: 11px; }
+figure.usage-chart .nodata { stroke: var(--color-text-muted); stroke-width: 2; stroke-dasharray: 2 2; }
+figure.usage-chart .zero { stroke: var(--color-chart); stroke-width: 2; }
+.chart-tip { min-height: 1.5rem; font-size: var(--font-size-sm); }
