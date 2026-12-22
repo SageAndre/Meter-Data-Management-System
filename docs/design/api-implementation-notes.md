@@ -196,3 +196,12 @@ The message chain (raw message, decoding with byte-level evidence, readings) and
 - **Optional at installation.** Without coordinates an installation is marked "no coordinates" and can be completed later.
 - **Capture method is honest.** "Use this device's position" fills latitude, longitude, accuracy and time from the browser. Typing over them turns the record back into "entered by hand". Who and when start empty for typed coordinates, because those usually come from a job card. Browsers give a position only on HTTPS (or localhost).
 - `client.site.latitude/longitude` stay the site's own (service) location.
+
+## N3: map (`mdms/api/geo.py`, `frontend/src/screens/MapScreen.tsx`, `frontend/src/components/MeterMap.tsx`)
+
+- **What it shows.** Every meter installed now, at the coordinates of its present installation (D-83, D-84). Meters without coordinates are counted and listed beside the map.
+- **Filtering happens in the browser** on one response, so it is immediate. Filters and the selected meter are in the address (`/map?client=...&meter=...`). Revisit when an organization has tens of thousands of meters.
+- **Grouping.** Meters close together become one marker with their number, coloured by the worst state inside. Meters recorded at exactly the same place are fanned out once zoomed in.
+- **Not colour alone.** Each state has a symbol, a ring marks open exceptions, and the list beside the map offers the same meters to keyboards and screen readers.
+- **Base map is a setting** (U-MAP): `MDMS_MAP_TILE_URL`, `MDMS_MAP_ATTRIBUTION` (required with your own provider), `MDMS_MAP_MAX_ZOOM`. `none` shows meters without streets. The browser fetches the tiles, so the provider learns which area is viewed and the site's address, never meters or customers.
+- Leaflet and supercluster load only when the map opens.

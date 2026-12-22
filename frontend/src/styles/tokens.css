@@ -26,6 +26,8 @@
   --color-success: #047857;
   --color-success-bg: #ecfdf5;
   --color-focus: #0369a1;
+  --color-flag: #7c3aed;
+  --color-map-empty: #e8edf2;
   /* charts: one hue for single-series usage (the existing system's usage blue) */
   --color-chart: #2563eb;
   --color-chart-soft: #dbeafe;

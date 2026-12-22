@@ -17,6 +17,7 @@ export type NavGroup = { label?: MessageKey; sections: NavSection[] };
 export const NAV: NavGroup[] = [
   { sections: [
     { key: "dashboard", label: "nav.dashboard", icon: "dashboard", screens: [{ to: "/", label: "nav.dashboard" }] },
+    { key: "map", label: "nav.map", icon: "map", screens: [{ to: "/map", label: "nav.map" }] },
   ] },
   { label: "nav.group.business", sections: [
     { key: "customers", label: "nav.customers", icon: "customers", screens: [{ to: "/clients", label: "nav.customers" }] },

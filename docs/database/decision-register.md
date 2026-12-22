@@ -98,6 +98,7 @@ This register is the authoritative record of product-owner decisions. Recommenda
 | D-81 | Reconciliation covers three comparisons: the utility's supply meter against our bulk meter installed right after it (the bulk meter being the more accurate side); the utility's bill against a bill the MDMS works out for the same period, in volume and in money; and our bulk meter against the zone meters downstream. The bill comparison needs tariffs as data first. | Product owner, 2026-12-22 (explained in the thread; chose "Volumes and money") |
 | D-82 | The menu is organised by operational responsibility, not by module: Dashboard; Map directly under it; Business operations (Customers & Accounts, Metering Operations, later Inventory & Supplies and Field Operations); Data & performance (later); Monitoring & technical (Exceptions & Investigations, Communications, Technical Management); System (User & Access Management, Configuration). Meters are a register inside Metering Operations. Sites sit under Customers & Accounts. Sections appear only once they work. | Product owner, 2026-12-22 (navigation discussion, "sites are fine under Customers & Accounts, lets build now") |
 | D-83 | Coordinates are entered at installation and belong to the installation record: latitude, longitude, when, by whom, how (device position or entered by hand), accuracy when known. A moved meter gets new coordinates with its new installation and the earlier ones stay. Meter, service and gateway locations are different things. | Product owner, 2026-12-22 (navigation and map discussion) |
+| D-84 | The map is a first-class section directly under Dashboard. It starts with installed meters and is designed to take in wider infrastructure: gateways, site boundaries, later other assets, each as its own layer. | Product owner, 2026-12-22 (navigation and map discussion) |
 
 ## Proposed (awaiting approval)
 
@@ -163,6 +164,7 @@ This register is the authoritative record of product-owner decisions. Recommenda
 | DF-U2 | Meaning of Family A `daily_delta_b`, fPort 60 vs 61, packed counters | Before those fields feed readings | Manufacturer documentation | Unverified |
 | DF-U4 | Which hours Family A fPort 59 values cover | Before interval readings | Manufacturer documentation | Intervals unanchored |
 | DF-U5 | Family B check-byte algorithm | Before checksum enforcement | Manufacturer documentation | Kept as unverified bytes |
+| U-MAP | Which base map provider the product uses in production | Before customers use the map | OpenStreetMap's public tiles warn commercial services that access may be withdrawn; choose a provider with a service agreement, or host tiles | OpenStreetMap public tiles, for development and light use |
 
 ## Open items by stage (2026-12-19)
 

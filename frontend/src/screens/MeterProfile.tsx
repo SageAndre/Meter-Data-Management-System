@@ -169,7 +169,7 @@ function OverviewTab({ o, meterId, onChanged }: { o: MeterOverview; meterId: str
           <span className="muted">{inst.address}{inst.address && " · "}{t("profile.installedSince", { at: formatDate(inst.installed_latest, tz) })}
             {inst.uncertain && <> · {t("profile.installUncertain")}</>}</span><br />
           {inst.location ? <>{inst.location.latitude}, {inst.location.longitude} <span className="muted">· {t("location.captured", {
-            source: locationSource(inst.location), who: inst.location.captured_by, at: formatDate(inst.location.captured_at, tz) })}</span></>
+            source: locationSource(inst.location), who: inst.location.captured_by, at: formatDate(inst.location.captured_at, tz) })}</span> · <Link to={`/map?meter=${meterId}`}>{t("map.show")}</Link></>
             : <span className="tag tag-warning">{t("location.none")}</span>}
         </p>
       )}
