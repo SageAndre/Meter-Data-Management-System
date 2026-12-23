@@ -7,6 +7,7 @@ import { Home } from "./screens/Home";
 import { DecoderPane, DecoderVersionPane, Decoders, NewDecoder } from "./screens/Decoders";
 import { ExceptionDetailPane, Exceptions, ExceptionTypes } from "./screens/Exceptions";
 import { Consumption, ConsumptionPane, Readings } from "./screens/Consumption";
+import { NewSupply, StockMetersScreen, StockPlaces, Supplies, SupplyPane } from "./screens/Stock";
 import { FieldJobPane, FieldJobs, NewFieldJob } from "./screens/FieldJobs";
 import { GatewayPane, Gateways } from "./screens/Gateways";
 import { ReportingProfiles } from "./screens/ReportingProfiles";
@@ -58,6 +59,12 @@ export function AppRoutes() {
           <Route path=":id/sites/:siteId" element={<SiteLayout />} />
           <Route path=":id/sites/:siteId/points/:pointId" element={<UtilityFigures />} />
         </Route>
+        <Route path="stock/meters" element={<StockMetersScreen />} />
+        <Route path="stock/supplies" element={<Supplies />}>
+          <Route path="new" element={<NewSupply />} />
+          <Route path=":id" element={<SupplyPane />} />
+        </Route>
+        <Route path="stock/places" element={<StockPlaces />} />
         <Route path="field-jobs" element={<FieldJobs />}>
           <Route path="new" element={<NewFieldJob />} />
           <Route path=":id" element={<FieldJobPane />} />

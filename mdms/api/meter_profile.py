@@ -77,7 +77,9 @@ def overview(meter_id: uuid.UUID, conn=Depends(tenant_tx), days: int = Query(14,
             u = usage(conn, installation["measurement_point_id"], start, end)
             daily.append({"day": start.date().isoformat(), "value": u.value_decimal, "approximate": u.approximate, "unit": u.unit, "status": u.status,
                           "lower_bound": u.is_lower_bound, "flags": u.flags, "partial_day": end == now})
-    return {"meter": meter, "communication": comm, "installation": installation, "alarms": alarms,
+    stock = conn.execute("""SELECT s.state, l.name AS location, s.note FROM ops.meter_stock s LEFT JOIN ops.stock_location l ON l.id = s.location_id
+                             WHERE s.meter_id = %s""", (meter_id,)).fetchone()
+    return {"stock": stock, "meter": meter, "communication": comm, "installation": installation, "alarms": alarms,
             "last_readings": latest["last_readings"], "latest_measurements": latest["latest_measurements"],
             "daily_usage": daily, "exceptions": open_exceptions_for_meter(conn, meter_id)}
 
@@ -170,6 +172,14 @@ def history(meter_id: uuid.UUID, conn=Depends(tenant_tx)) -> dict:
         events.append({"at": x["captured_at"], "kind": "located", "latitude": x["latitude"], "longitude": x["longitude"],
                        "captured_by": x["captured_by"], "capture_method": x["capture_method"], "accuracy_m": x["accuracy_m"],
                        "superseded": x["replaced"], "correction": x["replace_reason"] is not None, "reason": x["replace_reason"],
+                       "by": {"name": x["recorded_by"], "kind": "user" if x["recorded_by"] else "system", "recorded_at": x["recorded_at"]}})
+
+    # Where the meter was kept while it was not installed, and its retirement (R3).
+    for x in conn.execute("""
+        SELECT m.action, m.moved_at, l.name AS place, m.reference, m.note, u.display_name AS recorded_by, m.recorded_at
+          FROM ops.meter_movement m LEFT JOIN ops.stock_location l ON l.id = m.location_id LEFT JOIN tenancy.app_user u ON u.id = m.recorded_by
+         WHERE m.meter_id = %s""", (meter_id,)):
+        events.append({"at": x["moved_at"], "kind": x["action"], "place": x["place"], "reason": " · ".join(filter(None, (x["reference"], x["note"]))) or None,
                        "by": {"name": x["recorded_by"], "kind": "user" if x["recorded_by"] else "system", "recorded_at": x["recorded_at"]}})
 
     # Exceptions about this meter (W3): when each was detected and how it was closed. Each opens its record.

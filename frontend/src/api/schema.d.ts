@@ -1801,6 +1801,140 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/stock/locations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Locations */
+        get: operations["locations_api_stock_locations_get"];
+        put?: never;
+        /** Add Location */
+        post: operations["add_location_api_stock_locations_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/stock/locations/{location_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change Location */
+        patch: operations["change_location_api_stock_locations__location_id__patch"];
+        trace?: never;
+    };
+    "/api/stock/meter-movements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Move Meters
+         * @description Put meters in a place, or retire them for good. All of them are recorded, or none.
+         */
+        post: operations["move_meters_api_stock_meter_movements_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/stock/meters": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Meters
+         * @description The organization's meters by where they are now, with how many there are in each state.
+         */
+        get: operations["meters_api_stock_meters_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/stock/supplies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Supplies */
+        get: operations["supplies_api_stock_supplies_get"];
+        put?: never;
+        /** Add Supply */
+        post: operations["add_supply_api_stock_supplies_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/stock/supplies/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Supply
+         * @description One supply: what each place holds, and its latest movements.
+         */
+        get: operations["supply_api_stock_supplies__item_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change Supply */
+        patch: operations["change_supply_api_stock_supplies__item_id__patch"];
+        trace?: never;
+    };
+    "/api/stock/supplies/{item_id}/movements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Move Supply
+         * @description Receive, use, move or count a supply. A count records the difference from what the books say.
+         */
+        post: operations["move_supply_api_stock_supplies__item_id__movements_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/users": {
         parameters: {
             query?: never;
@@ -2283,38 +2417,35 @@ export interface components {
             /** Longitude */
             longitude: number | string;
         };
-        /** LocationChange */
-        LocationChange: {
+        /** MeterMovement */
+        MeterMovement: {
             /**
-             * Accuracy M
-             * @description radius in metres, when known
-             */
-            accuracy_m?: number | string | null;
-            /**
-             * Capture Method
-             * @description read from a device's position, or typed in
+             * Action
              * @enum {string}
              */
-            capture_method: "device" | "manual";
+            action: "placed" | "retired";
             /**
-             * Captured At
-             * Format: date-time
+             * Location Id
+             * @description the place the meters are put, when placed
              */
-            captured_at: string;
+            location_id?: string | null;
+            /** Meter Ids */
+            meter_ids: string[];
             /**
-             * Captured By
-             * @description the technician who captured it
+             * Moved At
+             * @description default now
              */
-            captured_by: string;
-            /** Latitude */
-            latitude: number | string;
-            /** Longitude */
-            longitude: number | string;
+            moved_at?: string | null;
             /**
-             * Reason
-             * @description needed when a location is already recorded
+             * Note
+             * @description required when retired: why
              */
-            reason?: string | null;
+            note?: string | null;
+            /**
+             * Reference
+             * @description delivery note, order or job number
+             */
+            reference?: string | null;
         };
         /** NewAssignment */
         NewAssignment: {
@@ -2513,6 +2644,17 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** NewLocation */
+        NewLocation: {
+            /**
+             * Kind
+             * @default store
+             * @enum {string}
+             */
+            kind: "store" | "vehicle" | "person" | "other";
+            /** Name */
+            name: string;
+        };
         /** NewPoint */
         NewPoint: {
             /**
@@ -2627,6 +2769,15 @@ export interface components {
         NewSuite: {
             /** Case Ids */
             case_ids: string[];
+        };
+        /** NewSupply */
+        NewSupply: {
+            /** Name */
+            name: string;
+            /** Reorder At */
+            reorder_at?: number | string | null;
+            /** Unit */
+            unit: string;
         };
         /** NewTestCase */
         NewTestCase: {
@@ -2746,6 +2897,42 @@ export interface components {
             /** Since */
             since?: string | null;
         };
+        /** SupplyChange */
+        SupplyChange: {
+            /** Active */
+            active?: boolean | null;
+            /** Name */
+            name?: string | null;
+            /** Reorder At */
+            reorder_at?: number | string | null;
+        };
+        /** SupplyMovement */
+        SupplyMovement: {
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "received" | "used" | "moved" | "counted";
+            /**
+             * Location Id
+             * Format: uuid
+             */
+            location_id: string;
+            /** Note */
+            note?: string | null;
+            /**
+             * Quantity
+             * @description how many; for 'counted', how many are there
+             */
+            quantity: number | string;
+            /** Reference */
+            reference?: string | null;
+            /**
+             * To Location Id
+             * @description where it goes, when moved
+             */
+            to_location_id?: string | null;
+        };
         /** Transition */
         Transition: {
             /** Reason */
@@ -2797,6 +2984,46 @@ export interface components {
             msg: string;
             /** Error Type */
             type: string;
+        };
+        /** LocationChange */
+        mdms__api__layouts__LocationChange: {
+            /**
+             * Accuracy M
+             * @description radius in metres, when known
+             */
+            accuracy_m?: number | string | null;
+            /**
+             * Capture Method
+             * @description read from a device's position, or typed in
+             * @enum {string}
+             */
+            capture_method: "device" | "manual";
+            /**
+             * Captured At
+             * Format: date-time
+             */
+            captured_at: string;
+            /**
+             * Captured By
+             * @description the technician who captured it
+             */
+            captured_by: string;
+            /** Latitude */
+            latitude: number | string;
+            /** Longitude */
+            longitude: number | string;
+            /**
+             * Reason
+             * @description needed when a location is already recorded
+             */
+            reason?: string | null;
+        };
+        /** LocationChange */
+        mdms__api__stock__LocationChange: {
+            /** Active */
+            active?: boolean | null;
+            /** Name */
+            name?: string | null;
         };
     };
     responses: never;
@@ -4856,7 +5083,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["LocationChange"];
+                "application/json": components["schemas"]["mdms__api__layouts__LocationChange"];
             };
         };
         responses: {
@@ -6221,6 +6448,335 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["NewPoint"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    locations_api_stock_locations_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    add_location_api_stock_locations_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewLocation"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_location_api_stock_locations__location_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["mdms__api__stock__LocationChange"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    move_meters_api_stock_meter_movements_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MeterMovement"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    meters_api_stock_meters_get: {
+        parameters: {
+            query?: {
+                state?: "in_stock" | "unplaced" | "installed" | "retired";
+                location_id?: string | null;
+                q?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    supplies_api_stock_supplies_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    add_supply_api_stock_supplies_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewSupply"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    supply_api_stock_supplies__item_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_supply_api_stock_supplies__item_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SupplyChange"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    move_supply_api_stock_supplies__item_id__movements_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SupplyMovement"];
             };
         };
         responses: {

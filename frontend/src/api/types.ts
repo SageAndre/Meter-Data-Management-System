@@ -144,7 +144,16 @@ export type ClientDetail = {
 
 export type DailyUsage = { day: string; value: string | null; approximate?: string | null; unit: string; status: string; lower_bound: boolean; flags: string[]; partial_day: boolean };
 
+export type StockState = "in_stock" | "unplaced" | "installed" | "retired";
+export type StockLocation = { id: string; name: string; kind: "store" | "vehicle" | "person" | "other"; active: boolean; meters: number; supplies: number };
+export type StockMeters = { counts: Record<StockState, number>; total: number; meters: { meter_id: string; meter_number: string | null; serial: string; model: string;
+  state: StockState; location_id: string | null; location: string | null; moved_at: string | null; removed_at: string | null; reference: string | null; note: string | null }[] };
+export type SupplyRow = { id: string; name: string; unit: string; reorder_at: string | null; active: boolean; on_hand: string; low: boolean };
+export type SupplyDetail = SupplyRow & { places: { id: string; name: string; on_hand: string }[];
+  movements: { id: string; action: string; quantity: string; location: string; reference: string | null; note: string | null; recorded_at: string; recorded_by: string | null }[] };
+
 export type MeterOverview = {
+  stock: { state: StockState; location: string | null; note: string | null } | null;
   meter: MeterRow;
   communication: Communication & { last_received_at?: string; uplink_at?: string; uplink_at_basis?: string; gateway_ref?: string | null;
     rssi?: number | null; snr?: string | null; gateway_count?: number };
@@ -165,7 +174,7 @@ export type HistoryEvent = {
   namespace?: string; value?: string; client?: string | null; site?: string; measurement_point?: string;
   earliest?: string; latest?: string; reported?: string | null; reason?: string | null; action?: string; entity?: string;
   client_id?: string | null; exception_id?: string; exception_type?: string; severity?: Severity;
-  latitude?: string; longitude?: string; captured_by?: string; capture_method?: string; accuracy_m?: string | null;
+  place?: string | null; latitude?: string; longitude?: string; captured_by?: string; capture_method?: string; accuracy_m?: string | null;
 };
 
 export type TimelineMessage = {
