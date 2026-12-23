@@ -294,6 +294,46 @@ export interface paths {
         patch: operations["change_client_api_clients__client_id__patch"];
         trace?: never;
     };
+    "/api/clients/{client_id}/site-list": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Save List
+         * @description Record a checked list. Each row answers for itself: installed, already_there, place_only or refused.
+         */
+        post: operations["save_list_api_clients__client_id__site_list_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/clients/{client_id}/site-list/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Read List
+         * @description Propose rows from a Word or CSV list. Records nothing.
+         */
+        post: operations["read_list_api_clients__client_id__site_list_read_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/clients/{client_id}/sites": {
         parameters: {
             query?: never;
@@ -2293,6 +2333,14 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** Body_read_list_api_clients__client_id__site_list_read_post */
+        Body_read_list_api_clients__client_id__site_list_read_post: {
+            /**
+             * File
+             * Format: binary
+             */
+            file: string;
+        };
         /** Body_upload_document_api_utility_documents_post */
         Body_upload_document_api_utility_documents_post: {
             /** Bill Reference */
@@ -2560,6 +2608,23 @@ export interface components {
             priority?: ("normal" | "urgent") | null;
             /** Title */
             title?: string | null;
+        };
+        /** ListRow */
+        ListRow: {
+            /**
+             * Bulk
+             * @default false
+             */
+            bulk: boolean;
+            /**
+             * Meter Number
+             * @default
+             */
+            meter_number: string;
+            /** Place */
+            place: string;
+            /** Site */
+            site: string;
         };
         /**
          * Location
@@ -3093,6 +3158,29 @@ export interface components {
             client_id: string;
             /** Since */
             since?: string | null;
+        };
+        /** SiteList */
+        SiteList: {
+            /**
+             * Bulk Model Id
+             * @description model for bulk meters not registered yet
+             */
+            bulk_model_id?: string | null;
+            /** File Name */
+            file_name?: string | null;
+            /**
+             * In Place Since
+             * Format: date
+             * @description the meters were in place by this day (organization time zone); their installations start with it
+             */
+            in_place_since: string;
+            /**
+             * Model Id
+             * @description model for meters not registered yet
+             */
+            model_id?: string | null;
+            /** Rows */
+            rows: components["schemas"]["ListRow"][];
         };
         /** SupplyChange */
         SupplyChange: {
@@ -3738,6 +3826,80 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["ClientChange"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_list_api_clients__client_id__site_list_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                client_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SiteList"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_list_api_clients__client_id__site_list_read_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                client_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_read_list_api_clients__client_id__site_list_read_post"];
             };
         };
         responses: {
