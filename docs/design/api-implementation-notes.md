@@ -237,3 +237,14 @@ The message chain (raw message, decoding with byte-level evidence, readings) and
 - **Supplies add up.** What a place holds is the sum of its movements and cannot go below zero. A stock count records the difference from the books. Quantities are exact decimals.
 - **Permission:** `meter.register`; everyone in the organization can look.
 - **Not covered:** purchase orders, suppliers, deliveries with rejected items (U-05), prices, and the other procurement tables of stage 1b in `docs/database/implementation-stages.md`. A reference such as a delivery note can be typed in.
+
+## MP: meter portal (`0029`, `mdms/api/meter_portal.py`, `mdms/client/hourly.py`, `frontend/src/screens/MeterPortal.tsx`, `MeterActions.tsx`)
+
+- **A page of its own** (MP-P1). `/meters/:id` and `/clients/:id/meters/:meterId` fill the page; registering a meter stays beside the list. The list's filters stay in the address, so closing returns to the same list.
+- **No supplier in it.** Alarm tiles are the events the meter has ever reported, measurement charts are whatever numeric measurements its decoder produces. A meter that reports no battery shows no battery.
+- **Hours are placed or not shown as hours** (MP-P2). `GET /api/meters/{id}/hourly` returns `reported` (the meter's own series, placed by the definition's anchor and order), `calculated` (from the register, readings at most two hours apart, nothing where it fell) and `unplaced` (values in the order sent). The Family A example definition doesn't say which hour a value covers, so its values are unplaced until DF-A3 and a definition that uses it are approved. `mdms.client.usage` stays the only source of consumption.
+- **Moving is one step.** `POST /api/meters/{id}/move` records the removal and the new installation in one transaction, through the same functions as the site layout.
+- **Files** (MP-P3) live in private storage; `ops.meter_file` keeps the hash and who added or took off each one.
+- **The event log** asks for new messages every ten seconds while it is open. It shows stored messages; the app still has no address where a network server delivers messages live.
+- **Export** is CSV in the organization's time zone. Text that a spreadsheet would run as a formula is escaped.
+- **Left out on purpose:** cost, credit, tokens and sales (tariffs and prepaid aren't designed), a usage forecast (no method agreed), valve commands and the queue of messages to the meter (remote commands need their own design), printing a code, and sign-in for customers.

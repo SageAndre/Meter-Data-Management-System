@@ -86,9 +86,9 @@ describe("client workspace", () => {
 
     await userEvent.click(within(rows[0]).getByRole("link", { name: "N-1" }));
     expect(where()).toBe("/clients/c1/meters/m1?category=k2");
-    expect(await within(pane).findByRole("heading", { name: "N-1" })).toBeInTheDocument();
-    expect(within(pane).getByRole("link", { name: "Maradu Primary School" })).toHaveAttribute("href", "/clients/c1?category=k2");
-    expect(screen.getAllByRole("link", { name: "Maradu Primary School" })[0].closest("tr")).toHaveAttribute("aria-selected", "true");
+    const portal = await screen.findByRole("article", { name: "N-1" });                  // the meter has the page to itself
+    expect(screen.queryByRole("region", { name: "Selected record" })).toBeNull();
+    expect(within(within(portal).getByRole("navigation")).getByRole("link", { name: "Maradu Primary School" })).toHaveAttribute("href", "/clients/c1?category=k2");
   });
 });
 
@@ -135,7 +135,7 @@ describe("meter profile", () => {
     const profile = screen.getByRole("region", { name: "Reporting profile" });
     expect(within(profile).getByText(/expected every 24 h, offline after 72 h without an uplink/)).toBeInTheDocument();
     expect(within(profile).getByText("provisional")).toBeInTheDocument();
-    expect(screen.getByText("Maradu Primary School")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Maradu Primary School" })).toHaveAttribute("href", "/clients/c1");
     await userEvent.click(screen.getByText("Show as a table"));
     const table = screen.getAllByRole("table").at(-1)!;
     expect(within(table).getByText(/incomplete, at least this much, today so far/)).toBeInTheDocument();

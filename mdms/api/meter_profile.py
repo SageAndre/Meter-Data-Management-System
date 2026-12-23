@@ -10,13 +10,14 @@ import datetime as dt
 import uuid
 from zoneinfo import ZoneInfo
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 
 from mdms.api.clients import _latest_values
 from mdms.api.communication import meter_communication
 from mdms.api.exceptions import open_exceptions_for_meter
 from mdms.api.gateways import meter_reception_history
 from mdms.api.deps import tenant_tx
+from mdms.api.geo import base_map
 from mdms.api.layouts import LOCATION_JSON
 from mdms.api.registry import _METER_LIST
 from mdms.client.usage import usage
@@ -37,14 +38,16 @@ def _org_zone(conn) -> ZoneInfo:
 # -- overview -------------------------------------------------------------------------------------------
 
 @router.get("/overview")
-def overview(meter_id: uuid.UUID, conn=Depends(tenant_tx), days: int = Query(14, ge=1, le=62)) -> dict:
+def overview(meter_id: uuid.UUID, request: Request, conn=Depends(tenant_tx), days: int = Query(14, ge=1, le=62)) -> dict:
     """Health at a glance, where the meter is installed now, latest values, alarms and daily usage."""
     meter = conn.execute(_METER_LIST + " AND m.id = %(id)s", {"id": meter_id}).fetchone()
     if not meter:
         raise HTTPException(status_code=404, detail="not_found")
     comm = conn.execute("""
         SELECT u.received_at AS last_received_at, u.uplink_at, u.uplink_at_basis, u.gateway_ref, u.rssi, u.snr::text AS snr,
-               u.gateway_count
+               u.gateway_count, u.raw_message_id, u.fport,
+               (SELECT g.frequency_hz FROM ingest.gateway_reception g WHERE g.raw_message_id = u.raw_message_id
+                   AND g.raw_message_received_at = u.received_at AND g.gateway_ref = u.gateway_ref LIMIT 1) AS frequency_hz
           FROM client.meter_last_uplink u WHERE u.meter_id = %s""", (meter_id,)).fetchone()
     comm = {**(comm or {}), **meter_communication(conn, meter_id)}
     installation = conn.execute(f"""
@@ -63,13 +66,29 @@ def overview(meter_id: uuid.UUID, conn=Depends(tenant_tx), days: int = Query(14,
            WHERE e.meter_id = %s AND e.superseded_by IS NULL AND e.state IN ('raised','cleared')
            ORDER BY e.event_type_id, e.occurred_at DESC, e.received_at DESC) s
          WHERE state = 'raised' ORDER BY code""", (meter_id,)).fetchall()
+    # Every alarm or state this meter has ever reported, as it stands now. A raised one has stood since the first
+    # report after it was last clear.
+    events = conn.execute("""
+        SELECT DISTINCT ON (t.code) t.code, e.state, e.occurred_at,
+               CASE WHEN e.state = 'raised' THEN (
+                 SELECT min(f.occurred_at) FROM observation.meter_event f
+                  WHERE f.meter_id = e.meter_id AND f.event_type_id = e.event_type_id AND f.superseded_by IS NULL AND f.state = 'raised'
+                    AND f.occurred_at > coalesce((SELECT max(c.occurred_at) FROM observation.meter_event c
+                          WHERE c.meter_id = e.meter_id AND c.event_type_id = e.event_type_id AND c.superseded_by IS NULL
+                            AND c.state = 'cleared' AND c.occurred_at < e.occurred_at), '-infinity')) END AS since
+          FROM observation.meter_event e JOIN catalog.measurement_type t ON t.id = e.event_type_id
+         WHERE e.meter_id = %s AND e.superseded_by IS NULL
+         ORDER BY t.code, e.occurred_at DESC, e.received_at DESC""", (meter_id,)).fetchall()
     latest = _latest_values(conn, [meter_id])[meter_id]
 
-    daily = []
+    daily, month = [], None
     if installation:
         tz = _org_zone(conn)
         now = conn.execute("SELECT now() AS n").fetchone()["n"]
         today = now.astimezone(tz).replace(hour=0, minute=0, second=0, microsecond=0)
+        if today.replace(day=1) < now:
+            u = usage(conn, installation["measurement_point_id"], today.replace(day=1), now)
+            month = {"value": u.value_decimal, "approximate": u.approximate, "unit": u.unit, "status": u.status, "lower_bound": u.is_lower_bound}
         for i in range(days - 1, -1, -1):
             start = today - dt.timedelta(days=i)
             # A local calendar day, built on the date so daylight-saving changes give 23 or 25 hours.
@@ -79,7 +98,8 @@ def overview(meter_id: uuid.UUID, conn=Depends(tenant_tx), days: int = Query(14,
                           "lower_bound": u.is_lower_bound, "flags": u.flags, "partial_day": end == now})
     stock = conn.execute("""SELECT s.state, l.name AS location, s.note FROM ops.meter_stock s LEFT JOIN ops.stock_location l ON l.id = s.location_id
                              WHERE s.meter_id = %s""", (meter_id,)).fetchone()
-    return {"stock": stock, "meter": meter, "communication": comm, "installation": installation, "alarms": alarms,
+    return {"stock": stock, "meter": meter, "communication": comm, "installation": installation, "alarms": alarms, "events": events,
+            "usage_month": month, "base_map": base_map(request),
             "last_readings": latest["last_readings"], "latest_measurements": latest["latest_measurements"],
             "daily_usage": daily, "exceptions": open_exceptions_for_meter(conn, meter_id)}
 
@@ -182,6 +202,17 @@ def history(meter_id: uuid.UUID, conn=Depends(tenant_tx)) -> dict:
         events.append({"at": x["moved_at"], "kind": x["action"], "place": x["place"], "reason": " · ".join(filter(None, (x["reference"], x["note"]))) or None,
                        "by": {"name": x["recorded_by"], "kind": "user" if x["recorded_by"] else "system", "recorded_at": x["recorded_at"]}})
 
+    # Photos and documents added to the meter, and taken off it (0029).
+    for f in conn.execute("""
+        SELECT f.title, f.uploaded_at, u.display_name AS uploaded_by, f.removed_at, r.display_name AS removed_by, f.removal_reason
+          FROM ops.meter_file f LEFT JOIN tenancy.app_user u ON u.id = f.uploaded_by LEFT JOIN tenancy.app_user r ON r.id = f.removed_by
+         WHERE f.meter_id = %s""", (meter_id,)):
+        events.append({"at": f["uploaded_at"], "kind": "file_added", "title": f["title"],
+                       "by": {"name": f["uploaded_by"], "kind": "user", "recorded_at": f["uploaded_at"]}})
+        if f["removed_at"]:
+            events.append({"at": f["removed_at"], "kind": "file_removed", "title": f["title"], "reason": f["removal_reason"],
+                           "by": {"name": f["removed_by"], "kind": "user", "recorded_at": f["removed_at"]}})
+
     # Exceptions about this meter (W3): when each was detected and how it was closed. Each opens its record.
     for x in conn.execute("""
         SELECT e.id, e.type_code, e.severity, e.status, e.reason, e.first_detected_at, e.closed_at, e.closed_by_kind,
@@ -210,7 +241,7 @@ def history(meter_id: uuid.UUID, conn=Depends(tenant_tx)) -> dict:
 
 @router.get("/timeline")
 def timeline(meter_id: uuid.UUID, conn=Depends(tenant_tx), before: str | None = Query(None),
-             limit: int = Query(100, ge=1, le=500)) -> dict:
+             limit: int = Query(100, ge=1, le=500), detail: bool = Query(False, description="with the payload and every decoded field")) -> dict:
     """This meter's uplinks newest first, each with what its current decoding produced. The client groups
     them by day in the organization's time zone."""
     _visible(conn, meter_id)
@@ -225,7 +256,7 @@ def timeline(meter_id: uuid.UUID, conn=Depends(tenant_tx), before: str | None = 
         where = "AND (m.received_at, m.id) < (%(b_ts)s, %(b_id)s)"
     rows = conn.execute(f"""
         SELECT m.id, m.received_at, m.fport, m.frame_counter, m.payload_status, m.payload_length,
-               d.id AS decoded_id, d.raw_message_received_at AS decoded_received_at, d.outcome AS decoding,
+               m.payload, d.output -> 'fields' AS fields, d.id AS decoded_id, d.raw_message_received_at AS decoded_received_at, d.outcome AS decoding,
                o.correlation_status AS correlation, o.is_representative,
                (SELECT count(*) FROM ingest.gateway_reception g
                  WHERE g.raw_message_id = m.id AND g.raw_message_received_at = m.received_at) AS gateways
@@ -263,6 +294,10 @@ def timeline(meter_id: uuid.UUID, conn=Depends(tenant_tx), before: str | None = 
     for r in rows:
         r["values"] = values.get(r.pop("decoded_id"), [])
         r.pop("decoded_received_at")
+        payload, fields = r.pop("payload"), r.pop("fields")
+        if detail:
+            r["payload_hex"] = None if payload is None else bytes(payload).hex()
+            r["fields"] = [{k: f.get(k) for k in ("name", "value", "unit", "evidence_basis")} for f in fields or [] if f.get("presence") == "present"]
     cursor = f"{rows[-1]['received_at'].isoformat()}|{rows[-1]['id']}" if more and rows else None
     return {"messages": rows, "next_cursor": cursor}
 

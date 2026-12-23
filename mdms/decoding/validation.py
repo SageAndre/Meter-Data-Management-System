@@ -382,6 +382,9 @@ class _Semantic:
         if kind == "interval_series":
             if source["type"] != "array" or not output.get("interval"):
                 self.err("7", path, "interval_series maps an array field and needs interval")
+            # DF-A3: a series without a clock of its own is placed by its reception, and must say so.
+            elif output["interval"]["anchor"] == "midnight_before_reception" and (output.get("time") or {}).get("basis") != "reception":
+                self.err("DF-A3", path, "anchor midnight_before_reception needs time.basis reception")
         if self.catalog is not None:
             mt = output["measurement_type"]
             if mt not in self.catalog.measurement_types:

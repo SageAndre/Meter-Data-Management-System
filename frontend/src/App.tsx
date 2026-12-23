@@ -47,8 +47,10 @@ export function AppRoutes() {
         <Route path="map" element={<Suspense fallback={<Loading />}><MapScreen /></Suspense>} />
         <Route path="meters" element={<Meters />}>
           <Route path="new" element={<RegisterMeter />} />
-          <Route path=":id" element={<MeterProfile />} />
         </Route>
+        {/* A meter has the whole page to itself (its portal), from the register and from its customer. */}
+        <Route path="meters/:id" element={<MeterProfile />} />
+        <Route path="clients/:id/meters/:meterId" element={<ClientMeterProfile />} />
         <Route path="messages" element={<Messages />}>
           <Route path=":id" element={<MessageDetail />} />
         </Route>
@@ -57,7 +59,6 @@ export function AppRoutes() {
         <Route path="clients" element={<Clients />}>
           <Route path="new" element={<NewClient />} />
           <Route path=":id" element={<ClientDetail />} />
-          <Route path=":id/meters/:meterId" element={<ClientMeterProfile />} />
           <Route path=":id/sites/:siteId" element={<SiteLayout />} />
           <Route path=":id/sites/:siteId/points/:pointId" element={<UtilityFigures />} />
         </Route>
