@@ -33,6 +33,13 @@
   --color-chart-soft: #dbeafe;
   --color-chart-grid: #e2e8f0;
   --color-chart-axis: #475569;
+  /* usage per hour: the chart blue from light to dark, with a grey for "nothing used" */
+  --color-chart-heat-0: #eef2f6;
+  --color-chart-heat-1: #bfdbfe;
+  --color-chart-heat-2: #93c5fd;
+  --color-chart-heat-3: #60a5fa;
+  --color-chart-heat-4: #2563eb;
+  --color-chart-heat-5: #1e3a8a;
 
   /* type */
   --font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;

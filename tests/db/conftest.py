@@ -183,10 +183,8 @@ DOCUMENT = {
 }
 
 
-@pytest.fixture(scope="session")
-def decoder(world):
-    """An approved, qualified tenant-A decoder version assigned to the test meter model on fPort 10,
-    and a +02:00 meter clock convention for the model."""
+def publish_decoder(world, document: dict, selector: str):
+    """An approved, qualified tenant-A decoder version assigned to the test meter model on one fPort."""
     a = world.a
     key = f"intake-{uuid.uuid4().hex[:8]}"
     with as_app(world, a.tokens["author"]) as c:
@@ -200,7 +198,7 @@ def decoder(world):
         c.execute("INSERT INTO catalog.decoder_test_suite_case VALUES (%s,%s)", (suite, case))
         c.execute("UPDATE catalog.decoder_test_suite SET status='frozen', frozen_at=now() WHERE id=%s", (suite,))
         v = c.execute("INSERT INTO catalog.decoder_version (decoder_definition_id, version, document, authored_by) "
-                      "VALUES (%s,'1.0.0',%s,%s) RETURNING id, content_sha256", (d, json.dumps(DOCUMENT), a.author_user)).fetchone()
+                      "VALUES (%s,'1.0.0',%s,%s) RETURNING id, content_sha256", (d, json.dumps(document), a.author_user)).fetchone()
         run = c.execute("INSERT INTO catalog.decoder_test_run (decoder_version_id, content_sha256, suite_id, suite_revision, "
                         "engine_version, outcome) VALUES (%s,%s,%s,1,'engine-test','passed') RETURNING id",
                         (v["id"], v["content_sha256"], suite)).fetchone()["id"]
@@ -209,9 +207,18 @@ def decoder(world):
         c.execute("SELECT catalog.transition_version(%s,'approved',%s,NULL)", (v["id"], run))
     with as_app(world, a.tokens["admin"]) as c:
         c.execute("INSERT INTO catalog.decoder_assignment (scope, organization_id, meter_model_key, selector_key, "
-                  "decoder_version_id, valid_during) VALUES ('tenant',%s,%s,'10',%s,tstzrange(now() - interval '30 days',NULL))",
-                  (a.org_id, str(world.platform["meter_model"]), v["id"]))
+                  "decoder_version_id, valid_during) VALUES ('tenant',%s,%s,%s,%s,tstzrange(now() - interval '30 days',NULL))",
+                  (a.org_id, str(world.platform["meter_model"]), selector, v["id"]))
+    return v["id"]
+
+
+@pytest.fixture(scope="session")
+def decoder(world):
+    """The constructed decoder on fPort 10, and a +02:00 meter clock convention for the model."""
+    a = world.a
+    version = publish_decoder(world, DOCUMENT, "10")
+    with as_app(world, a.tokens["admin"]) as c:
         c.execute("INSERT INTO catalog.clock_convention (organization_id, scope, meter_model_id, clock_source, convention, "
                   "utc_offset, basis, valid_during) VALUES (%s,'meter_model',%s,'meter','fixed_offset',interval '2 hours',"
                   "'inferred',tstzrange(now() - interval '30 days',NULL))", (a.org_id, world.platform["meter_model"]))
-    return v["id"]
+    return version

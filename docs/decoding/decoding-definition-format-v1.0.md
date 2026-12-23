@@ -394,3 +394,14 @@ Rules:
 - **D-48 (2026-12-19):** agreement between our decoder and a network-server codec establishes implementation agreement only: both could share the same wrong assumption. Such fields are `inferred`, cite `codec_comparison`, and feed register readings only after product-owner approval per field. Codec agreement never implies manufacturer documentation.
 - In the two example definitions, every field that rested on codec agreement is therefore `inferred`, and their register-reading outputs (totalisers and flow totals) were withdrawn until approved per field; the definitions' `notes` list them. `unverified` fields stayed `unverified`. No field is `documented` or `experimentally_verified`, because no manufacturer documentation or independent test exists yet.
 
+## 15. Amendment DF-A3: where an interval series belongs (proposed 2026-12-23)
+
+**Status: proposed.** The schema and validator accept it; no example or published definition uses it.
+
+Some meters send hourly values in a frame without a timestamp. The values then cover a day that only the moment of reception identifies, and may be sent newest first. v1.0 could not say either.
+
+- `interval.anchor` gains `midnight_before_reception`: the newest value ends at the last midnight, on the meter's own clock (§7.2), at or before the message was sent. It needs `time.basis` `reception` (rule DF-A3). Without a known clock convention the series stays unplaced.
+- `interval.order` (optional) is `earliest_first` (what v1.0 meant, and the default) or `latest_first`.
+- The placement carries the interval's own `evidence_basis`. An `unverified` interval is never placed on the clock.
+
+A late message (sent after the following midnight) would be placed a day late, because the frame itself has nothing to correct it. That risk is accepted only when a definition that uses this anchor is approved.

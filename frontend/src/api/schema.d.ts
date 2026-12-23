@@ -924,6 +924,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/free-positions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Free Positions
+         * @description Positions at customers' sites where no meter is installed now, so one can be put there.
+         */
+        get: operations["free_positions_api_free_positions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/gateways": {
         parameters: {
             query?: never;
@@ -1324,6 +1344,84 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/meters/{meter_id}/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export
+         * @description A CSV file of what the meter reported in a period (up to a year; daily usage up to 92 days). Values are exact, times carry their zone.
+         */
+        get: operations["export_api_meters__meter_id__export_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/meters/{meter_id}/files": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Meter Files */
+        get: operations["meter_files_api_meters__meter_id__files_get"];
+        put?: never;
+        /**
+         * Add File
+         * @description Keep a photo or document with the meter, under the same rules as bills (D-79): checked by content, 15 MB.
+         */
+        post: operations["add_file_api_meters__meter_id__files_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/meters/{meter_id}/files/{file_id}/content": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** File Content */
+        get: operations["file_content_api_meters__meter_id__files__file_id__content_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/meters/{meter_id}/files/{file_id}/remove": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Remove File
+         * @description Take a file off the meter's page. The file itself and who removed it are kept.
+         */
+        post: operations["remove_file_api_meters__meter_id__files__file_id__remove_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/meters/{meter_id}/history": {
         parameters: {
             query?: never;
@@ -1339,6 +1437,47 @@ export interface paths {
         get: operations["history_api_meters__meter_id__history_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/meters/{meter_id}/hourly": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Meter Hourly
+         * @description Usage per hour of each day (by default the last 7), from the hourly values the meter sends and from its
+         *     register readings, each on its own. Values whose hour its definition doesn't establish come back unplaced.
+         */
+        get: operations["meter_hourly_api_meters__meter_id__hourly_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/meters/{meter_id}/move": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Move
+         * @description Remove the meter where it is and install it elsewhere, both or neither. Two records, as if done apart.
+         */
+        post: operations["move_api_meters__meter_id__move_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1399,6 +1538,27 @@ export interface paths {
          *     them by day in the organization's time zone.
          */
         get: operations["timeline_api_meters__meter_id__timeline_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/meters/{meter_id}/trends": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Meter Trends
+         * @description Everything numeric the meter measured besides its registers (battery, temperature, leak volume: whatever
+         *     its decoder produces), as the last value of each day in the organization's time zone.
+         */
+        get: operations["meter_trends_api_meters__meter_id__trends_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2123,6 +2283,16 @@ export interface components {
              */
             target_id?: string | null;
         };
+        /** Body_add_file_api_meters__meter_id__files_post */
+        Body_add_file_api_meters__meter_id__files_post: {
+            /**
+             * File
+             * Format: binary
+             */
+            file: string;
+            /** Title */
+            title: string;
+        };
         /** Body_upload_document_api_utility_documents_post */
         Body_upload_document_api_utility_documents_post: {
             /** Bill Reference */
@@ -2283,6 +2453,11 @@ export interface components {
             unit?: string | null;
             /** Value */
             value?: string | null;
+        };
+        /** FileRemoval */
+        FileRemoval: {
+            /** Reason */
+            reason: string;
         };
         /** Finish */
         Finish: {
@@ -2446,6 +2621,28 @@ export interface components {
              * @description delivery note, order or job number
              */
             reference?: string | null;
+        };
+        /** Move */
+        Move: {
+            /**
+             * Installed At
+             * Format: date-time
+             */
+            installed_at: string;
+            /** @description coordinates at the new place; the old ones stay with the old installation */
+            location?: components["schemas"]["Location"] | null;
+            /**
+             * Meter Position Id
+             * Format: uuid
+             */
+            meter_position_id: string;
+            /** Removal Reason */
+            removal_reason: string;
+            /**
+             * Removed At
+             * Format: date-time
+             */
+            removed_at: string;
         };
         /** NewAssignment */
         NewAssignment: {
@@ -4806,6 +5003,39 @@ export interface operations {
             };
         };
     };
+    free_positions_api_free_positions_get: {
+        parameters: {
+            query?: {
+                q?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     gateways_api_gateways_get: {
         parameters: {
             query?: {
@@ -5556,6 +5786,179 @@ export interface operations {
             };
         };
     };
+    export_api_meters__meter_id__export_get: {
+        parameters: {
+            query?: {
+                kind?: "readings" | "measurements" | "messages" | "daily-usage";
+                first?: string | null;
+                last?: string | null;
+            };
+            header?: never;
+            path: {
+                meter_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    meter_files_api_meters__meter_id__files_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                meter_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_file_api_meters__meter_id__files_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                meter_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_add_file_api_meters__meter_id__files_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    file_content_api_meters__meter_id__files__file_id__content_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                meter_id: string;
+                file_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_file_api_meters__meter_id__files__file_id__remove_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                meter_id: string;
+                file_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FileRemoval"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     history_api_meters__meter_id__history_get: {
         parameters: {
             query?: never;
@@ -5569,6 +5972,79 @@ export interface operations {
         responses: {
             /** @description Successful Response */
             200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    meter_hourly_api_meters__meter_id__hourly_get: {
+        parameters: {
+            query?: {
+                first?: string | null;
+                last?: string | null;
+            };
+            header?: never;
+            path: {
+                meter_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    move_api_meters__meter_id__move_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                meter_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Move"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -5665,6 +6141,43 @@ export interface operations {
             query?: {
                 before?: string | null;
                 limit?: number;
+                /** @description with the payload and every decoded field */
+                detail?: boolean;
+            };
+            header?: never;
+            path: {
+                meter_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    meter_trends_api_meters__meter_id__trends_get: {
+        parameters: {
+            query?: {
+                days?: number;
             };
             header?: never;
             path: {
