@@ -15,6 +15,11 @@ from mdms.api.layouts import LOCATION_JSON
 router = APIRouter(prefix="/api/map", tags=["map"])
 
 
+def base_map(request: Request) -> dict | None:
+    s = request.app.state.settings
+    return {"tile_url": s.map_tile_url, "attribution": s.map_attribution, "max_zoom": s.map_max_zoom} if s.map_tile_url else None
+
+
 @router.get("/meters")
 def map_meters(request: Request, conn=Depends(tenant_tx)) -> dict:
     """Meters installed now: identity, customer, place, communication state, open exceptions, coordinates."""
@@ -40,9 +45,7 @@ def map_meters(request: Request, conn=Depends(tenant_tx)) -> dict:
                       WHERE status IN ('open', 'acknowledged') GROUP BY meter_id) x ON x.meter_id = a.meter_id
          WHERE a.possible_during @> now() AND a.site_owned_during @> now()
          ORDER BY cu.meter_number, a.meter_id""").fetchall()
-    s = request.app.state.settings
-    base = {"tile_url": s.map_tile_url, "attribution": s.map_attribution, "max_zoom": s.map_max_zoom} if s.map_tile_url else None
-    return {"meters": rows, "base_map": base}
+    return {"meters": rows, "base_map": base_map(request)}
 
 
 @router.get("/infrastructure")

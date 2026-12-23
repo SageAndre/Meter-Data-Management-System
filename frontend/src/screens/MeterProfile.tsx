@@ -1,191 +1,84 @@
-// The meter profile (OW-P7..P9): one page per meter with tabs. Status labels always sit next to the evidence
+// The meter portal (OW-P7..P9, MP-P1): one full page per meter, with its actions in the header and tabs. Status labels always sit next to the evidence
 // they come from (the last received time, the rule used), and every message opens the full decoding chain.
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { api, call } from "../api/client";
-import type { Communication, ExceptionRow, HistoryEvent, MeterDetail, MeterOverview, NetworkView, ReportingSettings, TimelineMessage } from "../api/types";
+import type { ExceptionRow, HistoryEvent, MeterDetail, MeterOverview, NetworkView, TimelineMessage } from "../api/types";
+import { useLoad } from "../api/useLoad";
 import { useSession } from "../auth/session";
-import { ProfileLine, StateEvidence, TILE_TONE, profileRule } from "../components/CommState";
-import { Button, ErrorNotice, Loading, Select } from "../components/ui";
-import { locationSource } from "../components/Location";
+import { StateTag } from "../components/CommState";
+import { Button, ErrorNotice, Loading } from "../components/ui";
 import { DailyLine } from "../components/DailyLine";
-import { MeterJobs } from "./FieldJobs";
-import { UsageChart } from "../components/UsageChart";
-import { MeterExceptions, SeverityTag, StatusTag, typeLabel } from "./Exceptions";
+import { MeterHistory } from "../components/MeterHistory";
+import { MeterActions } from "./MeterActions";
+import { EventLogTab, FilesTab, OverviewTab, UsageTab } from "./MeterPortal";
+import { SeverityTag, StatusTag, typeLabel } from "./Exceptions";
 import { CloseDetail, Crumbs } from "../components/workspace";
 import { dayKey, formatDate, periodDays, formatDay, formatDecimal, formatInstant, formatTime } from "../format";
 import { t, type MessageKey } from "../i18n";
 
-const TABS = ["overview", "history", "messages", "network", "exceptions", "details"] as const;
-type Tab = (typeof TABS)[number];
+const TABS = ["overview", "usage", "messages", "log", "network", "exceptions", "history", "files", "details"] as const;
+export type MeterTab = (typeof TABS)[number];
 
-function useLoad<T>(load: () => Promise<T>, deps: unknown[]): { data: T | null; error: unknown } {
-  const [state, setState] = useState<{ data: T | null; error: unknown }>({ data: null, error: null });
-  useEffect(() => {
-    let current = true;
-    setState({ data: null, error: null });
-    load().then((data) => current && setState({ data, error: null }), (error) => current && setState({ data: null, error }));
-    return () => { current = false; };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, deps);
-  return state;
-}
-
-/** A meter's profile. Opened from the meter register, or (with `clientId`) from the customer it is installed at. */
+/** A meter's page. Opened from the meter register, or (with `clientId`) from the customer it is installed at. */
 export function MeterProfile({ clientId }: { clientId?: string }) {
   const back = clientId ? `/clients/${clientId}` : "/meters";
   const { id, meterId } = useParams();
   const mid = meterId ?? id!;
   const [params, setParams] = useSearchParams();
-  const tab = (TABS as readonly string[]).includes(params.get("tab") ?? "") ? (params.get("tab") as Tab) : "overview";
+  const tab = (TABS as readonly string[]).includes(params.get("tab") ?? "") ? (params.get("tab") as MeterTab) : "overview";
   const [version, setVersion] = useState(0);
   const { data, error } = useLoad(() => call<MeterOverview>(api.GET("/api/meters/{meter_id}/overview", { params: { path: { meter_id: mid } } })), [mid, version]);
 
-  function show(next: Tab) {
+  function show(next: MeterTab) {
     const p = new URLSearchParams(params);
     if (next === "overview") p.delete("tab"); else p.set("tab", next);
     setParams(p, { replace: true });
   }
 
-  if (error) return <><div className="pane-head"><span /><CloseDetail to={back} /></div><ErrorNotice error={error} /></>;
+  if (error) return <div className="portal"><div className="pane-head"><span /><CloseDetail to={back} /></div><ErrorNotice error={error} /></div>;
   if (!data) return <Loading />;
   const m = data.meter;
+  const inst = data.installation;
+  const changed = () => setVersion((v) => v + 1);
   return (
-    <article aria-label={m.meter_number}>
-      <Crumbs path={clientId
-        ? [{ label: t("nav.customers"), to: "/clients" }, { label: data.installation?.client_id === clientId ? data.installation.client : null, to: back }, { label: m.meter_number }]
-        : [{ label: t("nav.metering"), to: "/meters" }, { label: m.meter_number }]} />
-      <div className="pane-head">
-        <div>
-          <h1>{m.meter_number}</h1>
-          <p className="muted">{m.manufacturer} {m.model} · <span className="mono">{m.serial}</span>
-            {m.identities.map((i) => <span key={i.value} className="tag mono" title={i.namespace}>{i.value}</span>)}</p>
+    <article className="portal" aria-label={m.meter_number}>
+      <header className="portal-head">
+        <Crumbs path={clientId
+          ? [{ label: t("nav.customers"), to: "/clients" }, { label: inst?.client_id === clientId ? inst.client : t("portal.customer"), to: back }, { label: m.meter_number }]
+          : [{ label: t("nav.metering"), to: "/meters" }, { label: m.meter_number }]} />
+        <div className="pane-head">
+          <div>
+            <div className="row"><h1>{m.meter_number}</h1><StateTag state={data.communication.state} /></div>
+            <p className="muted">{m.manufacturer} {m.model} · {t("portal.serial")} <span className="mono">{m.serial}</span>{" "}
+              {m.identities.map((i) => <span key={i.value} className="tag mono" title={i.namespace}>{i.value}</span>)}</p>
+            <p>{inst ? <><Link to={`/clients/${inst.client_id}`}>{inst.client}</Link> · <Link to={`/clients/${inst.client_id}/sites/${inst.site_id}`}>{inst.site}</Link> · {inst.measurement_point}</>
+              : <span className="muted">{t("profile.notInstalled")} {data.stock && data.stock.state !== "installed" && t(`stock.meter.${data.stock.state}` as MessageKey, { place: data.stock.location ?? "", reason: data.stock.note ?? "" })}</span>}</p>
+          </div>
+          <CloseDetail to={back} />
         </div>
-        <CloseDetail to={back} />
-      </div>
-      <div className="tabs" role="tablist" aria-label={t("profile.tabs")}>
-        {TABS.map((x) => (
-          <button key={x} type="button" role="tab" aria-selected={tab === x} className={tab === x ? "on" : ""} onClick={() => show(x)}>
-            {t(`profile.tab.${x}` as MessageKey)}
-          </button>
-        ))}
-      </div>
-      <div role="tabpanel" aria-label={t(`profile.tab.${tab}` as MessageKey)}>
-        {tab === "overview" && <OverviewTab o={data} meterId={mid} onChanged={() => setVersion((v) => v + 1)} />}
-        {tab === "history" && <HistoryTab meterId={mid} />}
+        <MeterActions o={data} onChanged={changed} />
+        <div className="tabs" role="tablist" aria-label={t("profile.tabs")}>
+          {TABS.map((x) => (
+            <button key={x} type="button" role="tab" aria-selected={tab === x} className={tab === x ? "on" : ""} onClick={() => show(x)}>
+              {t(`profile.tab.${x}` as MessageKey)}
+            </button>
+          ))}
+        </div>
+      </header>
+      <div role="tabpanel" aria-label={t(`profile.tab.${tab}` as MessageKey)} className={tab === "overview" ? undefined : "portal-panel"}>
+        {tab === "overview" && <OverviewTab o={data} onChanged={changed} onOpen={show} />}
+        {tab === "usage" && <UsageTab o={data} />}
         {tab === "messages" && <MessagesTab meterId={mid} />}
+        {tab === "log" && <EventLogTab meterId={mid} />}
         {tab === "network" && <NetworkTab meterId={mid} />}
         {tab === "exceptions" && <ExceptionsTab meterId={mid} />}
+        {tab === "history" && <HistoryTab meterId={mid} />}
+        {tab === "files" && <FilesTab meterId={mid} />}
         {tab === "details" && <DetailsTab meterId={mid} />}
       </div>
     </article>
   );
-}
-
-function Tile({ label, children, note, tone }: { label: string; children: ReactNode; note?: ReactNode; tone?: string }) {
-  return (
-    <div className={`tile${tone ? ` tile-${tone}` : ""}`}>
-      <div className="tile-label">{label}</div>
-      <div className="tile-value">{children}</div>
-      {note && <div className="tile-note">{note}</div>}
-    </div>
-  );
-}
-
-/** Which reporting profile judged the state, and (with catalog.manage) a profile for this meter alone. */
-function ReportingProfile({ c, meterId, onChanged }: { c: Communication; meterId: string; onChanged: () => void }) {
-  const { can } = useSession();
-  const manage = can("catalog.manage");
-  const [settings, setSettings] = useState<ReportingSettings | null>(null);
-  const [error, setError] = useState<unknown>(null);
-  useEffect(() => {
-    if (manage) call<ReportingSettings>(api.GET("/api/reporting-profiles")).then(setSettings, setError);
-  }, [manage]);
-  const own = c.profile?.source === "meter" ? c.profile.id : "";
-
-  async function choose(value: string) {
-    setError(null);
-    try {
-      await call(api.PUT("/api/reporting-profiles/assignment", { body: { scope: "meter", target_id: meterId,
-        reporting_profile_id: value || null } }));
-      onChanged();
-    } catch (e) { setError(e); }
-  }
-
-  return (
-    <section className="reporting" aria-label={t("state.profile")}>
-      <h2>{t("state.profile")}</h2>
-      <p><ProfileLine c={c} /></p>
-      <p className="muted small">{t("state.explain")}</p>
-      {manage && settings && (
-        <Select label={t("state.change")} value={own} onChange={(e) => choose(e.target.value)}
-          options={[{ value: "", label: t("state.useInherited") },
-            ...settings.profiles.filter((p) => p.active || p.id === own).map((p) => ({ value: p.id, label: `${p.name} (${profileRule(p)})` }))]} />
-      )}
-      <ErrorNotice error={error} />
-    </section>
-  );
-}
-
-function OverviewTab({ o, meterId, onChanged }: { o: MeterOverview; meterId: string; onChanged: () => void }) {
-  const { me } = useSession();
-  const tz = me?.organization.time_zone;
-  const c = o.communication;
-  const inst = o.installation;
-  return (
-    <>
-      <div className="tiles">
-        <Tile label={t("profile.status")} tone={TILE_TONE[c.state]} note={<StateEvidence c={c} tz={tz} />}>
-          {t(`state.${c.state}` as MessageKey)}
-        </Tile>
-        <Tile label={t("profile.signal")} note={c.gateway_ref ? t("profile.bestGateway", { gw: c.gateway_ref, n: c.gateway_count ?? 0 }) : undefined}>
-          {c.rssi != null ? `${c.rssi} dBm · ${c.snr} dB` : t("common.noData")}
-        </Tile>
-        {o.last_readings.map((r) => (
-          <Tile key={r.register} label={t("profile.register", { register: r.register })}
-            note={<>{formatInstant(r.measured_at, tz)}{r.quality_status !== "accepted" && <> · {r.quality_status}</>}
-              {r.raw_message_id && <> · <Link to={`/messages/${r.raw_message_id}`}>{t("profile.sourceMessage")}</Link></>}</>}>
-            {formatDecimal(r.value)} <span className="unit">{r.unit}</span>
-          </Tile>
-        ))}
-        {o.latest_measurements.map((x) => (
-          <Tile key={x.type} label={x.type.replace(/_/g, " ")} note={<>{formatInstant(x.measured_at, tz)}
-            {x.raw_message_id && <> · <Link to={`/messages/${x.raw_message_id}`}>{t("profile.sourceMessage")}</Link></>}</>}>
-            {x.value === null ? t("common.noData") : <>{formatDecimal(x.value)} <span className="unit">{x.unit}</span></>}
-          </Tile>
-        ))}
-      </div>
-      <MeterExceptions items={o.exceptions ?? []} />
-      <ReportingProfile c={c} meterId={meterId} onChanged={onChanged} />
-
-      <h2>{t("profile.alarms")}</h2>
-      {o.alarms.length === 0 ? <p className="muted">{t("profile.noAlarms")}</p> : (
-        <ul className="plain">{o.alarms.map((a) => <li key={a.code}><span className="tag tag-danger">{a.code}</span> {t("profile.since", { at: formatInstant(a.occurred_at, tz) })}</li>)}</ul>
-      )}
-
-      <h2>{t("profile.installedAt")}</h2>
-      {!inst ? <p className="muted">{t("profile.notInstalled")} {o.stock && o.stock.state !== "installed" && t(`stock.meter.${o.stock.state}` as MessageKey, { place: o.stock.location ?? "", reason: o.stock.note ?? "" })}</p> : (
-        <p>
-          <strong>{inst.client}</strong> · {inst.site} · {inst.measurement_point} <span className="muted">({inst.purpose})</span><br />
-          <span className="muted">{inst.address}{inst.address && " · "}{t("profile.installedSince", { at: formatDate(inst.installed_latest, tz) })}
-            {inst.uncertain && <> · {t("profile.installUncertain")}</>}</span><br />
-          {inst.location ? <>{inst.location.latitude}, {inst.location.longitude} <span className="muted">· {t("location.captured", {
-            source: locationSource(inst.location), who: inst.location.captured_by, at: formatDate(inst.location.captured_at, tz) })}</span> · <Link to={`/map?meter=${meterId}`}>{t("map.show")}</Link></>
-            : <span className="tag tag-warning">{t("location.none")}</span>}
-        </p>
-      )}
-
-      <MeterJobs meterId={meterId} installed={!!inst} />
-
-      <h2>{t("profile.usage.title", { n: o.daily_usage.length })}</h2>
-      {o.daily_usage.length === 0 ? <p className="muted">{t("profile.usage.none")}</p> : <UsageChart days={o.daily_usage} />}
-    </>
-  );
-}
-
-function who(by: HistoryEvent["by"]): string {
-  if (!by) return "";
-  return by.name ?? (by.kind === "system" ? t("profile.history.system") : t("profile.history.someone"));
 }
 
 function ExceptionsTab({ meterId }: { meterId: string }) {
@@ -211,44 +104,10 @@ function ExceptionsTab({ meterId }: { meterId: string }) {
 }
 
 function HistoryTab({ meterId }: { meterId: string }) {
-  const { me } = useSession();
-  const tz = me?.organization.time_zone;
   const { data, error } = useLoad(() => call<{ events: HistoryEvent[] }>(api.GET("/api/meters/{meter_id}/history", { params: { path: { meter_id: meterId } } })), [meterId]);
   if (error) return <ErrorNotice error={error} />;
   if (!data) return <Loading />;
-  if (data.events.length === 0) return <p className="muted">{t("profile.history.none")}</p>;
-  return (
-    <ol className="history">
-      {data.events.map((e, i) => (
-        <li key={i} className={e.superseded ? "superseded" : undefined}>
-          <div className="when">{formatInstant(e.at, tz)}</div>
-          <div className="what">
-            <strong>{e.exception_id
-              ? <Link to={`/exceptions/${e.exception_id}`}>{t(`profile.history.${e.kind}` as MessageKey, describe(e))}</Link>
-              : t(`profile.history.${e.kind}` as MessageKey, describe(e))}</strong>
-            {e.severity && <> <SeverityTag severity={e.severity} /></>}
-            {e.client_id && <> · <Link to={`/clients/${e.client_id}`}>{t("profile.history.openClient")}</Link></>}
-            {(e.earliest && e.latest && e.earliest !== e.latest) && (
-              <div className="muted">{t("profile.history.between", { from: formatInstant(e.earliest, tz), to: formatInstant(e.latest, tz) })}</div>)}
-            {e.reported && <div className="muted">{t("profile.history.reported", { text: e.reported })}</div>}
-            {e.reason && <div className="muted">{t("profile.history.reason", { text: e.reason })}</div>}
-            {(e.superseded || e.correction) && <div><span className="tag">{e.superseded ? t("profile.history.corrected") : t("profile.history.correction")}</span></div>}
-            {e.by && <div className="muted small">{t("profile.history.by", { who: who(e.by), at: formatInstant(e.by.recorded_at, tz) })}</div>}
-          </div>
-        </li>
-      ))}
-    </ol>
-  );
-}
-
-function describe(e: HistoryEvent): Record<string, string> {
-  return {
-    number: e.meter_number ?? "", model: e.comm_model ?? "", technology: e.technology ?? "", basis: e.link_basis ?? "",
-    namespace: e.namespace ?? "", value: e.value ?? "", client: e.client ?? t("profile.history.noClient"), site: e.site ?? "",
-    point: e.measurement_point ?? "", action: e.action ?? "", type: e.exception_type ? typeLabel(e.exception_type) : "",
-    who: e.captured_by ?? "", place: e.place ?? "", lat: e.latitude ?? "", lon: e.longitude ?? "", source: e.kind === "located" ? locationSource({
-      capture_method: e.capture_method === "device" ? "device" : "manual", accuracy_m: e.accuracy_m ?? null }) : "",
-  };
+  return <MeterHistory events={data.events} />;
 }
 
 function MessagesTab({ meterId }: { meterId: string }) {

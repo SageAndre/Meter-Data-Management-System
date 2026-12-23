@@ -156,11 +156,15 @@ export type MeterOverview = {
   stock: { state: StockState; location: string | null; note: string | null } | null;
   meter: MeterRow;
   communication: Communication & { last_received_at?: string; uplink_at?: string; uplink_at_basis?: string; gateway_ref?: string | null;
-    rssi?: number | null; snr?: string | null; gateway_count?: number };
+    rssi?: number | null; snr?: string | null; gateway_count?: number; raw_message_id?: string; fport?: number | null; frequency_hz?: number | null };
   installation: { installation_id: string; measurement_point_id: string; measurement_point: string; purpose: string; site_id: string; site: string;
     address: string | null; client_id: string; client: string; installed_earliest: string; installed_latest: string; uncertain: boolean;
     location: InstallationLocation | null } | null;
   alarms: { code: string; occurred_at: string }[];
+  /** Every alarm or state the meter ever reported, as it stands now. */
+  events?: { code: string; state: "raised" | "cleared" | "momentary"; occurred_at: string; since: string | null }[];
+  usage_month?: { value: string | null; approximate: string | null; unit: string; status: string; lower_bound: boolean } | null;
+  base_map?: BaseMap | null;
   last_readings: LatestReading[];
   latest_measurements: LatestMeasurement[];
   daily_usage: DailyUsage[];
@@ -174,13 +178,15 @@ export type HistoryEvent = {
   namespace?: string; value?: string; client?: string | null; site?: string; measurement_point?: string;
   earliest?: string; latest?: string; reported?: string | null; reason?: string | null; action?: string; entity?: string;
   client_id?: string | null; exception_id?: string; exception_type?: string; severity?: Severity;
-  place?: string | null; latitude?: string; longitude?: string; captured_by?: string; capture_method?: string; accuracy_m?: string | null;
+  title?: string; place?: string | null; latitude?: string; longitude?: string; captured_by?: string; capture_method?: string; accuracy_m?: string | null;
 };
 
 export type TimelineMessage = {
   id: string; received_at: string; fport: number | null; frame_counter: number | null; payload_status: string; payload_length: number | null;
   decoding: string | null; correlation: string | null; is_representative: boolean | null; gateways: number;
   values: { kind: "reading" | "measurement" | "event"; name: string; value: string | null; unit: string | null; quality: string | null }[];
+  /** Only when asked for with detail. */
+  payload_hex?: string | null; fields?: { name: string; value: unknown; unit: string | null; evidence_basis: string }[];
 };
 
 export type NetworkView = {
@@ -373,3 +379,16 @@ export type FieldJob = { id: string; number: number; kind: JobKind; title: strin
 export type FieldJobDetail = FieldJob & { history: { id: string; at: string; action: string; detail: { text?: string } & Record<string, unknown>; actor: string | null }[] };
 
 export type MapMeters = { meters: MapMeter[]; base_map: BaseMap | null };
+
+// Meter portal.
+export type HourDay = { day: string; hours: (string | null)[] };
+export type HourlyUsage = { first: string; last: string;
+  reported: { unit: string | null; evidence: string[]; days: HourDay[] } | null;
+  unplaced: { raw_message_id: string; received_at: string; values: (number | string | null)[]; unit: string | null; duration: string | null; evidence_basis: string | null }[];
+  calculated: { unit: string; days: HourDay[] } | null };
+export type MeterTrends = { days: number; series: { type: string; unit: string | null; points: { day: string; value: string; measured_at: string }[] }[] };
+export type FreePosition = { position_id: string; channel: string; point_id: string; point: string; site_id: string; site: string; address: string | null;
+  client_id: string; client: string };
+export type MeterFile = { id: string; title: string; media_type: string; size_bytes: number; uploaded_at: string; uploaded_by: string | null;
+  site: string | null; measurement_point: string | null };
+export type ExportKind = "readings" | "measurements" | "messages" | "daily-usage";

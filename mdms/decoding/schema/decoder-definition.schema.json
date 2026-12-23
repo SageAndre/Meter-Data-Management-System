@@ -984,7 +984,14 @@
               "enum": [
                 "unknown",
                 "first_element_ends_at_time",
-                "last_element_ends_at_time"
+                "last_element_ends_at_time",
+                "midnight_before_reception"
+              ]
+            },
+            "order": {
+              "enum": [
+                "earliest_first",
+                "latest_first"
               ]
             },
             "evidence_basis": {
