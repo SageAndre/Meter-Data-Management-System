@@ -111,7 +111,7 @@ function MoveMeters({ ids, places, onDone }: { ids: string[]; places: StockLocat
     } catch (x) { setError(x); setBusy(false); }
   }
   return (
-    <form className="form-card" aria-label={t("stock.move")} onSubmit={save}>
+    <form className="form-card boxed" aria-label={t("stock.move")} onSubmit={save}>
       <p><strong>{t(ids.length === 1 ? "stock.pickedOne" : "stock.picked", { n: ids.length })}</strong></p>
       <div className="field-row">
         <Select label={t("stock.action")} value={action} onChange={(e) => setAction(e.target.value as "placed")}
@@ -224,7 +224,7 @@ export function SupplyPane() {
       <div className="pane-head"><h1>{s.name}</h1><CloseDetail to="/stock/supplies" /></div>
       <dl className="facts">
         <div className="fact"><dt>{t("supplies.onHand")}</dt><dd><strong>{formatDecimal(s.on_hand)}</strong> {s.unit}{s.low && <> <span className="tag tag-warning">{t("supplies.low")}</span></>}</dd></div>
-        {s.places.map((p) => <div className="fact" key={p.id}><dt>{p.name}</dt><dd>{formatDecimal(p.on_hand)} {s.unit}</dd></div>)}
+        {s.places.map((p) => <div className="fact" key={p.id}><dt className="verbatim">{p.name}</dt><dd>{formatDecimal(p.on_hand)} {s.unit}</dd></div>)}
         <div className="fact"><dt>{t("supplies.reorderAt")}</dt><dd>{s.reorder_at ? `${formatDecimal(s.reorder_at)} ${s.unit}` : t("common.none")}</dd></div>
       </dl>
       <ErrorNotice error={error} />
@@ -232,7 +232,7 @@ export function SupplyPane() {
       {can(PERMISSION) && open.length > 0 && (step ? <SupplyForm key={step} action={step} item={s} places={open} onCancel={() => setStep(null)}
         onSave={(body) => run(call(api.POST("/api/stock/supplies/{item_id}/movements", { ...path, body })))} />
         : reorder !== null ? (
-          <form className="form-card" onSubmit={(e) => { e.preventDefault(); run(call(api.PATCH("/api/stock/supplies/{item_id}", { ...path, body: { reorder_at: reorder || null } }))); }}>
+          <form className="form-card boxed" onSubmit={(e) => { e.preventDefault(); run(call(api.PATCH("/api/stock/supplies/{item_id}", { ...path, body: { reorder_at: reorder || null } }))); }}>
             <Field label={t("supplies.reorderAt")} hint={t("supplies.reorderHint")} type="number" min={0} step="any" value={reorder} onChange={(e) => setReorder(e.target.value)} />
             <div className="row"><Button type="submit" variant="primary">{t("common.save")}</Button><Button onClick={() => setReorder(null)}>{t("common.cancel")}</Button></div>
           </form>
@@ -261,7 +261,7 @@ function SupplyForm({ action, item, places, onSave, onCancel }: { action: Supply
   const from = action === "used" || action === "moved" ? item.places : places;
   const held = item.places.find((p) => p.id === place)?.on_hand ?? "0";
   return (
-    <form className="form-card" aria-label={t(`supplies.do.${action}` as MessageKey)} onSubmit={(e) => { e.preventDefault();
+    <form className="form-card boxed" aria-label={t(`supplies.do.${action}` as MessageKey)} onSubmit={(e) => { e.preventDefault();
       onSave({ action, location_id: place, to_location_id: action === "moved" ? to : null, quantity: n, reference: reference.trim() || null, note: note.trim() || null }); }}>
       <div className="field-row">
         <Select label={t(action === "moved" ? "supplies.from" : "stock.place")} required value={from.some((p) => p.id === place) ? place : ""} onChange={(e) => setPlace(e.target.value)} options={placeOptions(from, "layout.choose")} />
@@ -295,7 +295,7 @@ export function StockPlaces() {
       <p className="muted">{t("places.intro")}</p>
       <ErrorNotice error={error ?? loadError} />
       {can(PERMISSION) && (
-        <form className="form-card" aria-label={t("stock.addPlace")} onSubmit={(e) => { e.preventDefault(); run(call(api.POST("/api/stock/locations", { body: { name, kind } })), () => setName("")); }}>
+        <form className="form-card boxed" aria-label={t("stock.addPlace")} onSubmit={(e) => { e.preventDefault(); run(call(api.POST("/api/stock/locations", { body: { name, kind } })), () => setName("")); }}>
           <div className="field-row">
             <Field label={t("places.name")} required maxLength={200} value={name} onChange={(e) => setName(e.target.value)} />
             <Select label={t("places.kind")} value={kind} onChange={(e) => setKind(e.target.value as StockLocation["kind"])} options={KINDS.map((k) => ({ value: k, label: t(`places.kind.${k}` as MessageKey) }))} />
