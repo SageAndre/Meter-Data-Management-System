@@ -4,7 +4,7 @@
 // figures for any period, with how it was worked out.
 import { useEffect, useState, type FormEvent } from "react";
 import { useParams } from "react-router-dom";
-import { api, ApiError, call, readCookie } from "../api/client";
+import { api, call, upload } from "../api/client";
 import type { FigureKind, FigureUsage, PointFigures, UtilityDocument, UtilityFigure } from "../api/types";
 import { useSession } from "../auth/session";
 import { Button, ErrorNotice, Field, Loading, Select } from "../components/ui";
@@ -20,15 +20,7 @@ export async function uploadDocument(file: File, kind: string, reference: string
   form.append("file", file);
   form.append("document_kind", kind);
   if (reference) form.append("bill_reference", reference);
-  // A plain fetch: the browser sets the multipart boundary itself. CSRF is the same double submit as everywhere.
-  let r: Response;
-  try {
-    r = await globalThis.fetch("/api/utility-documents", { method: "POST", body: form, credentials: "same-origin",
-      headers: { "X-CSRF-Token": decodeURIComponent(readCookie("mdms_csrf") ?? "") } });
-  } catch { throw new ApiError(0, "network"); }
-  const body = await r.json().catch(() => ({}));
-  if (!r.ok) throw new ApiError(r.status, body.error ?? "generic", body.message);
-  return body;
+  return upload("/api/utility-documents", form);
 }
 
 function when(f: UtilityFigure, tz?: string): string {

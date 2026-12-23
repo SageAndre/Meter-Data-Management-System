@@ -45,7 +45,7 @@ describe("site layout", () => {
   it("opens from the client and shows the feeds tree with the meter at each point", async () => {
     fakeApi(base);
     renderAt("/clients/c1");
-    await userEvent.click(await screen.findByRole("link", { name: "Main campus" }));
+    await userEvent.click(await screen.findByRole("link", { name: "Open the site Main campus" }));
     const tree = await screen.findByRole("list", { name: "Measurement points by what feeds them" });
     const rows = within(tree).getAllByRole("listitem");
     expect(rows.map((r) => r.getAttribute("aria-label"))).toEqual(["Utility", "Bulk", "Block A"]);

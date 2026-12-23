@@ -7,7 +7,7 @@ Status meanings:
 - **Rejected:** considered and replaced; kept so the reasoning isn't lost.
 - **Unresolved:** needs evidence or a stakeholder decision, named below.
 
-Last updated: 2026-12-23 (up to D-87).
+Last updated: 2026-12-23 (up to D-90; D-88 and D-89 unused).
 
 This register is the authoritative record of product-owner decisions. Recommendations from discussion are not decisions until recorded here as approved.
 
@@ -102,6 +102,7 @@ This register is the authoritative record of product-owner decisions. Recommenda
 | D-85 | The sections left out of the first menu are built next: Readings & Consumption, Field Operations, Inventory & Supplies. Each is listed once it works; sites stay under Customers & Accounts (D-82). | Product owner, 2026-12-23 (asked why they were missing from the menu) |
 | D-86 | Each meter's total volume is its register reading: Family A protocol 6 on fPorts 60 and 61 in litres, Family B fPort 2 `total_flow` in m³ (the product owner states that bulk meters count in m³). This is the per-field approval of inferred fields (D-48, D-77) for the example definitions 0.2.1 and 0.1.1; the fields stay `inferred`, so their readings are marked `suspect`. | Product owner, 2026-12-23 ("Yes, bulk meters count in m3") |
 | D-87 | The application has an upload section: exported JSON history files are added there, and the meters, their messages and readings, and the gateways fill in from them. | Product owner, 2026-12-23 (uploader request) |
+| D-90 | The section called Customers & Accounts (D-82) is called Clients, and the screens say client everywhere. A client has sites and each site has its meters, and the client's page shows them that way. | Product owner, 2026-12-23 ("change Customers and Accounts to Clients") |
 
 ## Proposed (awaiting approval)
 
@@ -132,6 +133,9 @@ This register is the authoritative record of product-owner decisions. Recommenda
 | DF-P9 | Family A fPort 60/61 daily usage values are never used as usage (the meter stores 8 of 10 mantissa bits, so values of 256 or more wrap); daily usage comes from totaliser differences. | decoding/family-a-workbook-review.md |
 | HU-P1..P4 | History uploads: a kind of device (application + first six DevEUI characters) gets its meter model once; a meter already on another model keeps it; custody reaches back to the first message; an empty gateway place is filled from the network server. | design/history-uploads-v0.1.md |
 | U-CV | Defaults pending CV-Q1..CV-Q6, built as settings: suspect readings included and flagged (Q1); utility bills may be prorated, marked (Q2); summary signal = best gateway of the last uplink (Q3); tolerances 2 % utility vs bulk, 5 % bulk vs zones (Q4); missing-uplink limit 26 h (Q5); any user with the permission may finalize (Q6). Not business rules until confirmed. | client-view-reconciliation-v0.1.md §12 |
+| CL-P1 | A client's sites and meters can be loaded from a Word or CSV list. The file only proposes rows, which a person checks and changes before saving. Each listed number becomes both meter number and serial; a meter already in custody under it is used, never registered twice, and never moved from where it is installed. Loading again only adds what is missing. | mdms/api/site_list.py |
+| CL-P2 | A list without installation dates is saved with one day given by the person, "in place since", as the start of every installation (or the start of custody when later), with that wording kept as the reported date. | mdms/api/site_list.py |
+| CL-P3 | A listed meter not marked bulk gets a measurement point with purpose `zone`; one marked bulk gets `bulk_supply`. Which point feeds which is not taken from the list. | mdms/api/site_list.py |
 | MP-P1 | Every meter opens on a page of its own (the meter portal) instead of beside the list, for staff. It brings together status, usage per day and hour, alarms, measurements, connectivity, place, photos, history and what staff can do. Which alarms and measurements it shows comes from the decoder definition, never from the supplier. | Asked for by the product owner, 2026-12-23; the design is proposed |
 | MP-P2 | Usage per hour comes from two sources, shown apart: the hourly values a meter sends, and the rise of its register between readings at most two hours apart. Neither feeds consumption. An hour that isn't established is never guessed. | Proposed with the meter portal |
 | MP-P3 | Photos and documents belong to the meter and stay with it when it moves, under the rules of D-79 and D-80. Taking one off needs a reason; the file and the record are kept. Adding, taking off and moving need `installation.manage`. | Proposed with the meter portal |

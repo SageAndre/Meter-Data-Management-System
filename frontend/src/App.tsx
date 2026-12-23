@@ -18,6 +18,7 @@ import { MessageDetail } from "./screens/MessageDetail";
 import { Messages } from "./screens/Messages";
 import { MeterProfile } from "./screens/MeterProfile";
 import { ClientDetail, ClientMeterProfile, Clients, NewClient } from "./screens/Clients";
+import { LoadSiteList } from "./screens/SiteList";
 import { Meters, RegisterMeter } from "./screens/Meters";
 import { SearchPage } from "./screens/Search";
 import { SiteLayout } from "./screens/SiteLayout";
@@ -61,6 +62,7 @@ export function AppRoutes() {
           <Route path=":id" element={<ImportPane />} />
         </Route>
         <Route path="integrations/*" element={<Integrations />} />
+        <Route path="clients/:id/load" element={<LoadSiteList />} />
         <Route path="clients" element={<Clients />}>
           <Route path="new" element={<NewClient />} />
           <Route path=":id" element={<ClientDetail />} />

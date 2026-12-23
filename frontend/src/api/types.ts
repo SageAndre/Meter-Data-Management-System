@@ -142,6 +142,11 @@ export type ClientDetail = {
   meters: ClientMeter[];
 };
 
+export type SiteListRow = { line: number; site: string; place: string; meter_number: string; bulk: boolean; model: string; firmware: string;
+  notes: string[]; known: { meter_id: string; model: string; client: string | null; site: string | null; point: string | null; installed: boolean } | null };
+export type SiteListResult = { counts: Record<"sites_added" | "places_added" | "meters_registered" | "installed" | "already_there" | "place_only" | "refused", number>;
+  rows: { site: string; place: string; meter_number: string; outcome: "installed" | "already_there" | "place_only" | "refused"; reason: string | null; at: string | null }[] };
+
 export type DailyUsage = { day: string; value: string | null; approximate?: string | null; unit: string; status: string; lower_bound: boolean; flags: string[]; partial_day: boolean };
 
 export type StockState = "in_stock" | "unplaced" | "installed" | "retired";
