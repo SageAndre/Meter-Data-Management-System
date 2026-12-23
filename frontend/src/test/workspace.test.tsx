@@ -33,8 +33,8 @@ const detail = (id: string, number: string) => ({ meter: { ...base, id, meter_nu
   alarms: [], last_readings: [], latest_measurements: [], daily_usage: [] });
 
 describe("list beside detail", () => {
-  it("opens a meter beside the list and keeps search, sort and selection in the address", async () => {
-    const calls = fakeApi({
+  it("opens a meter on its own page and comes back to the same list", async () => {
+    fakeApi({
       "GET /api/me": { body: ADMIN },
       "GET /api/meters": { body: { meters } },
       "GET /api/meters/m2/overview": { body: detail("m2", "N-002") },
@@ -50,15 +50,15 @@ describe("list beside detail", () => {
     expect(rows()).toEqual(["N-002", "N-001"]);
 
     await userEvent.click(screen.getByRole("link", { name: "N-002" }));
-    const pane = await screen.findByRole("region", { name: "Selected record" });
-    expect(await within(pane).findByRole("heading", { name: "N-002" })).toBeInTheDocument();
+    const portal = await screen.findByRole("article", { name: "N-002" });
+    expect(within(portal).getByRole("heading", { name: "N-002" })).toBeInTheDocument();
     expect(where()).toBe("/meters/m2?q=N-0&sort=-last_uplink");
-    expect(rows()).toEqual(["N-002", "N-001"]);                  // the list stayed as it was
-    expect(screen.getByRole("link", { name: "N-002" }).closest("tr")).toHaveAttribute("aria-selected", "true");
-    expect(calls.filter((c) => c.path === "/api/meters").length).toBe(1);  // opening a record does not reload the list
+    expect(screen.queryByRole("link", { name: "N-001" })).toBeNull();        // the list made way for the meter
 
-    await userEvent.click(within(pane).getByRole("link", { name: "Close" }));
+    await userEvent.click(within(portal).getByRole("link", { name: "Close" }));
     expect(where()).toBe("/meters?q=N-0&sort=-last_uplink");
+    expect(await screen.findByRole("link", { name: "N-001" })).toBeInTheDocument();
+    expect(rows()).toEqual(["N-002", "N-001"]);
     expect(screen.queryByRole("region", { name: "Selected record" })).toBeNull();
   });
 

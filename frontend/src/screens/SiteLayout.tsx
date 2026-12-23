@@ -264,7 +264,11 @@ function ActionForm({ action, layout, tz, onCancel, onDone }: {
 type FormProps = { layout: Layout; tz?: string; busy: boolean; onCancel: () => void;
   run: (e: FormEvent, work: () => Promise<unknown>, message: string) => void };
 
-function Actions({ busy, onCancel, label }: { busy: boolean; onCancel: () => void; label: string }) {
+/** The forms about one installed meter are used on the meter's own page too. */
+export type MeterFormProps = Omit<FormProps, "layout"> & { point: Pick<LayoutPoint, "name">;
+  inst: Pick<LayoutInstallation, "id" | "meter_number" | "serial"> };
+
+export function Actions({ busy, onCancel, label }: { busy: boolean; onCancel: () => void; label: string }) {
   return <div className="row"><Button type="submit" variant="primary" disabled={busy}>{label}</Button>
     <Button onClick={onCancel}>{t("common.cancel")}</Button></div>;
 }
@@ -390,7 +394,7 @@ function InstallForm({ point, position, tz, busy, onCancel, run }: FormProps & {
   );
 }
 
-function LocationForm({ point, inst, tz, busy, onCancel, run }: FormProps & { point: LayoutPoint; inst: LayoutInstallation }) {
+export function LocationForm({ point, inst, tz, busy, onCancel, run }: MeterFormProps & { inst: Pick<LayoutInstallation, "location"> }) {
   const meter = inst.meter_number ?? inst.serial;
   const [place, setPlace] = useState(EMPTY_LOCATION);
   const [reason, setReason] = useState("");
@@ -408,7 +412,7 @@ function LocationForm({ point, inst, tz, busy, onCancel, run }: FormProps & { po
   );
 }
 
-function RemoveForm({ point, inst, busy, onCancel, run }: FormProps & { point: LayoutPoint; inst: LayoutInstallation }) {
+export function RemoveForm({ point, inst, busy, onCancel, run }: MeterFormProps) {
   const [f, setF] = useState({ from: "", to: "", exact: true, reported: "", reason: "" });
   const meter = inst.meter_number ?? inst.serial;
   return (
