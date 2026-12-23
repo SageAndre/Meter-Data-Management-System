@@ -333,6 +333,7 @@ def installable_meters(q: str | None = Query(None, max_length=100), conn=Depends
          WHERE c.valid_during @> now()
            AND NOT EXISTS (SELECT 1 FROM client.meter_installation i WHERE i.meter_id = m.id AND i.superseded_by IS NULL
                             AND upper_inf(i.occupancy))
+           AND NOT EXISTS (SELECT 1 FROM ops.meter_movement x WHERE x.meter_id = m.id AND x.action = 'retired')
            AND (c.meter_number ILIKE %s OR m.manufacturer_serial_as_printed ILIKE %s)
          ORDER BY c.meter_number LIMIT 50""", (like, like)).fetchall()
     return {"meters": rows}

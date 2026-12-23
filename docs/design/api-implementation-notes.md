@@ -228,3 +228,12 @@ The message chain (raw message, decoding with byte-level evidence, readings) and
 - **A job is not evidence of an installation.** Finishing an install, replace or remove job changes no meter record; the screen points to the site, where the installation is recorded with its own times and coordinates.
 - **Assigned to a name**, not a user: technicians and contractors need no sign-in.
 - **Permission:** `installation.manage`, the one that already covers installing meters, so no role has to be changed.
+
+## R3: inventory and supplies (`0028`, `mdms/api/stock.py`, `frontend/src/screens/Stock.tsx`)
+
+- **Meters one by one, supplies by quantity.** A place (`ops.stock_location`) is a store, a vehicle, a person or something else, and holds both.
+- **One truth per meter.** Whether a meter is installed is read from its installation record, never stored in stock. `ops.meter_stock` gives each meter in custody as installed, in stock, retired, or with its place not recorded. A meter removed from a site is in that last state until someone says where it went.
+- **Movements are only added** (`ops.meter_movement`, `ops.supply_movement`). The database refuses a movement for a meter that was or may have been installed at that time or later, one from before the last recorded movement, and any movement or new installation of a retired meter.
+- **Supplies add up.** What a place holds is the sum of its movements and cannot go below zero. A stock count records the difference from the books. Quantities are exact decimals.
+- **Permission:** `meter.register`; everyone in the organization can look.
+- **Not covered:** purchase orders, suppliers, deliveries with rejected items (U-05), prices, and the other procurement tables of stage 1b in `docs/database/implementation-stages.md`. A reference such as a delivery note can be typed in.

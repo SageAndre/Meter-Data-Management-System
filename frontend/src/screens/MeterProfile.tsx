@@ -164,7 +164,7 @@ function OverviewTab({ o, meterId, onChanged }: { o: MeterOverview; meterId: str
       )}
 
       <h2>{t("profile.installedAt")}</h2>
-      {!inst ? <p className="muted">{t("profile.notInstalled")}</p> : (
+      {!inst ? <p className="muted">{t("profile.notInstalled")} {o.stock && o.stock.state !== "installed" && t(`stock.meter.${o.stock.state}` as MessageKey, { place: o.stock.location ?? "", reason: o.stock.note ?? "" })}</p> : (
         <p>
           <strong>{inst.client}</strong> · {inst.site} · {inst.measurement_point} <span className="muted">({inst.purpose})</span><br />
           <span className="muted">{inst.address}{inst.address && " · "}{t("profile.installedSince", { at: formatDate(inst.installed_latest, tz) })}
@@ -246,7 +246,7 @@ function describe(e: HistoryEvent): Record<string, string> {
     number: e.meter_number ?? "", model: e.comm_model ?? "", technology: e.technology ?? "", basis: e.link_basis ?? "",
     namespace: e.namespace ?? "", value: e.value ?? "", client: e.client ?? t("profile.history.noClient"), site: e.site ?? "",
     point: e.measurement_point ?? "", action: e.action ?? "", type: e.exception_type ? typeLabel(e.exception_type) : "",
-    who: e.captured_by ?? "", lat: e.latitude ?? "", lon: e.longitude ?? "", source: e.kind === "located" ? locationSource({
+    who: e.captured_by ?? "", place: e.place ?? "", lat: e.latitude ?? "", lon: e.longitude ?? "", source: e.kind === "located" ? locationSource({
       capture_method: e.capture_method === "device" ? "device" : "manual", accuracy_m: e.accuracy_m ?? null }) : "",
   };
 }

@@ -94,10 +94,11 @@ describe("signed in", () => {
     expect(within(menu).getByRole("link", { name: "Dashboard" })).toHaveAttribute("aria-current", "page");
     const business = within(menu).getByRole("group", { name: "Business operations" });
     expect(within(business).getByRole("link", { name: "Customers & Accounts" })).toHaveAttribute("href", "/clients");
+    expect(within(business).getByRole("link", { name: "Inventory & Supplies" })).toHaveAttribute("href", "/stock/meters");
     expect(within(business).getByRole("link", { name: "Metering Operations" })).toHaveAttribute("href", "/meters");
     expect(await within(menu).findByRole("link", { name: "Exceptions & Investigations (7 active)" })).toHaveAttribute("href", "/exceptions");
     expect(within(menu).getByRole("link", { name: "User & Access Management" })).toHaveAttribute("href", "/users");
-    expect(within(menu).queryByText(/Inventory|Reconciliation/)).toBeNull();
+    expect(within(menu).queryByText(/Reconciliation/)).toBeNull();
     // No technical permission: the section is left out of the menu, not refused.
     expect(within(menu).queryByRole("link", { name: "Technical Management" })).toBeNull();
   });
