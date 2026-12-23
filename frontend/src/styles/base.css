@@ -307,3 +307,4 @@ tr.muted td { color: var(--color-text-muted); }
   .map-panel { border-right: 0; border-bottom: 1px solid var(--color-border); }
   .map-legend { bottom: 1.75rem; }
 }
+.big { font-size: 1.4rem; }

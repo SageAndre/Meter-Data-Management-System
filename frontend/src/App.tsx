@@ -6,6 +6,7 @@ import { ChooseOrganization } from "./screens/ChooseOrganization";
 import { Home } from "./screens/Home";
 import { DecoderPane, DecoderVersionPane, Decoders, NewDecoder } from "./screens/Decoders";
 import { ExceptionDetailPane, Exceptions, ExceptionTypes } from "./screens/Exceptions";
+import { Consumption, ConsumptionPane, Readings } from "./screens/Consumption";
 import { GatewayPane, Gateways } from "./screens/Gateways";
 import { ReportingProfiles } from "./screens/ReportingProfiles";
 import { IdentityProviders } from "./screens/IdentityProviders";
@@ -56,6 +57,10 @@ export function AppRoutes() {
           <Route path=":id/sites/:siteId" element={<SiteLayout />} />
           <Route path=":id/sites/:siteId/points/:pointId" element={<UtilityFigures />} />
         </Route>
+        <Route path="consumption" element={<Consumption />}>
+          <Route path=":id" element={<ConsumptionPane />} />
+        </Route>
+        <Route path="readings" element={<Readings />} />
         <Route path="exceptions" element={<Exceptions />}>
           <Route path=":id" element={<ExceptionDetailPane />} />
         </Route>
