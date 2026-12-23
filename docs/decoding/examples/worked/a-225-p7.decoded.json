@@ -1,0 +1,379 @@
+{
+  "schema": "mdms.decoded-output/1.0",
+  "raw_message": {
+    "ref": {
+      "sample_file": "9cd9cb00000237d1-raw-history.json",
+      "record_id": "6abe721343cb367a1e1bf1df"
+    },
+    "fport": 225,
+    "payload_hex": "00000000071a00000000",
+    "payload_length": 10,
+    "received_at": "2026-10-01T14:45:39.106000Z"
+  },
+  "decoder": {
+    "definition_key": "family-a.lorawan.app",
+    "version": "0.2.1-example",
+    "content_sha256": "0841ace426e206989e264d43d14fc2d3ee6abb77cd8de3a933a90642d2d0cfdc"
+  },
+  "engine_version": "mdms-decoding-engine/1.0.0",
+  "selection": {
+    "assignment_basis": null,
+    "frame_id": "a.225.p7",
+    "discriminators": {},
+    "candidates": []
+  },
+  "outcome": "ok",
+  "fields": [
+    {
+      "name": "alarm_flags",
+      "presence": "present",
+      "value": 0,
+      "byte_range": [
+        0,
+        4
+      ],
+      "bit_range": null,
+      "raw_hex": "00000000",
+      "raw_value": 0,
+      "transform": null,
+      "unit": null,
+      "evidence_basis": "inferred",
+      "warnings": []
+    },
+    {
+      "name": "installation_flag",
+      "presence": "present",
+      "value": 0,
+      "byte_range": [
+        0,
+        4
+      ],
+      "bit_range": [
+        0,
+        1
+      ],
+      "raw_hex": "00000000",
+      "raw_value": 0,
+      "transform": null,
+      "unit": null,
+      "evidence_basis": "inferred",
+      "warnings": []
+    },
+    {
+      "name": "pickup_flag",
+      "presence": "present",
+      "value": 0,
+      "byte_range": [
+        0,
+        4
+      ],
+      "bit_range": [
+        1,
+        1
+      ],
+      "raw_hex": "00000000",
+      "raw_value": 0,
+      "transform": null,
+      "unit": null,
+      "evidence_basis": "inferred",
+      "warnings": []
+    },
+    {
+      "name": "burst_flag",
+      "presence": "present",
+      "value": 0,
+      "byte_range": [
+        0,
+        4
+      ],
+      "bit_range": [
+        2,
+        1
+      ],
+      "raw_hex": "00000000",
+      "raw_value": 0,
+      "transform": null,
+      "unit": null,
+      "evidence_basis": "inferred",
+      "warnings": []
+    },
+    {
+      "name": "magnetic_tamper_flag",
+      "presence": "present",
+      "value": 0,
+      "byte_range": [
+        0,
+        4
+      ],
+      "bit_range": [
+        3,
+        1
+      ],
+      "raw_hex": "00000000",
+      "raw_value": 0,
+      "transform": null,
+      "unit": null,
+      "evidence_basis": "inferred",
+      "warnings": []
+    },
+    {
+      "name": "valve_closed_flow_flag",
+      "presence": "present",
+      "value": 0,
+      "byte_range": [
+        0,
+        4
+      ],
+      "bit_range": [
+        4,
+        1
+      ],
+      "raw_hex": "00000000",
+      "raw_value": 0,
+      "transform": null,
+      "unit": null,
+      "evidence_basis": "inferred",
+      "warnings": []
+    },
+    {
+      "name": "hardware_error_flag",
+      "presence": "present",
+      "value": 0,
+      "byte_range": [
+        0,
+        4
+      ],
+      "bit_range": [
+        5,
+        1
+      ],
+      "raw_hex": "00000000",
+      "raw_value": 0,
+      "transform": null,
+      "unit": null,
+      "evidence_basis": "inferred",
+      "warnings": []
+    },
+    {
+      "name": "battery_low_flag",
+      "presence": "present",
+      "value": 0,
+      "byte_range": [
+        0,
+        4
+      ],
+      "bit_range": [
+        6,
+        1
+      ],
+      "raw_hex": "00000000",
+      "raw_value": 0,
+      "transform": null,
+      "unit": null,
+      "evidence_basis": "inferred",
+      "warnings": []
+    },
+    {
+      "name": "tamper_reset_needed_flag",
+      "presence": "present",
+      "value": 0,
+      "byte_range": [
+        0,
+        4
+      ],
+      "bit_range": [
+        7,
+        1
+      ],
+      "raw_hex": "00000000",
+      "raw_value": 0,
+      "transform": null,
+      "unit": null,
+      "evidence_basis": "inferred",
+      "warnings": []
+    },
+    {
+      "name": "hw_accelerometer_flag",
+      "presence": "present",
+      "value": 0,
+      "byte_range": [
+        0,
+        4
+      ],
+      "bit_range": [
+        8,
+        1
+      ],
+      "raw_hex": "00000000",
+      "raw_value": 0,
+      "transform": null,
+      "unit": null,
+      "evidence_basis": "inferred",
+      "warnings": []
+    },
+    {
+      "name": "hw_radio_tx_flag",
+      "presence": "present",
+      "value": 0,
+      "byte_range": [
+        0,
+        4
+      ],
+      "bit_range": [
+        9,
+        1
+      ],
+      "raw_hex": "00000000",
+      "raw_value": 0,
+      "transform": null,
+      "unit": null,
+      "evidence_basis": "inferred",
+      "warnings": []
+    },
+    {
+      "name": "hw_capacitive_touch_timer_flag",
+      "presence": "present",
+      "value": 0,
+      "byte_range": [
+        0,
+        4
+      ],
+      "bit_range": [
+        10,
+        1
+      ],
+      "raw_hex": "00000000",
+      "raw_value": 0,
+      "transform": null,
+      "unit": null,
+      "evidence_basis": "inferred",
+      "warnings": []
+    },
+    {
+      "name": "hw_valve_timing_flag",
+      "presence": "present",
+      "value": 0,
+      "byte_range": [
+        0,
+        4
+      ],
+      "bit_range": [
+        11,
+        1
+      ],
+      "raw_hex": "00000000",
+      "raw_value": 0,
+      "transform": null,
+      "unit": null,
+      "evidence_basis": "inferred",
+      "warnings": []
+    },
+    {
+      "name": "flat_battery_flag",
+      "presence": "present",
+      "value": 0,
+      "byte_range": [
+        0,
+        4
+      ],
+      "bit_range": [
+        12,
+        1
+      ],
+      "raw_hex": "00000000",
+      "raw_value": 0,
+      "transform": null,
+      "unit": null,
+      "evidence_basis": "inferred",
+      "warnings": []
+    },
+    {
+      "name": "battery_at_no_valve_point_flag",
+      "presence": "present",
+      "value": 0,
+      "byte_range": [
+        0,
+        4
+      ],
+      "bit_range": [
+        13,
+        1
+      ],
+      "raw_hex": "00000000",
+      "raw_value": 0,
+      "transform": null,
+      "unit": null,
+      "evidence_basis": "inferred",
+      "warnings": []
+    },
+    {
+      "name": "trailer_protocol",
+      "presence": "present",
+      "value": 7,
+      "byte_range": [
+        4,
+        5
+      ],
+      "bit_range": null,
+      "raw_hex": "07",
+      "raw_value": 7,
+      "transform": null,
+      "unit": null,
+      "evidence_basis": "inferred",
+      "warnings": []
+    },
+    {
+      "name": "unverified_5_9",
+      "presence": "present",
+      "value": "1a00000000",
+      "byte_range": [
+        5,
+        10
+      ],
+      "bit_range": null,
+      "raw_hex": "1a00000000",
+      "raw_value": "1a00000000",
+      "transform": null,
+      "unit": null,
+      "evidence_basis": "unverified",
+      "warnings": [
+        "meaning_or_layout_unverified"
+      ]
+    }
+  ],
+  "timestamps": [],
+  "observations": [
+    {
+      "kind": "device_state",
+      "measurement_type": "device_alarm_flag_burst",
+      "register_code": null,
+      "value": 0,
+      "unit": null,
+      "unit_evidence_basis": null,
+      "source_field": "burst_flag",
+      "time": null,
+      "interval": null,
+      "evidence_basis": "inferred",
+      "warnings": []
+    }
+  ],
+  "unmapped_fields": [
+    "alarm_flags",
+    "installation_flag",
+    "pickup_flag",
+    "magnetic_tamper_flag",
+    "valve_closed_flow_flag",
+    "hardware_error_flag",
+    "battery_low_flag",
+    "tamper_reset_needed_flag",
+    "hw_accelerometer_flag",
+    "hw_radio_tx_flag",
+    "hw_capacitive_touch_timer_flag",
+    "hw_valve_timing_flag",
+    "flat_battery_flag",
+    "battery_at_no_valve_point_flag",
+    "trailer_protocol",
+    "unverified_5_9"
+  ],
+  "warnings": []
+}

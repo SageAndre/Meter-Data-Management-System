@@ -263,7 +263,11 @@ Schema: [test-vector.schema.json](schema/test-vector.schema.json). Draft suites:
 
 ## 11. Worked examples from the real payloads
 
-Example definitions: [family-a.example-definition.json](examples/family-a.example-definition.json), [family-b.example-definition.json](examples/family-b.example-definition.json). These are examples for this specification, marked not for activation. Decoded outputs for 13 real records are in [examples/worked/](examples/worked/).
+Example definitions: [family-a.example-definition.json](examples/family-a.example-definition.json), [family-b.example-definition.json](examples/family-b.example-definition.json). These are examples for this specification, marked not for activation.
+
+**Update 2026-12-22:** Family A is now version 0.2.0, rebuilt from the manufacturer's packet definition workbook, with fields `documented` per field. The tables in §11.1 to §11.4 describe 0.1.0 (codec comparison only) and are kept as the record of that analysis. See [family-a-workbook-review.md](family-a-workbook-review.md) for the current coverage, the data checks and the conflicts between the workbook and the data. Decoded outputs for 13 real records are in [examples/worked/](examples/worked/).
+
+**Update 2026-12-23 (D-86):** Family A 0.2.1 and Family B 0.1.1 feed the total volume to the register (litres and m³), approved per field by the product owner. The fields stay `inferred`.
 
 **How they were checked:** the MDMS engine (`mdms/decoding/`) interprets the example definitions generically (no per-manufacturer code) against every record in the three sample files; each field was compared with the network-server codec output where the codec produced one. The worked outputs in `examples/worked/` are the engine's own output and are re-checked by the test suite. In the tables below, "verified" means **agreement with the network-server codec**, which D-48 classifies as `inferred`; none of it is manufacturer-documented or independently verified.
 
@@ -343,8 +347,8 @@ Both families' actual structures (fixed fields, bit fields, BCD, packed mantissa
 |---|---|---|
 | L1 | Family B check byte: no listed algorithm matches | Kept as unverified bytes; add an algorithm only when documented (DF-U5) |
 | L2 | Family A fPort 59 has no timestamp | Interval placement needs a documented convention (DF-U4); until then intervals are unanchored |
-| L3 | Family A packed counters in fPort 119 bytes 25–27 and 29–30 | Layout unknown; the codec itself is inconsistent. Needs manufacturer documentation |
-| L4 | Family A fPorts 5, 37, 66 | No evidence; left undefined (`no_frame`) |
+| L3 | Family A packed counters in fPort 119 bytes 25–27 and 29–30 | Resolved in Family A 0.2.0 from the manufacturer workbook (bytes 25–30, four counters) |
+| L4 | Family A fPorts 5, 37, 66 | Resolved in Family A 0.2.0 from the manufacturer workbook, except the 29-byte fPort 37 frame |
 | L5 | Timestamps marking period boundaries | Format can express them (output time basis), but the clock-validity policy needs a boundary-aware rule (§7.3 step 5) |
 
 No limitation required a new operation type.

@@ -44,7 +44,10 @@ function IntegrationList({ rows, error }: { rows: Integration[] | null; error: u
     <>
       <div className="pane-head">
         <h1>{t("integrations.title")}</h1>
-        {can("integration.manage") && <Link className="btn btn-primary" to={keep("/integrations/new")}>{t("integrations.add.title")}</Link>}
+        <span className="row">
+          {can("import.run") && <Link className="btn" to="/integrations/imports">{t("imports.title")}</Link>}
+          {can("integration.manage") && <Link className="btn btn-primary" to={keep("/integrations/new")}>{t("integrations.add.title")}</Link>}
+        </span>
       </div>
       <p className="muted wide-only">{t("integrations.intro")}</p>
       <ErrorNotice error={error} />
@@ -110,10 +113,12 @@ function IntegrationDetail({ ctx }: { ctx: Ctx }) {
   if (!ctx.rows) return <Loading />;
   const integration = ctx.rows.find((r) => r.id === id);
   if (!integration) return <><div className="pane-head"><span /><CloseDetail to="/integrations" /></div><ErrorNotice error={new ApiError(404, "not_found")} /></>;
-  return <Registrations key={integration.id} integration={integration} manage={can("integration.manage")} onChange={ctx.reload} />;
+  return <Registrations key={integration.id} integration={integration} manage={can("integration.manage")}
+    importHistory={can("import.run") && integration.status === "active"} onChange={ctx.reload} />;
 }
 
-function Registrations({ integration, manage, onChange }: { integration: Integration; manage: boolean; onChange: () => void }) {
+function Registrations({ integration, manage, importHistory, onChange }:
+  { integration: Integration; manage: boolean; importHistory: boolean; onChange: () => void }) {
   const { me } = useSession();
   const tz = me?.organization.time_zone;
   const [rows, setRows] = useState<Registration[] | null>(null);
@@ -169,6 +174,7 @@ function Registrations({ integration, manage, onChange }: { integration: Integra
     <section aria-label={t("integrations.registrations")}>
       <div className="pane-head"><h1>{integration.name}</h1><CloseDetail to="/integrations" /></div>
       <p className="muted"><span className="mono">{integration.integration_type}</span> · {t(`integrations.status.${integration.status}` as MessageKey)}</p>
+      {importHistory && <p><Link to={`/integrations/imports/new?integration=${integration.id}`}>{t("imports.fromIntegration")}</Link></p>}
       <h2>{t("integrations.registrations")}</h2>
       <ErrorNotice error={error} />
       {!rows ? <Loading /> : (

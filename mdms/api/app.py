@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import contextlib
+import threading
 import uuid
 
 import httpx
@@ -11,7 +12,7 @@ from fastapi import Depends, FastAPI, Request
 from fastapi.exceptions import HTTPException
 from fastapi.responses import JSONResponse
 
-from mdms.api import auth, clients, communication, consumption, decoders, exceptions, fieldwork, gateways, geo, home, layouts, messages, meter_portal, meter_profile, registry, search, site_list, stock, users, utility
+from mdms.api import auth, clients, communication, consumption, decoders, exceptions, fieldwork, gateways, geo, home, imports, layouts, messages, meter_portal, meter_profile, registry, search, site_list, stock, uploads, users, utility
 from mdms.api.config import Settings
 from mdms.api.db import Database
 from mdms.api.deps import tenant_tx
@@ -31,7 +32,9 @@ def create_app(settings: Settings | None = None, db: Database | None = None,
     @contextlib.asynccontextmanager
     async def lifespan(app: FastAPI):
         db.open()
+        app.state.upload_queue = uploads.Queue()
         yield
+        app.state.upload_queue.close()
         db.close()
 
     app = FastAPI(title="MDMS API", version=API_VERSION, lifespan=lifespan,
@@ -43,6 +46,7 @@ def create_app(settings: Settings | None = None, db: Database | None = None,
         raise RuntimeError("OIDC sign-in needs MDMS_SECRET_KEY")
     app.state.oidc = OidcClient(settings.oidc, oidc_http) if settings.oidc else None
     app.state.store = store if store is not None else store_from_config(settings.storage)
+    app.state.import_jobs, app.state.import_jobs_lock = {}, threading.Lock()   # background history imports
     app.add_exception_handler(psycopg.Error, database_error_handler)
 
     @app.exception_handler(HTTPException)
@@ -105,4 +109,6 @@ def create_app(settings: Settings | None = None, db: Database | None = None,
     app.include_router(layouts.router)
     app.include_router(geo.router)
     app.include_router(utility.router)
+    app.include_router(imports.router)
+    app.include_router(uploads.router)
     return app

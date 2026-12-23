@@ -12,8 +12,8 @@
   },
   "decoder": {
     "definition_key": "family-a.lorawan.app",
-    "version": "0.1.0-example",
-    "content_sha256": "d890527db89d723a002345c6283d2334cfae5b9355c5efda7468a02e4d8b1b90"
+    "version": "0.2.1-example",
+    "content_sha256": "0841ace426e206989e264d43d14fc2d3ee6abb77cd8de3a933a90642d2d0cfdc"
   },
   "engine_version": "mdms-decoding-engine/1.0.0",
   "selection": {
@@ -39,23 +39,136 @@
       "raw_value": 5,
       "transform": null,
       "unit": null,
-      "evidence_basis": "inferred",
+      "evidence_basis": "documented",
       "warnings": []
     },
     {
-      "name": "ops_flags",
+      "name": "device_type",
       "presence": "present",
-      "value": 135,
+      "value": {
+        "code": 1,
+        "label": "spm"
+      },
       "byte_range": [
         1,
         2
       ],
-      "bit_range": null,
+      "bit_range": [
+        7,
+        1
+      ],
       "raw_hex": "87",
-      "raw_value": 135,
+      "raw_value": 1,
       "transform": null,
       "unit": null,
-      "evidence_basis": "inferred",
+      "evidence_basis": "documented",
+      "warnings": []
+    },
+    {
+      "name": "get_set",
+      "presence": "present",
+      "value": {
+        "code": 0,
+        "label": "set"
+      },
+      "byte_range": [
+        1,
+        2
+      ],
+      "bit_range": [
+        6,
+        1
+      ],
+      "raw_hex": "87",
+      "raw_value": 0,
+      "transform": null,
+      "unit": null,
+      "evidence_basis": "documented",
+      "warnings": []
+    },
+    {
+      "name": "more_data",
+      "presence": "present",
+      "value": 0,
+      "byte_range": [
+        1,
+        2
+      ],
+      "bit_range": [
+        5,
+        1
+      ],
+      "raw_hex": "87",
+      "raw_value": 0,
+      "transform": null,
+      "unit": null,
+      "evidence_basis": "documented",
+      "warnings": []
+    },
+    {
+      "name": "trigger_type",
+      "presence": "present",
+      "value": {
+        "code": 0,
+        "label": "normal_event"
+      },
+      "byte_range": [
+        1,
+        2
+      ],
+      "bit_range": [
+        4,
+        1
+      ],
+      "raw_hex": "87",
+      "raw_value": 0,
+      "transform": null,
+      "unit": null,
+      "evidence_basis": "documented",
+      "warnings": []
+    },
+    {
+      "name": "valve_state",
+      "presence": "present",
+      "value": {
+        "code": 1,
+        "label": "open"
+      },
+      "byte_range": [
+        1,
+        2
+      ],
+      "bit_range": [
+        2,
+        2
+      ],
+      "raw_hex": "87",
+      "raw_value": 1,
+      "transform": null,
+      "unit": null,
+      "evidence_basis": "documented",
+      "warnings": []
+    },
+    {
+      "name": "installation_state",
+      "presence": "present",
+      "value": {
+        "code": 3,
+        "label": "installed"
+      },
+      "byte_range": [
+        1,
+        2
+      ],
+      "bit_range": [
+        0,
+        2
+      ],
+      "raw_hex": "87",
+      "raw_value": 3,
+      "transform": null,
+      "unit": null,
+      "evidence_basis": "documented",
       "warnings": []
     },
     {
@@ -83,7 +196,7 @@
       },
       "transform": null,
       "unit": null,
-      "evidence_basis": "inferred",
+      "evidence_basis": "documented",
       "warnings": []
     },
     {
@@ -102,7 +215,7 @@
       "raw_value": 0,
       "transform": null,
       "unit": null,
-      "evidence_basis": "inferred",
+      "evidence_basis": "documented",
       "warnings": []
     },
     {
@@ -110,7 +223,7 @@
       "presence": "present",
       "value": {
         "code": 2,
-        "label": "volumetric_prepaid_sts"
+        "label": "volumetric_prepaid"
       },
       "byte_range": [
         2,
@@ -124,7 +237,7 @@
       "raw_value": 2,
       "transform": null,
       "unit": null,
-      "evidence_basis": "inferred",
+      "evidence_basis": "documented",
       "warnings": []
     },
     {
@@ -140,11 +253,11 @@
       "raw_value": 1734365335,
       "transform": null,
       "unit": null,
-      "evidence_basis": "inferred",
+      "evidence_basis": "documented",
       "warnings": []
     },
     {
-      "name": "midnight_totaliser",
+      "name": "totaliser",
       "presence": "present",
       "value": 6009,
       "byte_range": [
@@ -155,12 +268,12 @@
       "raw_hex": "79170000",
       "raw_value": 6009,
       "transform": null,
-      "unit": null,
-      "evidence_basis": "inferred",
+      "unit": "L",
+      "evidence_basis": "documented",
       "warnings": []
     },
     {
-      "name": "midnight_leak_totaliser",
+      "name": "leak_totaliser",
       "presence": "present",
       "value": 864,
       "byte_range": [
@@ -171,12 +284,12 @@
       "raw_hex": "60030000",
       "raw_value": 864,
       "transform": null,
-      "unit": null,
-      "evidence_basis": "inferred",
+      "unit": "L",
+      "evidence_basis": "documented",
       "warnings": []
     },
     {
-      "name": "leak_flow_0",
+      "name": "leak_day_newest",
       "presence": "present",
       "value": "33",
       "byte_range": [
@@ -200,11 +313,11 @@
       },
       "transform": null,
       "unit": null,
-      "evidence_basis": "inferred",
+      "evidence_basis": "documented",
       "warnings": []
     },
     {
-      "name": "leak_flow_1",
+      "name": "leak_day_previous",
       "presence": "present",
       "value": "3",
       "byte_range": [
@@ -228,15 +341,71 @@
       },
       "transform": null,
       "unit": null,
-      "evidence_basis": "inferred",
+      "evidence_basis": "documented",
       "warnings": []
     },
     {
-      "name": "daily_delta_a",
+      "name": "usage_day_newest",
       "presence": "present",
       "value": "2550",
       "byte_range": [
         19,
+        22
+      ],
+      "bit_range": [
+        [
+          0,
+          10
+        ],
+        [
+          10,
+          2
+        ]
+      ],
+      "raw_hex": "ffc44b",
+      "raw_value": {
+        "mantissa": 255,
+        "exponent": 1
+      },
+      "transform": null,
+      "unit": null,
+      "evidence_basis": "documented",
+      "warnings": []
+    },
+    {
+      "name": "usage_day_previous",
+      "presence": "present",
+      "value": "1880",
+      "byte_range": [
+        19,
+        22
+      ],
+      "bit_range": [
+        [
+          12,
+          10
+        ],
+        [
+          22,
+          2
+        ]
+      ],
+      "raw_hex": "ffc44b",
+      "raw_value": {
+        "mantissa": 188,
+        "exponent": 1
+      },
+      "transform": null,
+      "unit": null,
+      "evidence_basis": "documented",
+      "warnings": []
+    },
+    {
+      "name": "usage_day_before_previous",
+      "presence": "present",
+      "value": "1570",
+      "byte_range": [
+        22,
         25
       ],
       "bit_range": [
@@ -249,22 +418,22 @@
           2
         ]
       ],
-      "raw_hex": "ffc44b9d0400",
+      "raw_hex": "9d0400",
       "raw_value": {
-        "mantissa": 255,
+        "mantissa": 157,
         "exponent": 1
       },
       "transform": null,
       "unit": null,
-      "evidence_basis": "inferred",
+      "evidence_basis": "documented",
       "warnings": []
     },
     {
-      "name": "daily_delta_b",
+      "name": "free_basic_water_left",
       "presence": "present",
-      "value": "1880",
+      "value": "0",
       "byte_range": [
-        19,
+        22,
         25
       ],
       "bit_range": [
@@ -277,75 +446,15 @@
           2
         ]
       ],
-      "raw_hex": "ffc44b9d0400",
-      "raw_value": {
-        "mantissa": 188,
-        "exponent": 1
-      },
-      "transform": null,
-      "unit": null,
-      "evidence_basis": "unverified",
-      "warnings": [
-        "meaning_or_layout_unverified"
-      ]
-    },
-    {
-      "name": "daily_delta_c",
-      "presence": "present",
-      "value": "1570",
-      "byte_range": [
-        19,
-        25
-      ],
-      "bit_range": [
-        [
-          24,
-          10
-        ],
-        [
-          34,
-          2
-        ]
-      ],
-      "raw_hex": "ffc44b9d0400",
-      "raw_value": {
-        "mantissa": 157,
-        "exponent": 1
-      },
-      "transform": null,
-      "unit": null,
-      "evidence_basis": "inferred",
-      "warnings": []
-    },
-    {
-      "name": "daily_delta_d",
-      "presence": "present",
-      "value": "0",
-      "byte_range": [
-        19,
-        25
-      ],
-      "bit_range": [
-        [
-          36,
-          10
-        ],
-        [
-          46,
-          2
-        ]
-      ],
-      "raw_hex": "ffc44b9d0400",
+      "raw_hex": "9d0400",
       "raw_value": {
         "mantissa": 0,
         "exponent": 0
       },
       "transform": null,
       "unit": null,
-      "evidence_basis": "unverified",
-      "warnings": [
-        "meaning_or_layout_unverified"
-      ]
+      "evidence_basis": "documented",
+      "warnings": []
     },
     {
       "name": "battery_percent",
@@ -355,12 +464,34 @@
         25,
         26
       ],
-      "bit_range": null,
+      "bit_range": [
+        0,
+        7
+      ],
       "raw_hex": "64",
       "raw_value": 100,
       "transform": null,
       "unit": "%",
-      "evidence_basis": "inferred",
+      "evidence_basis": "documented",
+      "warnings": []
+    },
+    {
+      "name": "device_fault_flag",
+      "presence": "present",
+      "value": 0,
+      "byte_range": [
+        25,
+        26
+      ],
+      "bit_range": [
+        7,
+        1
+      ],
+      "raw_hex": "64",
+      "raw_value": 0,
+      "transform": null,
+      "unit": null,
+      "evidence_basis": "documented",
       "warnings": []
     },
     {
@@ -376,7 +507,7 @@
       "raw_value": 31,
       "transform": null,
       "unit": "Cel",
-      "evidence_basis": "inferred",
+      "evidence_basis": "documented",
       "warnings": []
     }
   ],
@@ -408,6 +539,26 @@
   "observations": [
     {
       "kind": "measurement",
+      "measurement_type": "battery_percent",
+      "register_code": null,
+      "value": 100,
+      "unit": "%",
+      "unit_evidence_basis": "documented",
+      "source_field": "battery_percent",
+      "time": {
+        "basis": "timestamp_field",
+        "timestamp_field": "device_time",
+        "derivation": null,
+        "evidence_basis": "documented",
+        "utc_candidate": "2024-12-16T14:08:55Z",
+        "conversion_status": "converted"
+      },
+      "interval": null,
+      "evidence_basis": "documented",
+      "warnings": []
+    },
+    {
+      "kind": "measurement",
       "measurement_type": "prepaid_credit_remaining",
       "register_code": null,
       "value": "1880",
@@ -423,7 +574,7 @@
         "conversion_status": "converted"
       },
       "interval": null,
-      "evidence_basis": "inferred",
+      "evidence_basis": "documented",
       "warnings": [
         "unit_unverified"
       ]
@@ -434,49 +585,35 @@
       "register_code": null,
       "value": {
         "code": 2,
-        "label": "volumetric_prepaid_sts"
+        "label": "volumetric_prepaid"
       },
       "unit": null,
       "unit_evidence_basis": null,
       "source_field": "mode",
       "time": null,
       "interval": null,
-      "evidence_basis": "inferred",
-      "warnings": []
-    },
-    {
-      "kind": "measurement",
-      "measurement_type": "battery_percent",
-      "register_code": null,
-      "value": 100,
-      "unit": "%",
-      "unit_evidence_basis": "inferred",
-      "source_field": "battery_percent",
-      "time": {
-        "basis": "timestamp_field",
-        "timestamp_field": "device_time",
-        "derivation": null,
-        "evidence_basis": "inferred",
-        "utc_candidate": "2024-12-16T14:08:55Z",
-        "conversion_status": "converted"
-      },
-      "interval": null,
-      "evidence_basis": "inferred",
+      "evidence_basis": "documented",
       "warnings": []
     }
   ],
   "unmapped_fields": [
     "protocol_version",
-    "ops_flags",
+    "device_type",
+    "get_set",
+    "more_data",
+    "trigger_type",
+    "valve_state",
+    "installation_state",
     "credit_sign",
-    "midnight_totaliser",
-    "midnight_leak_totaliser",
-    "leak_flow_0",
-    "leak_flow_1",
-    "daily_delta_a",
-    "daily_delta_b",
-    "daily_delta_c",
-    "daily_delta_d",
+    "totaliser",
+    "leak_totaliser",
+    "leak_day_newest",
+    "leak_day_previous",
+    "usage_day_newest",
+    "usage_day_previous",
+    "usage_day_before_previous",
+    "free_basic_water_left",
+    "device_fault_flag",
     "temperature"
   ],
   "warnings": []

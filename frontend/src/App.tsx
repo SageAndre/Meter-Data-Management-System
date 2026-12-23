@@ -12,6 +12,7 @@ import { FieldJobPane, FieldJobs, NewFieldJob } from "./screens/FieldJobs";
 import { GatewayPane, Gateways } from "./screens/Gateways";
 import { ReportingProfiles } from "./screens/ReportingProfiles";
 import { IdentityProviders } from "./screens/IdentityProviders";
+import { ImportPane, Imports, UploadImport } from "./screens/Imports";
 import { Integrations } from "./screens/Integrations";
 import { MessageDetail } from "./screens/MessageDetail";
 import { Messages } from "./screens/Messages";
@@ -24,6 +25,7 @@ import { SiteLayout } from "./screens/SiteLayout";
 import { UtilityFigures } from "./screens/UtilityFigures";
 import { Shell } from "./screens/Shell";
 import { SignIn } from "./screens/SignIn";
+import { Uploads } from "./screens/Uploads";
 import { Users } from "./screens/Users";
 
 // The map library loads only with the map.
@@ -48,11 +50,16 @@ export function AppRoutes() {
         <Route path="meters" element={<Meters />}>
           <Route path="new" element={<RegisterMeter />} />
         </Route>
+        <Route path="uploads" element={<Uploads />} />
         {/* A meter has the whole page to itself (its portal), from the register and from its customer. */}
         <Route path="meters/:id" element={<MeterProfile />} />
         <Route path="clients/:id/meters/:meterId" element={<ClientMeterProfile />} />
         <Route path="messages" element={<Messages />}>
           <Route path=":id" element={<MessageDetail />} />
+        </Route>
+        <Route path="integrations/imports" element={<Imports />}>
+          <Route path="new" element={<UploadImport />} />
+          <Route path=":id" element={<ImportPane />} />
         </Route>
         <Route path="integrations/*" element={<Integrations />} />
         <Route path="clients/:id/load" element={<LoadSiteList />} />

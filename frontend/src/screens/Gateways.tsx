@@ -13,7 +13,9 @@ import { CloseDetail, SortHeader, SplitView, sortRows, useKeepQuery, useSort } f
 import { formatAgo, formatInstant, periodDays } from "../format";
 import { t } from "../i18n";
 
-const PERIODS = [1, 7, 30, 90];
+const YEAR = 366;
+const PERIODS = [1, 7, 30, 90, YEAR];
+const periodLabel = (n: number) => n === 1 ? t("gateways.day1") : n === YEAR ? t("gateways.year") : t("gateways.days", { n });
 
 export function Gateways() {
   return <SplitView list={<GatewayList />} />;
@@ -52,7 +54,7 @@ function GatewayList() {
       <div className="row filters">
         <div className="segmented" role="tablist" aria-label={t("gateways.period")}>
           {PERIODS.map((n) => <button key={n} type="button" role="tab" aria-selected={days === n} className={days === n ? "on" : ""}
-            onClick={() => setDays(n)}>{(n === 1 ? t("gateways.day1") : t("gateways.days", { n }))}</button>)}
+            onClick={() => setDays(n)}>{periodLabel(n)}</button>)}
         </div>
         <form className="field" role="search" onSubmit={(e) => { e.preventDefault(); const next = new URLSearchParams(params);
           if (q.trim()) next.set("q", q.trim()); else next.delete("q"); setParams(next); }}>
@@ -61,7 +63,10 @@ function GatewayList() {
         </form>
       </div>
       <ErrorNotice error={error} />
-      {!sorted ? (!error && <Loading />) : sorted.length === 0 ? <p className="muted">{t("gateways.none")}</p> : (
+      {!sorted ? (!error && <Loading />) : sorted.length === 0 ? (
+        <p className="muted">{t("gateways.none")}{" "}
+          {days !== YEAR && <button type="button" className="linklike" onClick={() => setDays(YEAR)}>{t("gateways.lookFurther")}</button>}</p>
+      ) : (
         <table className="data">
           <thead><tr>
             <SortHeader label={t("gateways.ref")} k="ref" sort={sort} onSort={onSort} />
@@ -107,7 +112,7 @@ export function GatewayPane() {
       <p className="muted">{t("gateways.summary", { receptions: g.receptions, meters, days: g.days })}</p>
       <GatewayPlace key={g.gateway_ref} gateway={g} onSaved={load} />
       <div className="row">
-        {PERIODS.map((n) => <Button key={n} variant={n === days ? "primary" : "default"} onClick={() => setDays(n)}>{(n === 1 ? t("gateways.day1") : t("gateways.days", { n }))}</Button>)}
+        {PERIODS.map((n) => <Button key={n} variant={n === days ? "primary" : "default"} onClick={() => setDays(n)}>{periodLabel(n)}</Button>)}
       </div>
 
       <h2>{t("gateways.metersTitle")}</h2>

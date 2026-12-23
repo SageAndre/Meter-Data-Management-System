@@ -21,7 +21,8 @@ export const NAV: NavGroup[] = [
   ] },
   { label: "nav.group.business", sections: [
     { key: "customers", label: "nav.customers", icon: "customers", screens: [{ to: "/clients", label: "nav.customers" }] },
-    { key: "metering", label: "nav.metering", icon: "meter", screens: [{ to: "/meters", label: "nav.metering" }] },
+    { key: "metering", label: "nav.metering", icon: "meter", screens: [
+      { to: "/meters", label: "nav.meters" }, { to: "/uploads", label: "nav.uploads", permission: "import.run" }] },
     { key: "stock", label: "nav.stock", icon: "box", screens: [
       { to: "/stock/meters", label: "nav.stockMeters" }, { to: "/stock/supplies", label: "nav.supplies" }, { to: "/stock/places", label: "nav.stockPlaces" }] },
     { key: "field", label: "nav.field", icon: "job", screens: [{ to: "/field-jobs", label: "nav.field" }] },

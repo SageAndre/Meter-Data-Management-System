@@ -11,8 +11,8 @@
       ]
     }
   },
-  "version": "0.1.0-example",
-  "notes": "Built only from the evidence in the sample history 004a7701240c08e0 (8,647 fPort 2 frames). The frame resembles a common 0x68 ... 0x16 meter-bus framing, but no standard is assumed: every field below rests on the sample evidence alone. D-48 (2026-12-19): agreement with the network-server codec is classified as inferred. Register-reading outputs fed by these fields were withdrawn until the product owner approves them per field. Withdrawn: b.2.c2:total_flow, b.2.c2:reverse_total_flow.",
+  "version": "0.1.1-example",
+  "notes": "Built only from the evidence in the sample history 004a7701240c08e0 (8,647 fPort 2 frames). The frame resembles a common 0x68 ... 0x16 meter-bus framing, but no standard is assumed: every field below rests on the sample evidence alone. D-48 (2026-12-19): agreement with the network-server codec is classified as inferred. Register-reading outputs fed by these fields were withdrawn until the product owner approves them per field. Still withdrawn: b.2.c2:reverse_total_flow. D-86 (2026-12-23): b.2.c2:total_flow feeds register readings in m3, approved by the product owner.",
   "identification": [
     {
       "id": "framing",
@@ -147,8 +147,8 @@
           "transform": {
             "scale": "0.1"
           },
-          "unit": null,
-          "evidence": "Codec totalFlow on all frames. Unit not documented.",
+          "unit": "m3",
+          "evidence": "Codec totalFlow on all frames. Unit m3 confirmed by the product owner (D-86); the manufacturer has not documented it.",
           "evidence_basis": "inferred",
           "citations": [
             {
@@ -342,6 +342,24 @@
             "evidence_basis": "inferred"
           },
           "unit_evidence_basis": "unverified"
+        },
+        {
+          "from": "total_flow",
+          "kind": "register_reading",
+          "measurement_type": "volume_forward",
+          "register_code": "fwd",
+          "unit": "m3",
+          "time": {
+            "basis": "timestamp_field",
+            "timestamp": "frame_time",
+            "evidence_basis": "inferred"
+          },
+          "evidence_basis": "inferred",
+          "unit_evidence_basis": "inferred",
+          "inferred_source_approval": {
+            "reason": "Equals the network-server codec's total on every comparable message of 34 meters and only ever rises. Approved by the product owner as the meter's reading.",
+            "reference": "D-86"
+          }
         },
         {
           "from": "voltage_meter",

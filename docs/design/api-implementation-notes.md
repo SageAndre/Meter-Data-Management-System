@@ -238,6 +238,13 @@ The message chain (raw message, decoding with byte-level evidence, readings) and
 - **Permission:** `meter.register`; everyone in the organization can look.
 - **Not covered:** purchase orders, suppliers, deliveries with rejected items (U-05), prices, and the other procurement tables of stage 1b in `docs/database/implementation-stages.md`. A reference such as a delivery note can be typed in.
 
+## History uploads (`0030`, `mdms/api/uploads.py`, `mdms/intake/uploads.py`, `frontend/src/screens/Uploads.tsx`)
+
+- `POST /api/uploads` keeps one file; the browser sends a selection one file at a time, then calls `POST /api/uploads/process` once. That call takes up everything unfinished, so it is also the "Continue" button.
+- Three worker threads per API process, each file at most once. All new files get their meters first, so meters are listed before their messages are read.
+- The meter model is asked per kind of device (`PUT /api/uploads/kinds/{id}`). `POST /api/catalog/meter-models` adds a model of the organization with one volume register.
+- The pool's connections run with `jit=off`; see "Speed" in `history-uploads-v0.1.md`.
+
 ## MP: meter portal (`0029`, `mdms/api/meter_portal.py`, `mdms/client/hourly.py`, `frontend/src/screens/MeterPortal.tsx`, `MeterActions.tsx`)
 
 - **A page of its own** (MP-P1). `/meters/:id` and `/clients/:id/meters/:meterId` fill the page; registering a meter stays beside the list. The list's filters stay in the address, so closing returns to the same list.
