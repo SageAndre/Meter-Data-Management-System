@@ -75,7 +75,7 @@ describe("client workspace", () => {
 
     await userEvent.click(await screen.findByRole("link", { name: "Maradu Primary School" }));
     const pane = await screen.findByRole("region", { name: "Selected record" });
-    const meters = await within(pane).findByRole("table", { name: "Installed meters" });
+    const meters = await within(pane).findByRole("table", { name: "Meters at Main campus" });
     const rows = within(meters).getAllByRole("row").slice(1);
     expect(rows).toHaveLength(2);
     expect(within(rows[0]).getByText("Online")).toBeInTheDocument();
@@ -150,7 +150,7 @@ describe("meter profile", () => {
     expect(await screen.findByText("Installed at Maradu Primary School · Main campus · Bulk")).toBeInTheDocument();
     expect(screen.getByText(/as reported: “morning of the 13th”/)).toBeInTheDocument();
     expect(screen.getAllByText(/recorded by Amy Admin/)).toHaveLength(2);
-    expect(screen.getByRole("link", { name: "open customer" })).toHaveAttribute("href", "/clients/c1");
+    expect(screen.getByRole("link", { name: "open client" })).toHaveAttribute("href", "/clients/c1");
     expect(screen.getByRole("link", { name: "Exception raised: Meter not reporting" })).toHaveAttribute("href", "/exceptions/e1");
 
     await userEvent.click(screen.getByRole("tab", { name: "Messages" }));

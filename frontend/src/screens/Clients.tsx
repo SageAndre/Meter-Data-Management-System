@@ -108,8 +108,8 @@ function MeterRowGlance({ m, to }: { m: ClientMeter; to: string }) {
     <tr>
       <td>
         <Link to={to}><strong>{m.meter_number}</strong></Link>
-        <div className="muted small mono">{m.serial}</div>
-        <div className="muted small">{m.site_name} · {m.measurement_point_name}</div>
+        {m.serial !== m.meter_number && <div className="muted small mono">{m.serial}</div>}
+        <div className="small">{m.measurement_point_name}</div>
       </td>
       <td>
         <span title={m.communication.profile ? `${m.communication.profile.name}: ${profileRule(m.communication.profile)}` : t("state.noProfile")}>
@@ -135,8 +135,15 @@ function MeterRowGlance({ m, to }: { m: ClientMeter; to: string }) {
   );
 }
 
+type States = Pick<ClientRow, "meters_offline" | "meters_delayed" | "meters_unknown" | "meters_online">;
+
+function countStates(meters: ClientMeter[]): States {
+  const n = (state: CommState) => meters.filter((m) => m.communication.state === state).length;
+  return { meters_offline: n("offline"), meters_delayed: n("delayed"), meters_unknown: n("unknown"), meters_online: n("online") };
+}
+
 /** Non-zero counts per state, worst first, each with its word so colour is never the only signal. */
-function StateCounts({ c }: { c: ClientRow }) {
+function StateCounts({ c }: { c: States }) {
   const counts: [CommState, number][] = [["offline", c.meters_offline], ["delayed", c.meters_delayed],
     ["unknown", c.meters_unknown], ["online", c.meters_online]];
   const shown = counts.filter(([, n]) => n > 0);
@@ -146,8 +153,7 @@ function StateCounts({ c }: { c: ClientRow }) {
 
 export function ClientDetail() {
   const { id } = useParams();
-  const { me, can } = useSession();
-  const tz = me?.organization.time_zone;
+  const { can } = useSession();
   const keep = useKeepQuery();
   const navigate = useNavigate();
   const cats = useCategories();
@@ -194,22 +200,13 @@ export function ClientDetail() {
         <div className="tile"><div className="tile-label">{t("clients.sites")}</div><div className="tile-value">{d.sites.length}</div></div>
       </div>
 
-      <h2>{t("clients.installedMeters")}</h2>
-      {d.meters.length === 0 ? <p className="muted">{t("clients.noMeters")}</p> : (
-        <table className="data" aria-label={t("clients.installedMeters")}>
-          <thead><tr><th>{t("clients.meter")}</th><th>{t("profile.status")}</th><th>{t("profile.signal")}</th>
-            <th>{t("clients.latest")}</th><th>{t("clients.usage")}</th></tr></thead>
-          <tbody>{d.meters.map((m) => <MeterRowGlance key={m.meter_id} m={m} to={keep(`/clients/${c.id}/meters/${m.meter_id}`)} />)}</tbody>
-        </table>
-      )}
-      <p className="muted small">{t("state.explain")}</p>
-
-      <h2>{t("clients.sites")}</h2>
-      {d.sites.length === 0 ? <p className="muted">{t("clients.noSites")}</p> : (
-        <ul className="plain" aria-label={t("clients.sites")}>{d.sites.map((s) => (
-          <li key={s.id}><Link to={keep(`/clients/${c.id}/sites/${s.id}`)}><strong>{s.name}</strong></Link>{s.address && <> · {s.address}</>}
-            <span className="muted"> · {t("clients.siteSince", { at: formatDate(s.since, tz), n: s.measurement_points })}</span></li>))}</ul>
-      )}
+      <div className="pane-head">
+        <h2>{t("clients.sites")}</h2>
+        {can("client.manage") && can("meter.register") && can("installation.manage") &&
+          <Link className="btn" to={keep(`/clients/${c.id}/load`)}>{t("siteList.open")}</Link>}
+      </div>
+      {d.sites.length === 0 ? <p className="muted">{t("clients.noSites")}</p> : <Sites d={d} />}
+      {d.meters.length > 0 && <p className="muted small">{t("state.explain")}</p>}
       {can("client.manage") && <AddSite clientId={c.id} onAdded={(site) => navigate(keep(`/clients/${c.id}/sites/${site}`))} />}
 
       {can("client.manage") && (
@@ -219,6 +216,47 @@ export function ClientDetail() {
         </div>
       )}
     </article>
+  );
+}
+
+/** The client's sites, each with the meters installed there. A long list starts folded, and can be searched. */
+function Sites({ d }: { d: Detail }) {
+  const { me } = useSession();
+  const tz = me?.organization.time_zone;
+  const keep = useKeepQuery();
+  const [find, setFind] = useState("");
+  const words = find.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const matches = (...text: string[]) => { const s = text.join(" ").toLowerCase(); return words.every((w) => s.includes(w)); };
+  const shown = d.sites.map((site) => {
+    const all = d.meters.filter((m) => m.site_id === site.id);
+    const found = matches(site.name, site.address ?? "") ? all
+      : all.filter((m) => matches(site.name, m.meter_number, m.serial, m.measurement_point_name));
+    return { site, all, found };
+  }).filter((x) => x.found.length > 0 || matches(x.site.name, x.site.address ?? ""));
+  const few = d.sites.length <= 3;
+  return (
+    <>
+      {!few && <input className="search" type="search" aria-label={t("clients.findSite")} placeholder={t("clients.findSite")}
+        value={find} onChange={(e) => setFind(e.target.value)} />}
+      {shown.length === 0 && <p className="muted">{t("clients.noSiteFound")}</p>}
+      {shown.map(({ site, all, found }) => (
+        <details key={`${site.id}${words.length > 0}`} className="site-block" open={few || words.length > 0}>
+          <summary><strong>{site.name}</strong>
+            <span className="muted">{t("clients.siteMeters", { n: all.length })}</span>
+            {all.length > 0 && <StateCounts c={countStates(all)} />}</summary>
+          <p className="small muted">{site.address && <>{site.address} · </>}
+            {t("clients.siteSince", { at: formatDate(site.since, tz), n: site.measurement_points })}
+            {" · "}<Link to={keep(`/clients/${d.client.id}/sites/${site.id}`)} aria-label={t("clients.openSiteOf", { site: site.name })}>{t("clients.openSite")}</Link></p>
+          {found.length === 0 ? <p className="muted">{t("clients.noSiteMeters")}</p> : (
+            <table className="data" aria-label={t("clients.metersAt", { site: site.name })}>
+              <thead><tr><th>{t("clients.meter")}</th><th>{t("profile.status")}</th><th>{t("profile.signal")}</th>
+                <th>{t("clients.latest")}</th><th>{t("clients.usage")}</th></tr></thead>
+              <tbody>{found.map((m) => <MeterRowGlance key={m.meter_id} m={m} to={keep(`/clients/${d.client.id}/meters/${m.meter_id}`)} />)}</tbody>
+            </table>
+          )}
+        </details>
+      ))}
+    </>
   );
 }
 

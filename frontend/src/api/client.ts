@@ -42,6 +42,18 @@ export const api = createClient<paths>({
 });
 api.use(csrf);
 
+/** Send files. A plain fetch, so the browser sets the multipart boundary; CSRF as everywhere. */
+export async function upload<T>(path: string, form: FormData): Promise<T> {
+  let r: Response;
+  try {
+    r = await globalThis.fetch(path, { method: "POST", body: form, credentials: "same-origin",
+      headers: { "X-CSRF-Token": decodeURIComponent(readCookie(CSRF_COOKIE) ?? "") } });
+  } catch { throw new ApiError(0, "network"); }
+  const body = await r.json().catch(() => ({}));
+  if (!r.ok) throw new ApiError(r.status, body.error ?? "generic", body.message);
+  return body;
+}
+
 /** Unwrap an openapi-fetch result: the data, or an ApiError with the API's code. */
 export async function call<T>(p: Promise<{ data?: unknown; error?: unknown; response: Response }>): Promise<T> {
   let r;

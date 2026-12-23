@@ -52,7 +52,7 @@ describe("home pages", () => {
 
     await userEvent.click(screen.getByRole("tab", { name: "Operations" }));
     expect(where()).toBe("/?view=operations");
-    const attention = await screen.findByRole("region", { name: "Customers with meters offline or delayed" });
+    const attention = await screen.findByRole("region", { name: "Clients with meters offline or delayed" });
     expect(within(attention).getByRole("link", { name: "Hill Primary School" })).toHaveAttribute("href", "/clients/c1");
     const meters = screen.getByRole("region", { name: "Installed meters" });
     expect(within(meters).getAllByRole("link").map((a) => a.getAttribute("href")))
@@ -60,7 +60,7 @@ describe("home pages", () => {
     expect(screen.getByRole("link", { name: "Communication gap" })).toHaveAttribute("href", "/exceptions/e1");
 
     await userEvent.click(screen.getByRole("tab", { name: "Management" }));
-    const clients = await screen.findByRole("region", { name: "Usage and losses by customer" });
+    const clients = await screen.findByRole("region", { name: "Usage and losses by client" });
     expect(within(clients).getByText("12.5 m3 (partial)")).toBeInTheDocument();
     expect(within(clients).getByText(/exceeds tolerance/)).toBeInTheDocument();
     await userEvent.click(screen.getByText("Open here by default on this device"));

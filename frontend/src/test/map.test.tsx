@@ -31,7 +31,7 @@ const renderAt = (path: string) => {
 beforeAll(() => { document.cookie = "mdms_csrf=tok123; path=/"; });
 
 describe("map", () => {
-  it("finds meters by number, serial, customer or place, word by word", () => {
+  it("finds meters by number, serial, client or place, word by word", () => {
     expect(matches(meters[0], { q: "hill plot" })).toBe(true);
     expect(matches(meters[0], { q: "hill phase" })).toBe(false);
     expect(matches(meters[1], { exceptions: "1", state: "offline" })).toBe(true);

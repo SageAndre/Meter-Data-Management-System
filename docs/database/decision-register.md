@@ -100,6 +100,7 @@ This register is the authoritative record of product-owner decisions. Recommenda
 | D-83 | Coordinates are entered at installation and belong to the installation record: latitude, longitude, when, by whom, how (device position or entered by hand), accuracy when known. A moved meter gets new coordinates with its new installation and the earlier ones stay. Meter, service and gateway locations are different things. | Product owner, 2026-12-22 (navigation and map discussion) |
 | D-84 | The map is a first-class section directly under Dashboard. It starts with installed meters and is designed to take in wider infrastructure: gateways, site boundaries, later other assets, each as its own layer. | Product owner, 2026-12-22 (navigation and map discussion) |
 | D-85 | The sections left out of the first menu are built next: Readings & Consumption, Field Operations, Inventory & Supplies. Each is listed once it works; sites stay under Customers & Accounts (D-82). | Product owner, 2026-12-23 (asked why they were missing from the menu) |
+| D-90 | The section called Customers & Accounts (D-82) is called Clients, and the screens say client everywhere. A client has sites and each site has its meters, and the client's page shows them that way. | Product owner, 2026-12-23 ("change Customers and Accounts to Clients") |
 
 ## Proposed (awaiting approval)
 
@@ -126,6 +127,9 @@ This register is the authoritative record of product-owner decisions. Recommenda
 | P-25 | Stage plan 1a to 1d with the 1a acceptance criteria. | implementation-stages.md |
 | P-30 | Device clock convention recorded per communication device model, with per-device override. | analysis F6 |
 | U-CV | Defaults pending CV-Q1..CV-Q6, built as settings: suspect readings included and flagged (Q1); utility bills may be prorated, marked (Q2); summary signal = best gateway of the last uplink (Q3); tolerances 2 % utility vs bulk, 5 % bulk vs zones (Q4); missing-uplink limit 26 h (Q5); any user with the permission may finalize (Q6). Not business rules until confirmed. | client-view-reconciliation-v0.1.md §12 |
+| CL-P1 | A client's sites and meters can be loaded from a Word or CSV list. The file only proposes rows, which a person checks and changes before saving. Each listed number becomes both meter number and serial; a meter already in custody under it is used, never registered twice, and never moved from where it is installed. Loading again only adds what is missing. | mdms/api/site_list.py |
+| CL-P2 | A list without installation dates is saved with one day given by the person, "in place since", as the start of every installation (or the start of custody when later), with that wording kept as the reported date. | mdms/api/site_list.py |
+| CL-P3 | A listed meter not marked bulk gets a measurement point with purpose `zone`; one marked bulk gets `bulk_supply`. Which point feeds which is not taken from the list. | mdms/api/site_list.py |
 
 ## Deferred
 
