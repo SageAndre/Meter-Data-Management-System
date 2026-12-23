@@ -1,6 +1,6 @@
 // The main menu (N1, 2026-12-22): organised by operational responsibility, not by module. Only sections with
-// working screens are listed; Inventory & Supplies, Field Operations and Reports & Reconciliation
-// join when they are built. A section can hold several screens, shown as tabs above them.
+// working screens are listed; Inventory & Supplies and Reports & Reconciliation join
+// when they are built. A section can hold several screens, shown as tabs above them.
 import type { IconName } from "./components/icons";
 import type { MessageKey } from "./i18n";
 
@@ -22,6 +22,7 @@ export const NAV: NavGroup[] = [
   { label: "nav.group.business", sections: [
     { key: "customers", label: "nav.customers", icon: "customers", screens: [{ to: "/clients", label: "nav.customers" }] },
     { key: "metering", label: "nav.metering", icon: "meter", screens: [{ to: "/meters", label: "nav.metering" }] },
+    { key: "field", label: "nav.field", icon: "job", screens: [{ to: "/field-jobs", label: "nav.field" }] },
   ] },
   { label: "nav.group.data", sections: [
     { key: "consumption", label: "nav.consumptionSection", icon: "chart", screens: [

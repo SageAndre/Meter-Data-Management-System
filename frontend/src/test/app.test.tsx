@@ -97,7 +97,7 @@ describe("signed in", () => {
     expect(within(business).getByRole("link", { name: "Metering Operations" })).toHaveAttribute("href", "/meters");
     expect(await within(menu).findByRole("link", { name: "Exceptions & Investigations (7 active)" })).toHaveAttribute("href", "/exceptions");
     expect(within(menu).getByRole("link", { name: "User & Access Management" })).toHaveAttribute("href", "/users");
-    expect(within(menu).queryByText(/Inventory|Reconciliation|Field/)).toBeNull();
+    expect(within(menu).queryByText(/Inventory|Reconciliation/)).toBeNull();
     // No technical permission: the section is left out of the menu, not refused.
     expect(within(menu).queryByRole("link", { name: "Technical Management" })).toBeNull();
   });
