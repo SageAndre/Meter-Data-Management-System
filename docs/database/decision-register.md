@@ -7,7 +7,7 @@ Status meanings:
 - **Rejected:** considered and replaced; kept so the reasoning isn't lost.
 - **Unresolved:** needs evidence or a stakeholder decision, named below.
 
-Last updated: 2026-12-23 (up to D-90; D-88 and D-89 unused).
+Last updated: 2026-12-23 (up to D-92; D-88 and D-89 unused).
 
 This register is the authoritative record of product-owner decisions. Recommendations from discussion are not decisions until recorded here as approved.
 
@@ -103,6 +103,8 @@ This register is the authoritative record of product-owner decisions. Recommenda
 | D-86 | Each meter's total volume is its register reading: Family A protocol 6 on fPorts 60 and 61 in litres, Family B fPort 2 `total_flow` in m³ (the product owner states that bulk meters count in m³). This is the per-field approval of inferred fields (D-48, D-77) for the example definitions 0.2.1 and 0.1.1; the fields stay `inferred`, so their readings are marked `suspect`. | Product owner, 2026-12-23 ("Yes, bulk meters count in m3") |
 | D-87 | The application has an upload section: exported JSON history files are added there, and the meters, their messages and readings, and the gateways fill in from them. | Product owner, 2026-12-23 (uploader request) |
 | D-90 | The section called Customers & Accounts (D-82) is called Clients, and the screens say client everywhere. A client has sites and each site has its meters, and the client's page shows them that way. | Product owner, 2026-12-23 ("change Customers and Accounts to Clients") |
+| D-91 | Letters in front of a meter's printed number are not part of it: the meter number is the digits, leading zeros kept (1 to 8 letters followed by 6 to 20 digits, as network-server device names show it). A meter number written that way, in a site list, a search or a device name in the development setup, means the meter numbered by its digits. Same rule as the history uploader's device names (digits only). `mdms/meter_numbers.py`; no prefix or supplier is named in code. | Product owner, 2026-12-23 ("correct the meter numbers to the 12 digits, and when it sees [the prefix] know what it means") |
+| D-92 | Reprocessing (decoding spec §9) decodes stored messages again with the decoder version assigned to the meter's model **at the time of the run**, not at the message's time: assignments keep saying which version applied when, and a new version is assigned from now. The new decoding is made current with the run's batch id and the time the version was chosen at; the replaced decoding's observations are marked superseded (`observation.supersede_decoding`), and the new observations are stored as for a live message. Times, clock conventions, the meter match and duplicate correlation are the message's own. Messages without a payload or a meter match are left alone. Needs `decoder.assign`; audited per run. No released consumption exists yet, so `release_impact` does not arise. `mdms/intake/reprocess.py`, migration 0031. | Product owner, 2026-12-23 ("load the D-86 decoder and reprocess the history") |
 
 ## Proposed (awaiting approval)
 

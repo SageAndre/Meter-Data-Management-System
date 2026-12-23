@@ -11,6 +11,7 @@ import re
 
 from fastapi import APIRouter, Depends, Query
 
+from mdms import meter_numbers
 from mdms.api.deps import tenant_tx
 
 router = APIRouter(prefix="/api", tags=["search"])
@@ -30,6 +31,9 @@ def search(conn=Depends(tenant_tx), q: str = Query(..., min_length=2, max_length
     text = q.strip()
     if len(text) < 2:
         return {"query": text, "results": []}
+    query = text
+    # D-91: letters in front of a meter's printed number are not part of it; search for the number itself.
+    text = meter_numbers.digits_of(text) or text
     hex_digits = re.sub(r"[^0-9A-Fa-f]", "", text).upper() if _HEX.match(text) else None
     p = {
         "raw": _like(text),
@@ -109,4 +113,4 @@ def search(conn=Depends(tenant_tx), q: str = Query(..., min_length=2, max_length
          WHERE g.gateway_ref ILIKE %(raw)s AND g.raw_message_received_at >= now() - interval '30 days'
          GROUP BY g.gateway_ref ORDER BY g.gateway_ref LIMIT %(n)s""", p).fetchall()
 
-    return {"query": text, "results": results}
+    return {"query": query, "results": results}

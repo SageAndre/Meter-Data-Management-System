@@ -312,8 +312,13 @@ def _db_outcome(output: dict) -> str:
     return DB_OUTCOME[output["outcome"]]
 
 
-def decode_message(conn, raw: dict, resolution: dict, result: Result, look: Lookups) -> tuple[dict | None, Any]:
+def decode_message(conn, raw: dict, resolution: dict, result: Result, look: Lookups, select_at: dt.datetime | None = None,
+                   reprocess_batch_id=None) -> tuple[dict | None, Any]:
+    """Decode a resolved message and store the decoding as current. ``select_at``: choose the decoder version
+    assigned at that time instead of at the message's event time (reprocessing, D-92); clock conventions and
+    times stay those of the message. ``reprocess_batch_id`` marks the decoding as made by that run."""
     at = resolution["event_time"] or resolution["event_time_latest"]
+    choose_at = select_at or at
     payload = bytes(raw["payload"]) if raw["payload"] is not None else b""
     ref = {"raw_message_id": str(raw["id"]), "received_at": raw["received_at"].isoformat()}
     received = raw["received_at"].isoformat()
@@ -328,7 +333,7 @@ def decode_message(conn, raw: dict, resolution: dict, result: Result, look: Look
         db_outcome = "pending_resolution"
     else:
         inputs, _ = _selection_inputs(look, raw, resolution, at)
-        choice = choose_assignment(_assignments(look, at), inputs, event_time=at,
+        choice = choose_assignment(_assignments(look, choose_at), inputs, event_time=choose_at,
                                    organization_id=str(resolution["organization_id"]),
                                    meter_id=str(resolution["meter_id"]))
         if choice.outcome == "no_decoder":
@@ -351,14 +356,16 @@ def decode_message(conn, raw: dict, resolution: dict, result: Result, look: Look
                                reference_time=_reference_time(_times(conn, raw)))
             db_outcome = _db_outcome(output)
     selection = dict(output["selection"], inputs=locals().get("inputs"))
+    if select_at is not None:
+        selection["assignment_chosen_at"] = select_at.isoformat()
     row = _one(
         conn,
         "INSERT INTO decoding.decoded_message (raw_message_received_at, organization_id, raw_message_id, "
         "message_resolution_id, decoder_version_id, content_sha256, engine_version, frame_id, outcome, output, "
-        "selection, is_current) VALUES (%s, (SELECT tenancy.current_org()), %s, %s, %s, %s, %s, %s, %s, %s, %s, false) "
-        "RETURNING id",
+        "selection, is_current, reprocess_batch_id) "
+        "VALUES (%s, (SELECT tenancy.current_org()), %s, %s, %s, %s, %s, %s, %s, %s, %s, false, %s) RETURNING id",
         raw["received_at"], raw["id"], resolution["id"], version_id, sha, ENGINE_VERSION,
-        output["selection"]["frame_id"], db_outcome, Jsonb(output), Jsonb(selection),
+        output["selection"]["frame_id"], db_outcome, Jsonb(output), Jsonb(selection), reprocess_batch_id,
     )
     conn.execute("SELECT decoding.make_current(%s, %s)", (row["id"], raw["received_at"]))
     result.decoded_message_id, result.decode_outcome = row["id"], db_outcome

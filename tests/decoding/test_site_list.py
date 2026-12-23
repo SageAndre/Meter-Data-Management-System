@@ -87,3 +87,10 @@ def test_csv_with_named_columns():
 def test_refusals(name, data, code):
     with pytest.raises(ListRefused, match=code):
         read(name, data)
+
+
+def test_letters_in_front_of_a_number_are_left_out_with_a_note():
+    rows = read("list.csv", b"Site,Place,Meter number\nHill School,Kitchen,ABCD270002068666\nHill School,Hall,270002068667\n")
+    got = by_number(rows)
+    assert got["270002068666"]["notes"] == ["number_prefix_removed"]
+    assert got["270002068667"]["notes"] == []
