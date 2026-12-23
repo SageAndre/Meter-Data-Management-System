@@ -75,7 +75,7 @@ def overview(meter_id: uuid.UUID, conn=Depends(tenant_tx), days: int = Query(14,
             # A local calendar day, built on the date so daylight-saving changes give 23 or 25 hours.
             end = min(now, (start.replace(tzinfo=None) + dt.timedelta(days=1)).replace(tzinfo=tz))
             u = usage(conn, installation["measurement_point_id"], start, end)
-            daily.append({"day": start.date().isoformat(), "value": u.value_decimal, "unit": u.unit, "status": u.status,
+            daily.append({"day": start.date().isoformat(), "value": u.value_decimal, "approximate": u.approximate, "unit": u.unit, "status": u.status,
                           "lower_bound": u.is_lower_bound, "flags": u.flags, "partial_day": end == now})
     return {"meter": meter, "communication": comm, "installation": installation, "alarms": alarms,
             "last_readings": latest["last_readings"], "latest_measurements": latest["latest_measurements"],

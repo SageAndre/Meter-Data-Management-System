@@ -142,7 +142,7 @@ export type ClientDetail = {
   meters: ClientMeter[];
 };
 
-export type DailyUsage = { day: string; value: string | null; unit: string; status: string; lower_bound: boolean; flags: string[]; partial_day: boolean };
+export type DailyUsage = { day: string; value: string | null; approximate?: string | null; unit: string; status: string; lower_bound: boolean; flags: string[]; partial_day: boolean };
 
 export type MeterOverview = {
   meter: MeterRow;
@@ -341,4 +341,18 @@ export type MapGateway = Omit<GatewayRow, "last_received_at"> & { last_received_
 export type MapSite = { id: string; name: string; address: string | null; latitude: string | null; longitude: string | null; boundary: Corner[] | null;
   client_id: string; client: string; meters: number };
 export type MapInfrastructure = { gateways: MapGateway[]; sites: MapSite[] };
+// R1: readings and consumption.
+export type ConsumptionValue = { value: string | null; approximate: string | null; unit: string; status: string; lower_bound: boolean; coverage: string;
+  flags: string[]; readings_used: number };
+export type ConsumptionPoint = { id: string; name: string; purpose: string; is_third_party: boolean; site_id: string; site: string; client_id: string; client: string };
+export type ConsumptionList = { first: string; last: string; start: string; end: string; total: number; page: number; page_size: number;
+  points: (ConsumptionPoint & { usage: ConsumptionValue; previous: ConsumptionValue })[] };
+export type PointConsumption = { point: ConsumptionPoint; first: string; last: string; usage: ConsumptionValue;
+  segments: { installation_id: string; meter_id: string; meter_number: string | null; start: string; end: string; value: string | null; approximate: string | null;
+    readings_used: number; flags: string[] }[];
+  daily: (ConsumptionValue & { day: string; partial_day: boolean })[] | null };
+export type ReadingRow = { id: string; measured_at: string; measured_at_basis: string; received_at: string; value: string; unit: string; quality_status: string;
+  meter_id: string; meter_number: string | null; serial: string; register: string; raw_message_id: string; client_id: string | null; client: string | null;
+  site: string | null; point: string | null };
+
 export type MapMeters = { meters: MapMeter[]; base_map: BaseMap | null };

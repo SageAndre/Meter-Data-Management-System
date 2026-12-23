@@ -213,3 +213,10 @@ The message chain (raw message, decoding with byte-level evidence, readings) and
 - **A site's boundary** is its corners in order (`client.site.boundary`, 3 to 500). It is drawn by clicking on the map or by typing the corners. Changing it updates the site; every value set is in the audit trail.
 - **Layers.** Meters, gateways and site boundaries are switched separately; the choice is in the address (`/map?layers=meters,gateways`). Gateways are squares and boundaries are outlines, so neither looks like a meter. Gateways without a place and sites without a boundary are listed.
 - The outline is for orientation: nothing decides from it which site a meter belongs to.
+
+## R1: readings and consumption (`mdms/api/consumption.py`, `frontend/src/screens/Consumption.tsx`)
+
+- **Consumption** is `mdms.client.usage` per measurement point for calendar days in the organization's time zone, calculated when asked and never stored. Up to a year; a daily series up to 92 days. The period before has the same length, and a change is shown only when both are complete.
+- **No overall total.** A bulk meter and the meters it feeds measure the same water, so a sum would count it twice.
+- **Rounded only on screen.** An interpolated figure can have endless decimals. The calculation keeps the exact fraction and gives no decimal value; the API adds `approximate` (three places) beside it, shown with a "≈". It is never stored or used in another calculation. The meter page's daily chart uses the same field, where such days used to look empty.
+- **Readings** are listed by measured time, whatever their quality, with the source message. The customer is the one where the meter was definitely installed at that moment, and is left out when that is uncertain.

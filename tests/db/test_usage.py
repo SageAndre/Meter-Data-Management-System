@@ -51,7 +51,7 @@ def test_interpolated_boundary_is_exact_and_flagged(world, site):
     # A third of the way: 3 - 1/3 has no finite decimal, so it is kept as a fraction, never rounded.
     u = calc(world, site["point"], BASE + 8 * H, BASE + 48 * H)
     assert u.value == Fraction(8, 3) and u.value_decimal is None and "inexact_decimal" in u.flags
-    assert u.as_dict()["value_fraction"] == "8/3"
+    assert u.as_dict()["value_fraction"] == "8/3" and u.approximate == "2.667"
 
 
 def test_no_reading_before_the_period_gives_an_open_lower_bound(world, site):

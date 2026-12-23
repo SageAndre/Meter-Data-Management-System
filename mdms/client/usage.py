@@ -83,6 +83,11 @@ class Usage:
     def value_decimal(self) -> str | None:
         return fraction_to_decimal(self.value)
 
+    @property
+    def approximate(self) -> str | None:
+        """For screens only: the value to three places when it has no exact decimal. Never stored or added up."""
+        return approximate(self.value) if self.value_decimal is None else None
+
     def as_dict(self) -> dict:
         return {
             "measurement_point_id": str(self.measurement_point_id), "start": self.start.isoformat(),
@@ -115,6 +120,10 @@ def fraction_to_decimal(x: Fraction | None) -> str | None:
     q = Decimal(x.numerator * (10 ** scale) // x.denominator).scaleb(-scale)
     text = format(q.normalize(), "f")
     return text
+
+
+def approximate(x: Fraction | None) -> str | None:
+    return None if x is None else format(Decimal(round(x * 1000)) / 1000, "f")
 
 
 def _duration(text: str | None, default: dt.timedelta) -> dt.timedelta:

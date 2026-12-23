@@ -8,14 +8,18 @@ import { t, type MessageKey } from "../i18n";
 
 const W = 640, H = 180, PAD_L = 44, PAD_B = 28, PAD_T = 12;
 
+/** The exact value, or the approximate one when the exact value has no finite decimal. */
+const amount = (d: DailyUsage) => d.value ?? d.approximate ?? null;
+const text = (d: DailyUsage) => (d.value === null && d.approximate ? `≈ ${d.approximate}` : d.value ?? t("common.none"));
+
 function complete(d: DailyUsage) {
-  return d.value !== null && (d.status === "complete" || d.status === "complete_with_flags") && !d.lower_bound;
+  return amount(d) !== null && (d.status === "complete" || d.status === "complete_with_flags") && !d.lower_bound;
 }
 
 export function UsageChart({ days }: { days: DailyUsage[] }) {
   const id = useId();
   const [hover, setHover] = useState<number | null>(null);
-  const values = days.map((d) => (d.value === null ? null : Number(d.value)));
+  const values = days.map((d) => (amount(d) === null ? null : Number(amount(d))));
   const max = Math.max(0, ...values.filter((v): v is number => v !== null));
   const top = max > 0 ? niceCeil(max) : 1;
   const plotW = W - PAD_L - 8, plotH = H - PAD_B - PAD_T;
@@ -63,7 +67,7 @@ export function UsageChart({ days }: { days: DailyUsage[] }) {
         })}
       </svg>
       <figcaption className="chart-tip" aria-live="polite">
-        {h ? <>{formatDay(h.day)}: <strong>{h.value ?? t("common.none")}{h.value !== null && ` ${h.unit}`}</strong>{" · "}{dayStatus(h)}</>
+        {h ? <>{formatDay(h.day)}: <strong>{text(h)}{amount(h) !== null && ` ${h.unit}`}</strong>{" · "}{dayStatus(h)}</>
            : <span className="muted">{t("profile.usage.legend")}</span>}
       </figcaption>
       <details>
@@ -71,7 +75,7 @@ export function UsageChart({ days }: { days: DailyUsage[] }) {
         <table className="data">
           <thead><tr><th>{t("profile.usage.day")}</th><th>{t("profile.usage.value", { unit })}</th><th>{t("profile.usage.status")}</th></tr></thead>
           <tbody>{[...days].reverse().map((d) => (
-            <tr key={d.day}><td>{formatDay(d.day)}</td><td className="mono">{d.value ?? t("common.none")}</td><td>{dayStatus(d)}</td></tr>))}</tbody>
+            <tr key={d.day}><td>{formatDay(d.day)}</td><td className="mono">{text(d)}</td><td>{dayStatus(d)}</td></tr>))}</tbody>
         </table>
       </details>
     </figure>
