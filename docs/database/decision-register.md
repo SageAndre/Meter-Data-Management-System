@@ -7,7 +7,7 @@ Status meanings:
 - **Rejected:** considered and replaced; kept so the reasoning isn't lost.
 - **Unresolved:** needs evidence or a stakeholder decision, named below.
 
-Last updated: 2026-12-19 (D-26..D-62; D-08 and D-29 clarified).
+Last updated: 2026-12-23 (up to D-87).
 
 This register is the authoritative record of product-owner decisions. Recommendations from discussion are not decisions until recorded here as approved.
 
@@ -100,6 +100,8 @@ This register is the authoritative record of product-owner decisions. Recommenda
 | D-83 | Coordinates are entered at installation and belong to the installation record: latitude, longitude, when, by whom, how (device position or entered by hand), accuracy when known. A moved meter gets new coordinates with its new installation and the earlier ones stay. Meter, service and gateway locations are different things. | Product owner, 2026-12-22 (navigation and map discussion) |
 | D-84 | The map is a first-class section directly under Dashboard. It starts with installed meters and is designed to take in wider infrastructure: gateways, site boundaries, later other assets, each as its own layer. | Product owner, 2026-12-22 (navigation and map discussion) |
 | D-85 | The sections left out of the first menu are built next: Readings & Consumption, Field Operations, Inventory & Supplies. Each is listed once it works; sites stay under Customers & Accounts (D-82). | Product owner, 2026-12-23 (asked why they were missing from the menu) |
+| D-86 | Each meter's total volume is its register reading: Family A protocol 6 on fPorts 60 and 61 in litres, Family B fPort 2 `total_flow` in m³ (the product owner states that bulk meters count in m³). This is the per-field approval of inferred fields (D-48, D-77) for the example definitions 0.2.1 and 0.1.1; the fields stay `inferred`, so their readings are marked `suspect`. | Product owner, 2026-12-23 ("Yes, bulk meters count in m3") |
+| D-87 | The application has an upload section: exported JSON history files are added there, and the meters, their messages and readings, and the gateways fill in from them. | Product owner, 2026-12-23 (uploader request) |
 
 ## Proposed (awaiting approval)
 
@@ -126,8 +128,9 @@ This register is the authoritative record of product-owner decisions. Recommenda
 | P-25 | Stage plan 1a to 1d with the 1a acceptance criteria. | implementation-stages.md |
 | P-30 | Device clock convention recorded per communication device model, with per-device override. | analysis F6 |
 | DF-P7 | Family A manufacturer workbook (origin confirmed 2026-12-22) is manufacturer documentation: its fields are `documented` per field with a sheet locator; conflicts with the data are kept in field notes and raised with the manufacturer. | decoding/family-a-workbook-review.md |
-| DF-P8 | Family A protocol 6 on fPorts 60/61 stays `inferred` until the manufacturer confirms the protocol 5 layout; then the midnight (fPort 60) and live (fPort 61) totalisers become register readings in litres. Until then the product owner may approve them per field (D-77). | decoding/family-a-workbook-review.md |
+| DF-P8 | Family A protocol 6 on fPorts 60/61 stays `inferred` until the manufacturer confirms the protocol 5 layout; then the midnight (fPort 60) and live (fPort 61) totalisers become register readings in litres. **Approved per field on 2026-12-23 (D-86); the evidence level stays `inferred`.** | decoding/family-a-workbook-review.md |
 | DF-P9 | Family A fPort 60/61 daily usage values are never used as usage (the meter stores 8 of 10 mantissa bits, so values of 256 or more wrap); daily usage comes from totaliser differences. | decoding/family-a-workbook-review.md |
+| HU-P1..P4 | History uploads: a kind of device (application + first six DevEUI characters) gets its meter model once; a meter already on another model keeps it; custody reaches back to the first message; an empty gateway place is filled from the network server. | design/history-uploads-v0.1.md |
 | U-CV | Defaults pending CV-Q1..CV-Q6, built as settings: suspect readings included and flagged (Q1); utility bills may be prorated, marked (Q2); summary signal = best gateway of the last uplink (Q3); tolerances 2 % utility vs bulk, 5 % bulk vs zones (Q4); missing-uplink limit 26 h (Q5); any user with the permission may finalize (Q6). Not business rules until confirmed. | client-view-reconciliation-v0.1.md §12 |
 
 ## Deferred
@@ -164,7 +167,7 @@ This register is the authoritative record of product-owner decisions. Recommenda
 | U-04 | Monthly period boundary: calendar month or configurable read day | Stage 1c | Customers' billing cycles | Tenant local calendar month |
 | U-05 | Do rejected delivery items get a registry meter? | Stage 1b | Procurement process | Yes, so the rejection traces to a serial |
 | U-10 | Is a platform signature on sealed envelopes needed, or is a content hash enough? | Stage 1d | Legal or contractual requirement for evidence | Hash plus signature |
-| DF-U1 | Units for Family A credit, hourly and daily values and Family B flows/totals (Family A totalisers: litres, manufacturer workbook, 2026-12-22) | Before unit-bearing readings | Manufacturer documentation or reference-meter comparison | Unknown; values kept unitless |
+| DF-U1 | Units for Family A credit, hourly and daily values and Family B flows/totals (Family A totalisers: litres, manufacturer workbook, 2026-12-22; Family B total volume: m³, D-86) | Before unit-bearing readings | Manufacturer documentation or reference-meter comparison | Unknown; values kept unitless |
 | DF-U2 | Family A: largely answered by the manufacturer workbook (fPort 60 = midnight report, 61 = live report; packed counters; daily values, whose order and 8-bit wrap conflict with the workbook, see DF-P9). Still open: protocol 6 layout (DF-P8), fPort 225 protocol 7, fPort 119 protocol 6, fPort 37 29-byte frame | Before those fields feed readings | Manufacturer confirmation | Inferred or unverified |
 | DF-U4 | Which midnight the Family A fPort 59 values end at (hour order documented: element 0 = hour before midnight, going backward) | Before interval readings | Manufacturer documentation | Intervals unanchored |
 | DF-U5 | Family B check-byte algorithm | Before checksum enforcement | Manufacturer documentation | Kept as unverified bytes |

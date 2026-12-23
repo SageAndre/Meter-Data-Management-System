@@ -12,8 +12,8 @@
   },
   "decoder": {
     "definition_key": "family-b.lorawan.bulk",
-    "version": "0.1.0-example",
-    "content_sha256": "de553cab621145afea71654893a3c5373cea03a79218ca70f77f10c05101604e"
+    "version": "0.1.1-example",
+    "content_sha256": "978852dd262c4f4bbb4a310498d9b9e6e007c84ff606ac400fb9bb63fd02b15e"
   },
   "engine_version": "mdms-decoding-engine/1.0.0",
   "selection": {
@@ -124,7 +124,7 @@
       "transform": {
         "scale": "0.1"
       },
-      "unit": null,
+      "unit": "m3",
       "evidence_basis": "inferred",
       "warnings": []
     },
@@ -354,6 +354,28 @@
       ]
     },
     {
+      "kind": "register_reading",
+      "measurement_type": "volume_forward",
+      "register_code": "fwd",
+      "value": "1.1",
+      "unit": "m3",
+      "unit_evidence_basis": "inferred",
+      "source_field": "total_flow",
+      "time": {
+        "basis": "timestamp_field",
+        "timestamp_field": "frame_time",
+        "derivation": null,
+        "evidence_basis": "inferred",
+        "utc_candidate": "2025-11-04T21:00:09Z",
+        "conversion_status": "converted"
+      },
+      "interval": null,
+      "evidence_basis": "inferred",
+      "warnings": [
+        "inferred_source_approved"
+      ]
+    },
+    {
       "kind": "measurement",
       "measurement_type": "battery_voltage",
       "register_code": null,
@@ -417,7 +439,6 @@
     "start_marker",
     "device_type_code",
     "function_code",
-    "total_flow",
     "voltage_radio_unit",
     "status_word",
     "reverse_current_flow",

@@ -16,8 +16,8 @@
       ]
     }
   },
-  "version": "0.2.0-example",
-  "notes": "0.2.0: rebuilt from the manufacturer's packet definition workbook (version log to 2025-04-15), held in project files and cited per field with a sheet locator. Fields stated in the workbook are documented; protocol 6 on fPorts 60/61 and 119 and protocol 7 on fPort 225 are not described there and stay inferred or unverified. Every documented field was checked against the sample histories; where the workbook and the data disagree the field's evidence note says so (daily usage order and 8-bit wrap on fPorts 60/61, leak-day bit labels, fPort 66 burst volume, protocol 5 timestamp). Register readings come only from documented totalisers (fPort 119 protocol 4). The protocol 6 midnight totaliser, the bulk of the data, feeds no register reading until Family A confirms the protocol 6 layout or the product owner approves it per field (D-48). 0.1.0 was built from codec comparison only (D-48: inferred).",
+  "version": "0.2.1-example",
+  "notes": "0.2.0: rebuilt from the manufacturer's packet definition workbook (version log to 2025-04-15), held in project files and cited per field with a sheet locator. Fields stated in the workbook are documented; protocol 6 on fPorts 60/61 and 119 and protocol 7 on fPort 225 are not described there and stay inferred or unverified. Every documented field was checked against the sample histories; where the workbook and the data disagree the field's evidence note says so (daily usage order and 8-bit wrap on fPorts 60/61, leak-day bit labels, fPort 66 burst volume, protocol 5 timestamp). Register readings come only from documented totalisers (fPort 119 protocol 4). The protocol 6 midnight totaliser, the bulk of the data, feeds no register reading until Family A confirms the protocol 6 layout or the product owner approves it per field (D-48). 0.1.0 was built from codec comparison only (D-48: inferred). D-86 (2026-12-23): the protocol 6 totaliser on fPorts 60 and 61 feeds register readings, approved per field by the product owner.",
   "identification": [
     {
       "id": "protocol-version-byte",
@@ -2786,6 +2786,24 @@
           },
           "evidence_basis": "inferred",
           "unit_evidence_basis": "inferred"
+        },
+        {
+          "from": "totaliser",
+          "kind": "register_reading",
+          "measurement_type": "volume_forward",
+          "register_code": "fwd",
+          "unit": "L",
+          "time": {
+            "basis": "timestamp_field",
+            "timestamp": "device_time",
+            "evidence_basis": "inferred"
+          },
+          "evidence_basis": "inferred",
+          "unit_evidence_basis": "inferred",
+          "inferred_source_approval": {
+            "reason": "Equals the network-server codec's total on every comparable message of 34 meters and only ever rises. Approved by the product owner as the meter's reading.",
+            "reference": "D-86"
+          }
         },
         {
           "from": "mode",

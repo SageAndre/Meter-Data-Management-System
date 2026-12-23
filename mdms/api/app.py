@@ -12,7 +12,7 @@ from fastapi import Depends, FastAPI, Request
 from fastapi.exceptions import HTTPException
 from fastapi.responses import JSONResponse
 
-from mdms.api import auth, clients, communication, consumption, decoders, exceptions, fieldwork, gateways, geo, home, imports, layouts, messages, meter_profile, registry, search, stock, users, utility
+from mdms.api import auth, clients, communication, consumption, decoders, exceptions, fieldwork, gateways, geo, home, imports, layouts, messages, meter_profile, registry, search, stock, uploads, users, utility
 from mdms.api.config import Settings
 from mdms.api.db import Database
 from mdms.api.deps import tenant_tx
@@ -32,7 +32,9 @@ def create_app(settings: Settings | None = None, db: Database | None = None,
     @contextlib.asynccontextmanager
     async def lifespan(app: FastAPI):
         db.open()
+        app.state.upload_queue = uploads.Queue()
         yield
+        app.state.upload_queue.close()
         db.close()
 
     app = FastAPI(title="MDMS API", version=API_VERSION, lifespan=lifespan,
@@ -106,4 +108,5 @@ def create_app(settings: Settings | None = None, db: Database | None = None,
     app.include_router(geo.router)
     app.include_router(utility.router)
     app.include_router(imports.router)
+    app.include_router(uploads.router)
     return app

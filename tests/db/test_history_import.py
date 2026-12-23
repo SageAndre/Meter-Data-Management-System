@@ -115,10 +115,10 @@ def test_a_fault_while_processing_rejects_the_record_and_keeps_nothing_of_it(wor
     reg = register(world, store, site["integration"], data)
     real = imports.process
 
-    def flaky(conn, raw_id, received_at):
+    def flaky(conn, raw_id, received_at, look):
         if conn.execute("SELECT frame_counter FROM ingest.raw_message WHERE id = %s", (raw_id,)).fetchone()["frame_counter"] == 40:
             raise RuntimeError("worker fault")
-        return real(conn, raw_id, received_at)
+        return real(conn, raw_id, received_at, look)
 
     monkeypatch.setattr(imports, "process", flaky)
     imports.process_file(tx(world), reg["id"])

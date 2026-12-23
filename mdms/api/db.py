@@ -17,9 +17,11 @@ RUNTIME_ROLES = ("mdms_app", "mdms_auth", "mdms_ingest", "mdms_readonly")
 
 
 class Database:
+    # Just-in-time compilation is off: every request here reads a few rows through views over monthly partitions,
+    # and compiling such a plan takes seconds where running it takes milliseconds.
     def __init__(self, url: str, min_size: int = 1, max_size: int = 10, allow_privileged_login: bool = False):
         self.pool = ConnectionPool(url, min_size=min_size, max_size=max_size, open=False,
-                                   kwargs={"row_factory": dict_row, "autocommit": False})
+                                   kwargs={"row_factory": dict_row, "autocommit": False, "options": "-c jit=off"})
         self.allow_privileged_login = allow_privileged_login
 
     def open(self) -> None:

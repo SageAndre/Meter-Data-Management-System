@@ -299,7 +299,7 @@ export type RunResult = { id: string; outcome: "passed" | "failed"; suite_revisi
 
 // N2: coordinates captured for an installation.
 export type InstallationLocation = { id: string; latitude: string; longitude: string; captured_at: string; captured_by: string;
-  capture_method: "device" | "manual"; accuracy_m: string | null };
+  capture_method: "device" | "manual" | "network_server"; accuracy_m: string | null };
 
 // A5: a site's metering layout at a time.
 export type LayoutInstallation = { id: string; meter_position_id: string; meter_id: string; meter_number: string | null; serial: string;
@@ -388,3 +388,14 @@ export interface ImportRecord {
   id: string; record_number: number; outcome: string; error: string | null; decided_at: string | null; delivery_id: string | null;
   byte_size: number; line_start: string; raw_message_id: string | null;
 }
+
+// History uploads.
+export type UploadDevice = { ref: string; name: string | null; kind_id: string; outcome: "waiting" | "created" | "matched" | "problem";
+  problem: string | null; meter_id: string | null; meter_number: string | null };
+export type UploadFile = { id: string; file_name: string; byte_size: number; uploaded_at: string; uploaded_by_name: string | null;
+  records_total: number; records_unreadable: number; accepted: number; duplicates: number; rejected: number; pending: number;
+  first_at: string; last_at: string; status: "needs_model" | "queued" | "processing" | "waiting" | "done"; devices: UploadDevice[] };
+export type DeviceKind = { id: string; source_group: string; device_prefix: string; digits_only: boolean; meter_model_id: string | null;
+  model: string | null; manufacturer: string | null; devices: number; samples: { name: string | null; ref: string; serial: string }[];
+  first_at: string | null; decoded_from: string | null };
+export type Uploads = { files: UploadFile[]; kinds: DeviceKind[]; totals: { meters: number; gateways: number } };

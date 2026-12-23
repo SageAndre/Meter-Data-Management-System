@@ -193,7 +193,11 @@ export interface paths {
          */
         get: operations["meter_models_api_catalog_meter_models_get"];
         put?: never;
-        post?: never;
+        /**
+         * Create Model
+         * @description Add a meter model of this organization (catalog.manage): its maker, radio and volume register.
+         */
+        post: operations["create_model_api_catalog_meter_models_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2017,6 +2021,73 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/uploads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Uploads
+         * @description The uploaded files with their devices and progress, the kinds of device and their meter model, and totals.
+         */
+        get: operations["list_uploads_api_uploads_get"];
+        put?: never;
+        /**
+         * Add Upload
+         * @description Keep one exported history file. The same file again returns the earlier upload with duplicate=true.
+         *     Call `POST /uploads/process` afterwards to fill in what the files hold.
+         */
+        post: operations["add_upload_api_uploads_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/uploads/kinds/{kind_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set Kind
+         * @description Say which meter model a kind of device is. It counts for meters added from now on; meters already here keep
+         *     their model.
+         */
+        put: operations["set_kind_api_uploads_kinds__kind_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/uploads/process": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Process Uploads
+         * @description Take up every file with something left to do: new files, files that stopped part way, and messages that
+         *     had no decoder when they came in and whose meter model has one now.
+         */
+        post: operations["process_uploads_api_uploads_process_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/users": {
         parameters: {
             query?: never;
@@ -2204,6 +2275,14 @@ export interface components {
              * @description meter model id or meter id; empty for the organization
              */
             target_id?: string | null;
+        };
+        /** Body_add_upload_api_uploads_post */
+        Body_add_upload_api_uploads_post: {
+            /**
+             * File
+             * Format: binary
+             */
+            file: string;
         };
         /** Body_upload_api_imports_post */
         Body_upload_api_imports_post: {
@@ -2481,6 +2560,19 @@ export interface components {
             /** Title */
             title?: string | null;
         };
+        /** KindBody */
+        KindBody: {
+            /**
+             * Digits Only
+             * @default true
+             */
+            digits_only: boolean;
+            /**
+             * Meter Model Id
+             * Format: uuid
+             */
+            meter_model_id: string;
+        };
         /**
          * Location
          * @description Where the meter physically is, captured at the installation (D-83).
@@ -2541,6 +2633,29 @@ export interface components {
              * @description delivery note, order or job number
              */
             reference?: string | null;
+        };
+        /** ModelBody */
+        ModelBody: {
+            /**
+             * Decimals
+             * @default 0
+             */
+            decimals: number;
+            /** Manufacturer */
+            manufacturer: string;
+            /** Model */
+            model: string;
+            /**
+             * Technology
+             * @default lorawan
+             * @enum {string}
+             */
+            technology: "lorawan" | "nb_iot" | "lte_m" | "wmbus" | "other";
+            /**
+             * Unit
+             * @enum {string}
+             */
+            unit: "L" | "m3";
         };
         /** NewAssignment */
         NewAssignment: {
@@ -3065,7 +3180,7 @@ export interface components {
             /** Grace Days */
             grace_days?: number | null;
             /** Severity */
-            severity?: ("information" | "warning" | "critical") | null;
+            severity?: ("critical" | "warning" | "information") | null;
         };
         /** ValidationError */
         ValidationError: {
@@ -3385,6 +3500,41 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+        };
+    };
+    create_model_api_catalog_meter_models_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ModelBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -7053,6 +7203,122 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_uploads_api_uploads_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    add_upload_api_uploads_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_add_upload_api_uploads_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_kind_api_uploads_kinds__kind_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["KindBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    process_uploads_api_uploads_process_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
         };

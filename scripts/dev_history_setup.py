@@ -2,6 +2,7 @@
 
     python scripts/dev_history_setup.py OWNER_DSN DISTILLED_DIR --family PREFIX=A --family PREFIX=B
                                         [--api http://localhost:8000]
+    python scripts/dev_history_setup.py OWNER_DSN --catalog-only [--api http://localhost:8000]
 
 OWNER_DSN is the database owner of a development database already seeded by scripts/dev_seed.py.
 DISTILLED_DIR holds the output of `python -m mdms.intake.distill` (`<deveui>.<format>.jsonl`). Each
@@ -22,6 +23,10 @@ What it does, in order:
    with its DevEUI (meter number and serial from the device name), and each device registered on the
    integrations its history came through. When both formats are present, the v3 registration closes
    and the v4 one opens halfway between the last v3 and the first v4 uplink of the whole history.
+
+With --catalog-only it stops after step 2: the catalog and approved decoders for both families, from the
+start of 2025. The meters, integrations and gateways then come from the files a person adds on the Upload data
+screen, and no distilled folder is needed.
 
 Every step looks for what already exists first, so it can be run again. Never run it against a real
 deployment: it creates a second user with approval rights and approves decoders without review.
@@ -73,6 +78,9 @@ FAMILIES = {
           "definition": "family-b.example-definition.json", "vectors": "family-b.vectors.json",
           "registers": [("fwd", "volume_forward", "m3", 3)]},
 }
+CATALOG_START = dt.datetime(2025, 1, 1, tzinfo=dt.timezone.utc)
+# The inferred register outputs the product owner approved per field (decision register, D-86).
+APPROVED_FIELDS = {("a.60-61.v6", "totaliser"), ("b.2.c2", "total_flow")}
 CLOCK_OFFSET = dt.timedelta(hours=2)
 CLOCK_NOTE = "Sample analysis F6: device timestamps are local time (UTC+2) encoded as if UTC. Development setup."
 
@@ -253,9 +261,13 @@ def decoders(admin: Api, approver: Api, ids: dict, start: dt.datetime, wanted: s
             status = "tested"
         if status == "tested":
             for o in approver.call("GET", f"/api/decoder-versions/{vid}")["inferred_register_outputs"]:
-                if not o["approved_by_name"]:
+                if not o["approved_by_name"] and (o["frame_id"], o["output_from"]) in APPROVED_FIELDS:
+                    approver.call("POST", f"/api/decoder-versions/{vid}/field-approvals", {
+                        "frame_id": o["frame_id"], "output_from": o["output_from"],
+                        "reason": "Approved by the product owner on 2026-12-23 (D-86)."})
+                elif not o["approved_by_name"]:
                     raise SystemExit(f"{dkey}: inferred register output {o['frame_id']}/{o['output_from']} needs a "
-                                     "product-owner decision (D-77); this script does not approve fields")
+                                     "product-owner decision (D-77); this script only records those already taken")
             approver.call("POST", f"/api/decoder-versions/{vid}/transition",
                           {"to": "approved", "reason": "Development setup (I2)."})
         model = ids[key]["meter_model_id"]
@@ -324,11 +336,18 @@ def meters(admin: Api, devices: dict, ids: dict, integ: dict, switch: dt.datetim
 def main(argv: list[str]) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("owner_dsn")
-    p.add_argument("distilled_dir", type=pathlib.Path)
-    p.add_argument("--family", action="append", required=True, metavar="PREFIX=KEY",
+    p.add_argument("distilled_dir", type=pathlib.Path, nargs="?")
+    p.add_argument("--catalog-only", action="store_true", help="only the catalog and the approved decoders")
+    p.add_argument("--family", action="append", default=[], metavar="PREFIX=KEY",
                    help=f"DevEUI prefix and family key ({', '.join(FAMILIES)})")
     p.add_argument("--api", default="http://localhost:8000")
     a = p.parse_args(argv)
+    if a.catalog_only:
+        ids = catalog(a.owner_dsn, CATALOG_START)
+        decoders(Api(a.api, "admin"), Api(a.api, "approver"), ids, CATALOG_START, set(FAMILIES))
+        return 0
+    if not a.distilled_dir or not a.family:
+        p.error("DISTILLED_DIR and --family are needed, or --catalog-only")
     families = dict(f.split("=", 1) for f in a.family)
     if bad := set(families.values()) - FAMILIES.keys():
         p.error(f"unknown family keys {sorted(bad)}")

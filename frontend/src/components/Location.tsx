@@ -8,7 +8,7 @@ import { t } from "../i18n";
 import { Button, Field, Notice } from "./ui";
 
 export function locationSource(l: Pick<InstallationLocation, "capture_method" | "accuracy_m">): string {
-  const method = t(l.capture_method === "device" ? "location.method.device" : "location.method.manual");
+  const method = t(`location.method.${l.capture_method}`);
   return l.accuracy_m === null ? method : `${method}, ±${Number(l.accuracy_m)} m`;
 }
 

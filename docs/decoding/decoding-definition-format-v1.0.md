@@ -267,6 +267,8 @@ Example definitions: [family-a.example-definition.json](examples/family-a.exampl
 
 **Update 2026-12-22:** Family A is now version 0.2.0, rebuilt from the manufacturer's packet definition workbook, with fields `documented` per field. The tables in §11.1 to §11.4 describe 0.1.0 (codec comparison only) and are kept as the record of that analysis. See [family-a-workbook-review.md](family-a-workbook-review.md) for the current coverage, the data checks and the conflicts between the workbook and the data. Decoded outputs for 13 real records are in [examples/worked/](examples/worked/).
 
+**Update 2026-12-23 (D-86):** Family A 0.2.1 and Family B 0.1.1 feed the total volume to the register (litres and m³), approved per field by the product owner. The fields stay `inferred`.
+
 **How they were checked:** the MDMS engine (`mdms/decoding/`) interprets the example definitions generically (no per-manufacturer code) against every record in the three sample files; each field was compared with the network-server codec output where the codec produced one. The worked outputs in `examples/worked/` are the engine's own output and are re-checked by the test suite. In the tables below, "verified" means **agreement with the network-server codec**, which D-48 classifies as `inferred`; none of it is manufacturer-documented or independently verified.
 
 ### 11.1 Results across all samples

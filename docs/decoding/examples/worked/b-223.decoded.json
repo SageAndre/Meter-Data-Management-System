@@ -12,8 +12,8 @@
   },
   "decoder": {
     "definition_key": "family-b.lorawan.bulk",
-    "version": "0.1.0-example",
-    "content_sha256": "de553cab621145afea71654893a3c5373cea03a79218ca70f77f10c05101604e"
+    "version": "0.1.1-example",
+    "content_sha256": "978852dd262c4f4bbb4a310498d9b9e6e007c84ff606ac400fb9bb63fd02b15e"
   },
   "engine_version": "mdms-decoding-engine/1.0.0",
   "selection": {

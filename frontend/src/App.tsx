@@ -24,6 +24,7 @@ import { SiteLayout } from "./screens/SiteLayout";
 import { UtilityFigures } from "./screens/UtilityFigures";
 import { Shell } from "./screens/Shell";
 import { SignIn } from "./screens/SignIn";
+import { Uploads } from "./screens/Uploads";
 import { Users } from "./screens/Users";
 
 // The map library loads only with the map.
@@ -49,6 +50,7 @@ export function AppRoutes() {
           <Route path="new" element={<RegisterMeter />} />
           <Route path=":id" element={<MeterProfile />} />
         </Route>
+        <Route path="uploads" element={<Uploads />} />
         <Route path="messages" element={<Messages />}>
           <Route path=":id" element={<MessageDetail />} />
         </Route>

@@ -64,14 +64,14 @@ These are recorded in the fields' evidence notes. None is silently corrected.
 
 ## Register readings
 
-The only register reading in 0.2.0 is the fPort 119 protocol 4 totaliser (documented, litres, at the device time): 47 records. The protocol 6 midnight totaliser on fPort 60, which is most of the daily data, is `inferred` because the workbook shows the protocol 6 layout only through a decode example. It feeds no register reading until DF-P8 is settled.
+The only register reading in 0.2.0 is the fPort 119 protocol 4 totaliser (documented, litres, at the device time): 47 records. The protocol 6 midnight totaliser on fPort 60, which is most of the daily data, is `inferred` because the workbook shows the protocol 6 layout only through a decode example. It fed no register reading until DF-P8 was settled: since 2026-12-23 (D-86, version 0.2.1) it and the live totaliser on fPort 61 are register readings in litres. The totalisers equal the network-server codec's value on 3,946 of 3,946 comparable frames in 34 meter histories.
 
 ## Proposals
 
 | ID | Proposal |
 |---|---|
 | DF-P7 | Treat the workbook as manufacturer documentation for Family A. Its fields are `documented` per field with a sheet locator, and conflicts with the data (W1-W8) are kept in the field notes and raised with the manufacturer. |
-| DF-P8 | Protocol 6 on fPorts 60/61 stays `inferred` until the manufacturer confirms that it uses the protocol 5 layout. Then the midnight totaliser (fPort 60, 23:59:59 local) and the live totaliser (fPort 61) become register readings in litres. Until then, the product owner may approve them per field under D-77. |
+| DF-P8 | Protocol 6 on fPorts 60/61 stays `inferred` until the manufacturer confirms that it uses the protocol 5 layout. Then the midnight totaliser (fPort 60, 23:59:59 local) and the live totaliser (fPort 61) become register readings in litres. Until then, the product owner may approve them per field under D-77. **Approved per field by the product owner on 2026-12-23 (D-86); version 0.2.1 feeds both as readings, still `inferred`.** |
 | DF-P9 | The fPort 60/61 daily usage values are extracted but never used as usage, because of the 8-bit wrap (W2). Daily usage comes from totaliser differences. |
 
 ## Questions for the manufacturer

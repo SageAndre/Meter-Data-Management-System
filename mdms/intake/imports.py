@@ -38,7 +38,7 @@ from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
 from mdms.intake import adapters
-from mdms.intake.processing import process
+from mdms.intake.processing import Lookups, process
 
 MAX_BYTES = 64 * 1024 * 1024
 BATCH = 100
@@ -110,6 +110,12 @@ def received_time(delivery: adapters.Delivery) -> dt.datetime | None:
     return min(network) if network else None
 
 
+def reuse_plans(conn) -> None:
+    """For this transaction, plan each repeated statement once. The tables have a partition per month, so
+    planning again for every message takes longer than running it."""
+    conn.execute("SET LOCAL plan_cache_mode = force_generic_plan")
+
+
 @dataclass
 class Run:
     file_id: uuid.UUID
@@ -132,7 +138,7 @@ class Run:
         return reason
 
 
-def _record(conn, rec: dict, integration_type: str, run: Run) -> None:
+def _record(conn, rec: dict, integration_type: str, run: Run, look: Lookups) -> None:
     """One record: reject it, or record and process it. Raises only for unexpected failures."""
     delivery = adapters.parse(integration_type, bytes(rec["raw_record"]))
     reason = None
@@ -157,7 +163,7 @@ def _record(conn, rec: dict, integration_type: str, run: Run) -> None:
     run.accepted += 1
     for raw in conn.execute("SELECT id, received_at FROM ingest.raw_message WHERE delivery_id = %s AND received_at = %s "
                             "ORDER BY ordinal", (out["delivery_id"], when)).fetchall():
-        result = process(conn, raw["id"], raw["received_at"])
+        result = process(conn, raw["id"], raw["received_at"], look)
         if result.resolution_outcome == "resolved":
             run.resolved += 1
         else:
@@ -183,13 +189,15 @@ def process_file(open_tx: OpenTx, file_id, batch: int = BATCH, stop: Callable[[]
     integration_type = f["integration_type"]
     while not (stop and stop()):
         with open_tx() as conn:
+            reuse_plans(conn)
             records = conn.execute("SELECT id, record_number, raw_record FROM ingest.import_record "
                                    "WHERE import_file_id = %s AND outcome = 'pending' ORDER BY record_number "
                                    "LIMIT %s FOR UPDATE SKIP LOCKED", (file_id, batch)).fetchall()
+            look = Lookups(conn)
             for rec in records:
                 try:
                     with conn.transaction():
-                        _record(conn, rec, integration_type, run)
+                        _record(conn, rec, integration_type, run, look)
                 except psycopg.Error as exc:
                     reason = f"processing_failed: {(exc.diag.message_primary or type(exc).__name__)[:500]}"
                     conn.execute("SELECT ingest.reject_import_record(%s, %s)", (rec["id"], run.reject(reason)))
@@ -269,7 +277,7 @@ def main(argv: list[str]) -> int:
     if not a.database_url:
         p.error("--database-url or MDMS_DATABASE_URL is required")
 
-    with psycopg.connect(a.database_url, row_factory=dict_row) as conn:
+    with psycopg.connect(a.database_url, row_factory=dict_row, options="-c jit=off") as conn:
         token = _open_session(conn, a.user, a.organization)
         tx = lambda: _session_tx(conn, token)  # noqa: E731
         failed = 0

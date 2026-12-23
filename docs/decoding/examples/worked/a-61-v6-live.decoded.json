@@ -12,8 +12,8 @@
   },
   "decoder": {
     "definition_key": "family-a.lorawan.app",
-    "version": "0.2.0-example",
-    "content_sha256": "26ceb11218fe58c2b0a5434b46c3620f31190ed3541a7622f5ab1a2ea0467ed6"
+    "version": "0.2.1-example",
+    "content_sha256": "0841ace426e206989e264d43d14fc2d3ee6abb77cd8de3a933a90642d2d0cfdc"
   },
   "engine_version": "mdms-decoding-engine/1.0.0",
   "selection": {
@@ -560,6 +560,28 @@
       "warnings": []
     },
     {
+      "kind": "register_reading",
+      "measurement_type": "volume_forward",
+      "register_code": "fwd",
+      "value": 120806,
+      "unit": "L",
+      "unit_evidence_basis": "inferred",
+      "source_field": "totaliser",
+      "time": {
+        "basis": "timestamp_field",
+        "timestamp_field": "device_time",
+        "derivation": null,
+        "evidence_basis": "inferred",
+        "utc_candidate": "2026-02-03T10:44:03Z",
+        "conversion_status": "converted"
+      },
+      "interval": null,
+      "evidence_basis": "inferred",
+      "warnings": [
+        "inferred_source_approved"
+      ]
+    },
+    {
       "kind": "device_state",
       "measurement_type": "metering_mode",
       "register_code": null,
@@ -586,7 +608,6 @@
     "installation_state",
     "credit_remaining",
     "credit_sign",
-    "totaliser",
     "leak_totaliser",
     "leak_day_newest",
     "leak_day_previous",
