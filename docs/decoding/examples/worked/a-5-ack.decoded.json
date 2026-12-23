@@ -1,0 +1,70 @@
+{
+  "schema": "mdms.decoded-output/1.0",
+  "raw_message": {
+    "ref": {
+      "sample_file": "9cd9cb00000224a1-raw-history.json",
+      "record_id": "6725a01a46a36762240f6744"
+    },
+    "fport": 5,
+    "payload_hex": "010a01000b0b37000000",
+    "payload_length": 10,
+    "received_at": "2024-11-02T03:44:25.716177Z"
+  },
+  "decoder": {
+    "definition_key": "family-a.lorawan.app",
+    "version": "0.2.0-example",
+    "content_sha256": "26ceb11218fe58c2b0a5434b46c3620f31190ed3541a7622f5ab1a2ea0467ed6"
+  },
+  "engine_version": "mdms-decoding-engine/1.0.0",
+  "selection": {
+    "assignment_basis": null,
+    "frame_id": "a.5.ack",
+    "discriminators": {},
+    "candidates": []
+  },
+  "outcome": "ok",
+  "fields": [
+    {
+      "name": "ack_type",
+      "presence": "present",
+      "value": {
+        "code": 1,
+        "label": "ack_ack"
+      },
+      "byte_range": [
+        0,
+        1
+      ],
+      "bit_range": null,
+      "raw_hex": "01",
+      "raw_value": 1,
+      "transform": null,
+      "unit": null,
+      "evidence_basis": "documented",
+      "warnings": []
+    },
+    {
+      "name": "original_port",
+      "presence": "present",
+      "value": 10,
+      "byte_range": [
+        1,
+        2
+      ],
+      "bit_range": null,
+      "raw_hex": "0a",
+      "raw_value": 10,
+      "transform": null,
+      "unit": null,
+      "evidence_basis": "documented",
+      "warnings": []
+    }
+  ],
+  "timestamps": [],
+  "observations": [],
+  "unmapped_fields": [
+    "ack_type",
+    "original_port"
+  ],
+  "warnings": []
+}

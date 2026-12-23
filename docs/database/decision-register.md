@@ -125,6 +125,9 @@ This register is the authoritative record of product-owner decisions. Recommenda
 | P-24 | Firmware history (`communication_device_firmware`) for reproducible decoder selection. | Model §4C |
 | P-25 | Stage plan 1a to 1d with the 1a acceptance criteria. | implementation-stages.md |
 | P-30 | Device clock convention recorded per communication device model, with per-device override. | analysis F6 |
+| DF-P7 | Family A manufacturer workbook (origin confirmed 2026-12-22) is manufacturer documentation: its fields are `documented` per field with a sheet locator; conflicts with the data are kept in field notes and raised with the manufacturer. | decoding/family-a-workbook-review.md |
+| DF-P8 | Family A protocol 6 on fPorts 60/61 stays `inferred` until the manufacturer confirms the protocol 5 layout; then the midnight (fPort 60) and live (fPort 61) totalisers become register readings in litres. Until then the product owner may approve them per field (D-77). | decoding/family-a-workbook-review.md |
+| DF-P9 | Family A fPort 60/61 daily usage values are never used as usage (the meter stores 8 of 10 mantissa bits, so values of 256 or more wrap); daily usage comes from totaliser differences. | decoding/family-a-workbook-review.md |
 | U-CV | Defaults pending CV-Q1..CV-Q6, built as settings: suspect readings included and flagged (Q1); utility bills may be prorated, marked (Q2); summary signal = best gateway of the last uplink (Q3); tolerances 2 % utility vs bulk, 5 % bulk vs zones (Q4); missing-uplink limit 26 h (Q5); any user with the permission may finalize (Q6). Not business rules until confirmed. | client-view-reconciliation-v0.1.md §12 |
 
 ## Deferred
@@ -161,9 +164,9 @@ This register is the authoritative record of product-owner decisions. Recommenda
 | U-04 | Monthly period boundary: calendar month or configurable read day | Stage 1c | Customers' billing cycles | Tenant local calendar month |
 | U-05 | Do rejected delivery items get a registry meter? | Stage 1b | Procurement process | Yes, so the rejection traces to a serial |
 | U-10 | Is a platform signature on sealed envelopes needed, or is a content hash enough? | Stage 1d | Legal or contractual requirement for evidence | Hash plus signature |
-| DF-U1 | Units for Family A totalisers, credit, hourly values and Family B flows/totals | Before unit-bearing readings | Manufacturer documentation or reference-meter comparison | Unknown; values kept unitless |
-| DF-U2 | Meaning of Family A `daily_delta_b`, fPort 60 vs 61, packed counters | Before those fields feed readings | Manufacturer documentation | Unverified |
-| DF-U4 | Which hours Family A fPort 59 values cover | Before interval readings | Manufacturer documentation | Intervals unanchored |
+| DF-U1 | Units for Family A credit, hourly and daily values and Family B flows/totals (Family A totalisers: litres, manufacturer workbook, 2026-12-22) | Before unit-bearing readings | Manufacturer documentation or reference-meter comparison | Unknown; values kept unitless |
+| DF-U2 | Family A: largely answered by the manufacturer workbook (fPort 60 = midnight report, 61 = live report; packed counters; daily values, whose order and 8-bit wrap conflict with the workbook, see DF-P9). Still open: protocol 6 layout (DF-P8), fPort 225 protocol 7, fPort 119 protocol 6, fPort 37 29-byte frame | Before those fields feed readings | Manufacturer confirmation | Inferred or unverified |
+| DF-U4 | Which midnight the Family A fPort 59 values end at (hour order documented: element 0 = hour before midnight, going backward) | Before interval readings | Manufacturer documentation | Intervals unanchored |
 | DF-U5 | Family B check-byte algorithm | Before checksum enforcement | Manufacturer documentation | Kept as unverified bytes |
 | U-MAP | Which base map provider the product uses in production | Before customers use the map | OpenStreetMap's public tiles warn commercial services that access may be withdrawn; choose a provider with a service agreement, or host tiles | OpenStreetMap public tiles, for development and light use |
 

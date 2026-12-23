@@ -373,3 +373,18 @@ export type FieldJob = { id: string; number: number; kind: JobKind; title: strin
 export type FieldJobDetail = FieldJob & { history: { id: string; at: string; action: string; detail: { text?: string } & Record<string, unknown>; actor: string | null }[] };
 
 export type MapMeters = { meters: MapMeter[]; base_map: BaseMap | null };
+export interface ImportFile {
+  id: string; file_name: string; status: "registered" | "processing" | "complete" | "partially_rejected" | "failed"; format: string;
+  byte_size: number; sha256: string; uploaded_at: string; uploaded_by_name: string | null; integration_id: string | null;
+  integration_name: string | null; records_total: number | null; records_accepted: number; records_duplicate: number;
+  records_rejected: number; records_pending: number; running: boolean;
+}
+export interface ImportDetail {
+  import: ImportFile;
+  message_outcomes: { resolution: string; decoding: string; messages: number }[];
+  rejection_reasons: { reason: string; records: number }[];
+}
+export interface ImportRecord {
+  id: string; record_number: number; outcome: string; error: string | null; decided_at: string | null; delivery_id: string | null;
+  byte_size: number; line_start: string; raw_message_id: string | null;
+}

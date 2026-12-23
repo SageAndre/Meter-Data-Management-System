@@ -12,8 +12,8 @@
   },
   "decoder": {
     "definition_key": "family-a.lorawan.app",
-    "version": "0.1.0-example",
-    "content_sha256": "d890527db89d723a002345c6283d2334cfae5b9355c5efda7468a02e4d8b1b90"
+    "version": "0.2.0-example",
+    "content_sha256": "26ceb11218fe58c2b0a5434b46c3620f31190ed3541a7622f5ab1a2ea0467ed6"
   },
   "engine_version": "mdms-decoding-engine/1.0.0",
   "selection": {
@@ -39,7 +39,7 @@
       "raw_value": 1,
       "transform": null,
       "unit": null,
-      "evidence_basis": "inferred",
+      "evidence_basis": "documented",
       "warnings": []
     },
     {
@@ -186,7 +186,7 @@
       ],
       "transform": null,
       "unit": null,
-      "evidence_basis": "inferred",
+      "evidence_basis": "documented",
       "warnings": []
     }
   ],
@@ -236,9 +236,9 @@
       "interval": {
         "duration": "PT1H",
         "anchor": "unknown",
-        "evidence_basis": "unverified"
+        "evidence_basis": "documented"
       },
-      "evidence_basis": "inferred",
+      "evidence_basis": "documented",
       "warnings": [
         "unit_unverified",
         "time_semantics_unverified"

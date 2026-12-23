@@ -1,0 +1,717 @@
+{
+  "schema": "mdms.decoded-output/1.0",
+  "raw_message": {
+    "ref": {
+      "sample_file": "9cd9cb000002003b-raw-history.json",
+      "record_id": "699fce86be3d7993ab36e430"
+    },
+    "fport": 60,
+    "payload_hex": "0387000000df92df661b580000d00b00000400879007000000151717181718180a040a0f09050e1a314b4c4a4b1c1f253064",
+    "payload_length": 50,
+    "received_at": "2026-02-26T04:39:34.570529Z"
+  },
+  "decoder": {
+    "definition_key": "family-a.lorawan.app",
+    "version": "0.2.0-example",
+    "content_sha256": "26ceb11218fe58c2b0a5434b46c3620f31190ed3541a7622f5ab1a2ea0467ed6"
+  },
+  "engine_version": "mdms-decoding-engine/1.0.0",
+  "selection": {
+    "assignment_basis": null,
+    "frame_id": "a.60-61.v3",
+    "discriminators": {
+      "protocol_version": 3
+    },
+    "candidates": []
+  },
+  "outcome": "ok",
+  "fields": [
+    {
+      "name": "protocol_version",
+      "presence": "present",
+      "value": 3,
+      "byte_range": [
+        0,
+        1
+      ],
+      "bit_range": null,
+      "raw_hex": "03",
+      "raw_value": 3,
+      "transform": null,
+      "unit": null,
+      "evidence_basis": "documented",
+      "warnings": []
+    },
+    {
+      "name": "device_type",
+      "presence": "present",
+      "value": {
+        "code": 1,
+        "label": "spm"
+      },
+      "byte_range": [
+        1,
+        2
+      ],
+      "bit_range": [
+        7,
+        1
+      ],
+      "raw_hex": "87",
+      "raw_value": 1,
+      "transform": null,
+      "unit": null,
+      "evidence_basis": "documented",
+      "warnings": []
+    },
+    {
+      "name": "get_set",
+      "presence": "present",
+      "value": {
+        "code": 0,
+        "label": "set"
+      },
+      "byte_range": [
+        1,
+        2
+      ],
+      "bit_range": [
+        6,
+        1
+      ],
+      "raw_hex": "87",
+      "raw_value": 0,
+      "transform": null,
+      "unit": null,
+      "evidence_basis": "documented",
+      "warnings": []
+    },
+    {
+      "name": "more_data",
+      "presence": "present",
+      "value": 0,
+      "byte_range": [
+        1,
+        2
+      ],
+      "bit_range": [
+        5,
+        1
+      ],
+      "raw_hex": "87",
+      "raw_value": 0,
+      "transform": null,
+      "unit": null,
+      "evidence_basis": "documented",
+      "warnings": []
+    },
+    {
+      "name": "trigger_type",
+      "presence": "present",
+      "value": {
+        "code": 0,
+        "label": "normal_event"
+      },
+      "byte_range": [
+        1,
+        2
+      ],
+      "bit_range": [
+        4,
+        1
+      ],
+      "raw_hex": "87",
+      "raw_value": 0,
+      "transform": null,
+      "unit": null,
+      "evidence_basis": "documented",
+      "warnings": []
+    },
+    {
+      "name": "valve_state",
+      "presence": "present",
+      "value": {
+        "code": 1,
+        "label": "open"
+      },
+      "byte_range": [
+        1,
+        2
+      ],
+      "bit_range": [
+        2,
+        2
+      ],
+      "raw_hex": "87",
+      "raw_value": 1,
+      "transform": null,
+      "unit": null,
+      "evidence_basis": "documented",
+      "warnings": []
+    },
+    {
+      "name": "installation_state",
+      "presence": "present",
+      "value": {
+        "code": 3,
+        "label": "installed"
+      },
+      "byte_range": [
+        1,
+        2
+      ],
+      "bit_range": [
+        0,
+        2
+      ],
+      "raw_hex": "87",
+      "raw_value": 3,
+      "transform": null,
+      "unit": null,
+      "evidence_basis": "documented",
+      "warnings": []
+    },
+    {
+      "name": "credit_remaining",
+      "presence": "present",
+      "value": "0",
+      "byte_range": [
+        2,
+        5
+      ],
+      "bit_range": [
+        [
+          0,
+          18
+        ],
+        [
+          18,
+          2
+        ]
+      ],
+      "raw_hex": "000000",
+      "raw_value": {
+        "mantissa": 0,
+        "exponent": 0
+      },
+      "transform": null,
+      "unit": null,
+      "evidence_basis": "documented",
+      "warnings": []
+    },
+    {
+      "name": "credit_sign",
+      "presence": "present",
+      "value": 0,
+      "byte_range": [
+        2,
+        5
+      ],
+      "bit_range": [
+        20,
+        1
+      ],
+      "raw_hex": "000000",
+      "raw_value": 0,
+      "transform": null,
+      "unit": null,
+      "evidence_basis": "documented",
+      "warnings": []
+    },
+    {
+      "name": "mode",
+      "presence": "present",
+      "value": {
+        "code": 0,
+        "label": "conventional"
+      },
+      "byte_range": [
+        2,
+        5
+      ],
+      "bit_range": [
+        21,
+        3
+      ],
+      "raw_hex": "000000",
+      "raw_value": 0,
+      "transform": null,
+      "unit": null,
+      "evidence_basis": "documented",
+      "warnings": []
+    },
+    {
+      "name": "device_time",
+      "presence": "present",
+      "value": "2024-09-10T00:29:19",
+      "byte_range": [
+        5,
+        9
+      ],
+      "bit_range": null,
+      "raw_hex": "df92df66",
+      "raw_value": 1725928159,
+      "transform": null,
+      "unit": null,
+      "evidence_basis": "documented",
+      "warnings": []
+    },
+    {
+      "name": "totaliser",
+      "presence": "present",
+      "value": 22555,
+      "byte_range": [
+        9,
+        13
+      ],
+      "bit_range": null,
+      "raw_hex": "1b580000",
+      "raw_value": 22555,
+      "transform": null,
+      "unit": "L",
+      "evidence_basis": "documented",
+      "warnings": []
+    },
+    {
+      "name": "leak_totaliser",
+      "presence": "present",
+      "value": 3024,
+      "byte_range": [
+        13,
+        17
+      ],
+      "bit_range": null,
+      "raw_hex": "d00b0000",
+      "raw_value": 3024,
+      "transform": null,
+      "unit": "L",
+      "evidence_basis": "documented",
+      "warnings": []
+    },
+    {
+      "name": "leak_day_newest",
+      "presence": "present",
+      "value": "4",
+      "byte_range": [
+        17,
+        18
+      ],
+      "bit_range": [
+        [
+          0,
+          6
+        ],
+        [
+          6,
+          2
+        ]
+      ],
+      "raw_hex": "04",
+      "raw_value": {
+        "mantissa": 4,
+        "exponent": 0
+      },
+      "transform": null,
+      "unit": null,
+      "evidence_basis": "documented",
+      "warnings": []
+    },
+    {
+      "name": "leak_day_previous",
+      "presence": "present",
+      "value": "0",
+      "byte_range": [
+        18,
+        19
+      ],
+      "bit_range": [
+        [
+          0,
+          6
+        ],
+        [
+          6,
+          2
+        ]
+      ],
+      "raw_hex": "00",
+      "raw_value": {
+        "mantissa": 0,
+        "exponent": 0
+      },
+      "transform": null,
+      "unit": null,
+      "evidence_basis": "documented",
+      "warnings": []
+    },
+    {
+      "name": "usage_day_newest",
+      "presence": "present",
+      "value": "135",
+      "byte_range": [
+        19,
+        22
+      ],
+      "bit_range": [
+        [
+          0,
+          10
+        ],
+        [
+          10,
+          2
+        ]
+      ],
+      "raw_hex": "879007",
+      "raw_value": {
+        "mantissa": 135,
+        "exponent": 0
+      },
+      "transform": null,
+      "unit": null,
+      "evidence_basis": "documented",
+      "warnings": []
+    },
+    {
+      "name": "usage_day_previous",
+      "presence": "present",
+      "value": "121",
+      "byte_range": [
+        19,
+        22
+      ],
+      "bit_range": [
+        [
+          12,
+          10
+        ],
+        [
+          22,
+          2
+        ]
+      ],
+      "raw_hex": "879007",
+      "raw_value": {
+        "mantissa": 121,
+        "exponent": 0
+      },
+      "transform": null,
+      "unit": null,
+      "evidence_basis": "documented",
+      "warnings": []
+    },
+    {
+      "name": "usage_day_before_previous",
+      "presence": "present",
+      "value": "0",
+      "byte_range": [
+        22,
+        25
+      ],
+      "bit_range": [
+        [
+          0,
+          10
+        ],
+        [
+          10,
+          2
+        ]
+      ],
+      "raw_hex": "000000",
+      "raw_value": {
+        "mantissa": 0,
+        "exponent": 0
+      },
+      "transform": null,
+      "unit": null,
+      "evidence_basis": "documented",
+      "warnings": []
+    },
+    {
+      "name": "free_basic_water_left",
+      "presence": "present",
+      "value": "0",
+      "byte_range": [
+        22,
+        25
+      ],
+      "bit_range": [
+        [
+          12,
+          10
+        ],
+        [
+          22,
+          2
+        ]
+      ],
+      "raw_hex": "000000",
+      "raw_value": {
+        "mantissa": 0,
+        "exponent": 0
+      },
+      "transform": null,
+      "unit": null,
+      "evidence_basis": "documented",
+      "warnings": []
+    },
+    {
+      "name": "hourly_values",
+      "presence": "present",
+      "value": [
+        "21",
+        "23",
+        "23",
+        "24",
+        "23",
+        "24",
+        "24",
+        "10",
+        "4",
+        "10",
+        "15",
+        "9",
+        "5",
+        "14",
+        "26",
+        "49",
+        "110",
+        "120",
+        "100",
+        "110",
+        "28",
+        "31",
+        "37",
+        "48"
+      ],
+      "byte_range": [
+        25,
+        49
+      ],
+      "bit_range": [
+        [
+          0,
+          6
+        ],
+        [
+          6,
+          2
+        ]
+      ],
+      "raw_hex": "151717181718180a040a0f09050e1a314b4c4a4b1c1f2530",
+      "raw_value": [
+        {
+          "mantissa": 21,
+          "exponent": 0
+        },
+        {
+          "mantissa": 23,
+          "exponent": 0
+        },
+        {
+          "mantissa": 23,
+          "exponent": 0
+        },
+        {
+          "mantissa": 24,
+          "exponent": 0
+        },
+        {
+          "mantissa": 23,
+          "exponent": 0
+        },
+        {
+          "mantissa": 24,
+          "exponent": 0
+        },
+        {
+          "mantissa": 24,
+          "exponent": 0
+        },
+        {
+          "mantissa": 10,
+          "exponent": 0
+        },
+        {
+          "mantissa": 4,
+          "exponent": 0
+        },
+        {
+          "mantissa": 10,
+          "exponent": 0
+        },
+        {
+          "mantissa": 15,
+          "exponent": 0
+        },
+        {
+          "mantissa": 9,
+          "exponent": 0
+        },
+        {
+          "mantissa": 5,
+          "exponent": 0
+        },
+        {
+          "mantissa": 14,
+          "exponent": 0
+        },
+        {
+          "mantissa": 26,
+          "exponent": 0
+        },
+        {
+          "mantissa": 49,
+          "exponent": 0
+        },
+        {
+          "mantissa": 11,
+          "exponent": 1
+        },
+        {
+          "mantissa": 12,
+          "exponent": 1
+        },
+        {
+          "mantissa": 10,
+          "exponent": 1
+        },
+        {
+          "mantissa": 11,
+          "exponent": 1
+        },
+        {
+          "mantissa": 28,
+          "exponent": 0
+        },
+        {
+          "mantissa": 31,
+          "exponent": 0
+        },
+        {
+          "mantissa": 37,
+          "exponent": 0
+        },
+        {
+          "mantissa": 48,
+          "exponent": 0
+        }
+      ],
+      "transform": null,
+      "unit": null,
+      "evidence_basis": "documented",
+      "warnings": []
+    },
+    {
+      "name": "battery_percent",
+      "presence": "present",
+      "value": 100,
+      "byte_range": [
+        49,
+        50
+      ],
+      "bit_range": [
+        0,
+        7
+      ],
+      "raw_hex": "64",
+      "raw_value": 100,
+      "transform": null,
+      "unit": "%",
+      "evidence_basis": "documented",
+      "warnings": []
+    },
+    {
+      "name": "device_fault_flag",
+      "presence": "present",
+      "value": 0,
+      "byte_range": [
+        49,
+        50
+      ],
+      "bit_range": [
+        7,
+        1
+      ],
+      "raw_hex": "64",
+      "raw_value": 0,
+      "transform": null,
+      "unit": null,
+      "evidence_basis": "documented",
+      "warnings": []
+    }
+  ],
+  "timestamps": [
+    {
+      "field": "device_time",
+      "encoding": "epoch_seconds",
+      "raw_hex": "df92df66",
+      "raw_value": 1725928159,
+      "parsed_wall_clock": "2024-09-10T00:29:19",
+      "semantics": "wall_clock",
+      "clock_source": "meter",
+      "normalization": {
+        "convention": {
+          "kind": "fixed_offset",
+          "value": "+02:00",
+          "source": "meter_model_default",
+          "status": "proposed"
+        },
+        "utc_candidate": "2024-09-09T22:29:19Z",
+        "conversion_status": "converted",
+        "reference_time": "2026-02-26T04:39:34.570529Z",
+        "deviation_seconds": -46159815.570529,
+        "quality_flags": [
+          "clock_deviation_exceeds_policy"
+        ],
+        "policy_version": "clock_validity/v1"
+      }
+    }
+  ],
+  "observations": [
+    {
+      "kind": "measurement",
+      "measurement_type": "battery_percent",
+      "register_code": null,
+      "value": 100,
+      "unit": "%",
+      "unit_evidence_basis": "documented",
+      "source_field": "battery_percent",
+      "time": {
+        "basis": "timestamp_field",
+        "timestamp_field": "device_time",
+        "derivation": null,
+        "evidence_basis": "documented",
+        "utc_candidate": "2024-09-09T22:29:19Z",
+        "conversion_status": "converted"
+      },
+      "interval": null,
+      "evidence_basis": "documented",
+      "warnings": []
+    }
+  ],
+  "unmapped_fields": [
+    "protocol_version",
+    "device_type",
+    "get_set",
+    "more_data",
+    "trigger_type",
+    "valve_state",
+    "installation_state",
+    "credit_remaining",
+    "credit_sign",
+    "mode",
+    "totaliser",
+    "leak_totaliser",
+    "leak_day_newest",
+    "leak_day_previous",
+    "usage_day_newest",
+    "usage_day_previous",
+    "usage_day_before_previous",
+    "free_basic_water_left",
+    "hourly_values",
+    "device_fault_flag"
+  ],
+  "warnings": []
+}

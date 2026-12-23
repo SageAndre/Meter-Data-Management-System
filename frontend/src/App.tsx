@@ -12,6 +12,7 @@ import { FieldJobPane, FieldJobs, NewFieldJob } from "./screens/FieldJobs";
 import { GatewayPane, Gateways } from "./screens/Gateways";
 import { ReportingProfiles } from "./screens/ReportingProfiles";
 import { IdentityProviders } from "./screens/IdentityProviders";
+import { ImportPane, Imports, UploadImport } from "./screens/Imports";
 import { Integrations } from "./screens/Integrations";
 import { MessageDetail } from "./screens/MessageDetail";
 import { Messages } from "./screens/Messages";
@@ -50,6 +51,10 @@ export function AppRoutes() {
         </Route>
         <Route path="messages" element={<Messages />}>
           <Route path=":id" element={<MessageDetail />} />
+        </Route>
+        <Route path="integrations/imports" element={<Imports />}>
+          <Route path="new" element={<UploadImport />} />
+          <Route path=":id" element={<ImportPane />} />
         </Route>
         <Route path="integrations/*" element={<Integrations />} />
         <Route path="clients" element={<Clients />}>
