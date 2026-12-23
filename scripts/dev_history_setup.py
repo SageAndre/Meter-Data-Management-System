@@ -46,6 +46,10 @@ import urllib.request
 import psycopg
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+from mdms.meter_numbers import meter_number  # noqa: E402
+
 EXAMPLES = ROOT / "docs" / "decoding"
 ORG = "Demo Water"
 FORMATS = ("chirpstack_v3", "chirpstack_v4")
@@ -303,9 +307,10 @@ def meters(admin: Api, devices: dict, ids: dict, integ: dict, switch: dt.datetim
             for fmt, iid in integ.items()}
     counts = {"registered": 0, "duplicate_own": 0}
     for eui, dev in sorted(devices.items()):
-        # The device name is the meter's printed serial; exports differ only in letter case, and serials
-        # are normalized to upper case, so the upper-case spelling is kept.
+        # The device name carries the meter's printed number; exports differ only in letter case, so the
+        # upper-case spelling is taken, and letters in front of the digits are not part of the number (D-91).
         name = sorted(dev["names"], key=lambda n: (n != n.upper(), n))[0] if dev["names"] else eui
+        name = meter_number(name)
         custody_from = day(dev["first"])
         result = admin.call("POST", "/api/meters", {
             "model_id": ids[dev["family"]]["meter_model_id"], "serial": name, "meter_number": name,
