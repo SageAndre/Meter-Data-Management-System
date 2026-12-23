@@ -1236,6 +1236,8 @@ export const en = {
   "gateways.intro": "Gateways that heard this organization's messages, by their network-server reference. Open one to record its name and where it is installed.",
   "gateways.period": "Period",
   "gateways.days": "Last {n} days",
+  "gateways.year": "Last 12 months",
+  "gateways.lookFurther": "Look at the last 12 months",
   "gateways.day1": "Last 24 hours",
   "gateways.ref": "Gateway",
   "gateways.meters": "Meters heard",

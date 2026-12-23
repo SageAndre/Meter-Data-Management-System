@@ -238,7 +238,7 @@ function Totals({ data }: { data: UploadsData }) {
     <div className="tiles apart" aria-label={t("uploads.totals")} role="group">
       {tile("uploads.total.meters", data.totals.meters, "/meters")}
       {tile("uploads.total.messages", messages, "/messages")}
-      {tile("uploads.total.gateways", data.totals.gateways, "/gateways")}
+      {tile("uploads.total.gateways", data.totals.gateways, "/gateways?days=366")}
     </div>
   );
 }

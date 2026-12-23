@@ -96,6 +96,7 @@ describe("upload data", () => {
     expect(within(row).getByText(/registered as another model/)).toBeInTheDocument();
     expect(within(row).getByText("7 already here")).toBeInTheDocument();
     expect(within(row).getByText("1 could not be read")).toBeInTheDocument();
+    expect(within(screen.getByRole("group", { name: "Filled in from files" })).getByRole("link", { name: "2" })).toHaveAttribute("href", "/gateways?days=366");
     expect(screen.getByText(/Earlier messages are kept without readings/)).toBeInTheDocument();
   });
 
