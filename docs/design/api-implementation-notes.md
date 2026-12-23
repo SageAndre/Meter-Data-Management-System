@@ -220,3 +220,11 @@ The message chain (raw message, decoding with byte-level evidence, readings) and
 - **No overall total.** A bulk meter and the meters it feeds measure the same water, so a sum would count it twice.
 - **Rounded only on screen.** An interpolated figure can have endless decimals. The calculation keeps the exact fraction and gives no decimal value; the API adds `approximate` (three places) beside it, shown with a "≈". It is never stored or used in another calculation. The meter page's daily chart uses the same field, where such days used to look empty.
 - **Readings** are listed by measured time, whatever their quality, with the source message. The customer is the one where the meter was definitely installed at that moment, and is left out when that is uncertain.
+
+## R2: field operations (`0027`, `mdms/api/fieldwork.py`, `frontend/src/screens/FieldJobs.tsx`)
+
+- **A job** (`ops.field_job`) is always at a site, optionally at a measurement point; the meter installed there is noted when the job is opened. It can start from a meter or an exception. Numbers follow each other per organization.
+- **Open, started, done or cancelled.** Finishing needs an outcome and cancelling a reason. A finished job is never changed or reopened; notes can still be added. Every step is in `ops.field_job_event` and the audit trail.
+- **A job is not evidence of an installation.** Finishing an install, replace or remove job changes no meter record; the screen points to the site, where the installation is recorded with its own times and coordinates.
+- **Assigned to a name**, not a user: technicians and contractors need no sign-in.
+- **Permission:** `installation.manage`, the one that already covers installing meters, so no role has to be changed.

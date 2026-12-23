@@ -7,6 +7,7 @@ import { Home } from "./screens/Home";
 import { DecoderPane, DecoderVersionPane, Decoders, NewDecoder } from "./screens/Decoders";
 import { ExceptionDetailPane, Exceptions, ExceptionTypes } from "./screens/Exceptions";
 import { Consumption, ConsumptionPane, Readings } from "./screens/Consumption";
+import { FieldJobPane, FieldJobs, NewFieldJob } from "./screens/FieldJobs";
 import { GatewayPane, Gateways } from "./screens/Gateways";
 import { ReportingProfiles } from "./screens/ReportingProfiles";
 import { IdentityProviders } from "./screens/IdentityProviders";
@@ -56,6 +57,10 @@ export function AppRoutes() {
           <Route path=":id/meters/:meterId" element={<ClientMeterProfile />} />
           <Route path=":id/sites/:siteId" element={<SiteLayout />} />
           <Route path=":id/sites/:siteId/points/:pointId" element={<UtilityFigures />} />
+        </Route>
+        <Route path="field-jobs" element={<FieldJobs />}>
+          <Route path="new" element={<NewFieldJob />} />
+          <Route path=":id" element={<FieldJobPane />} />
         </Route>
         <Route path="consumption" element={<Consumption />}>
           <Route path=":id" element={<ConsumptionPane />} />

@@ -260,6 +260,7 @@ export function ExceptionDetailPane() {
               {e.status === "open" && <Button onClick={() => setAction("acknowledge")}>{t("exceptions.acknowledge")}</Button>}
               <Button variant="primary" onClick={() => setAction("resolve")}>{t("exceptions.resolve")}</Button>
               <Button onClick={() => setAction("dismiss")}>{t("exceptions.dismiss")}</Button>
+              {can("installation.manage") && e.meter_id && <Link className="btn" to={`/field-jobs/new?for_meter=${e.meter_id}&for_exception=${e.id}`}>{t("jobs.new")}</Link>}
             </div>
           ) : (
             <form onSubmit={submit}>

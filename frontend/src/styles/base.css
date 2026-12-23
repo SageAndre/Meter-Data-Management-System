@@ -308,3 +308,5 @@ tr.muted td { color: var(--color-text-muted); }
   .map-legend { bottom: 1.75rem; }
 }
 .big { font-size: 1.4rem; }
+.prewrap { white-space: pre-wrap; }
+.tag-success { background: var(--color-success-bg); color: var(--color-success); }

@@ -9,6 +9,7 @@ import { ProfileLine, StateEvidence, TILE_TONE, profileRule } from "../component
 import { Button, ErrorNotice, Loading, Select } from "../components/ui";
 import { locationSource } from "../components/Location";
 import { DailyLine } from "../components/DailyLine";
+import { MeterJobs } from "./FieldJobs";
 import { UsageChart } from "../components/UsageChart";
 import { MeterExceptions, SeverityTag, StatusTag, typeLabel } from "./Exceptions";
 import { CloseDetail, Crumbs } from "../components/workspace";
@@ -173,6 +174,8 @@ function OverviewTab({ o, meterId, onChanged }: { o: MeterOverview; meterId: str
             : <span className="tag tag-warning">{t("location.none")}</span>}
         </p>
       )}
+
+      <MeterJobs meterId={meterId} installed={!!inst} />
 
       <h2>{t("profile.usage.title", { n: o.daily_usage.length })}</h2>
       {o.daily_usage.length === 0 ? <p className="muted">{t("profile.usage.none")}</p> : <UsageChart days={o.daily_usage} />}

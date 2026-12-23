@@ -148,7 +148,7 @@ export type MeterOverview = {
   meter: MeterRow;
   communication: Communication & { last_received_at?: string; uplink_at?: string; uplink_at_basis?: string; gateway_ref?: string | null;
     rssi?: number | null; snr?: string | null; gateway_count?: number };
-  installation: { installation_id: string; measurement_point: string; purpose: string; site_id: string; site: string;
+  installation: { installation_id: string; measurement_point_id: string; measurement_point: string; purpose: string; site_id: string; site: string;
     address: string | null; client_id: string; client: string; installed_earliest: string; installed_latest: string; uncertain: boolean;
     location: InstallationLocation | null } | null;
   alarms: { code: string; occurred_at: string }[];
@@ -354,5 +354,13 @@ export type PointConsumption = { point: ConsumptionPoint; first: string; last: s
 export type ReadingRow = { id: string; measured_at: string; measured_at_basis: string; received_at: string; value: string; unit: string; quality_status: string;
   meter_id: string; meter_number: string | null; serial: string; register: string; raw_message_id: string; client_id: string | null; client: string | null;
   site: string | null; point: string | null };
+
+// R2: field jobs.
+export type JobKind = "install" | "replace" | "remove" | "inspect" | "repair" | "read" | "other";
+export type FieldJob = { id: string; number: number; kind: JobKind; title: string; instructions: string | null; priority: "normal" | "urgent"; due_on: string | null;
+  assigned_to: string | null; status: "open" | "started" | "done" | "cancelled"; finished_at: string | null; outcome: string | null; created_at: string; created_by: string | null;
+  site_id: string; site: string; address: string | null; client_id: string | null; client: string | null; point_id: string | null; point: string | null;
+  meter_id: string | null; meter_number: string | null; exception_id: string | null; overdue: boolean | null };
+export type FieldJobDetail = FieldJob & { history: { id: string; at: string; action: string; detail: { text?: string } & Record<string, unknown>; actor: string | null }[] };
 
 export type MapMeters = { meters: MapMeter[]; base_map: BaseMap | null };
