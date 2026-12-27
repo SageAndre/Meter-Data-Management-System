@@ -14,7 +14,7 @@ from zoneinfo import ZoneInfo
 from fastapi import APIRouter, Depends, HTTPException, Query
 
 from mdms.api.deps import tenant_tx
-from mdms.client.usage import approximate, usage
+from mdms.client.usage import Evidence, approximate, usage
 
 router = APIRouter(prefix="/api", tags=["readings and consumption"])
 
@@ -76,11 +76,13 @@ def consumption(conn=Depends(tenant_tx), first: dt.date | None = None, last: dt.
                           AND cu.valid_during && tstzrange(%(start)s, %(end)s) AND cu.meter_number ILIKE %(q)s)
          ORDER BY p.client, p.site, p.name, p.id LIMIT %(limit)s OFFSET %(skip)s""", p).fetchall()
     before = start - (end - start)
+    evidence = Evidence(conn, [r["id"] for r in rows], before, end)
     points = []
     for r in rows:
         r = dict(r)
         total = r.pop("total")
-        points.append({**r, "usage": _value(usage(conn, r["id"], start, end)), "previous": _value(usage(conn, r["id"], before, start))})
+        points.append({**r, "usage": _value(usage(conn, r["id"], start, end, evidence=evidence)),
+                       "previous": _value(usage(conn, r["id"], before, start, evidence=evidence))})
     return {"first": first, "last": last, "start": start, "end": end, "previous_start": before, "points": points,
             "total": total if rows else 0, "page": page, "page_size": PAGE}
 
@@ -95,7 +97,8 @@ def point_consumption(point_id: uuid.UUID, conn=Depends(tenant_tx), first: dt.da
                          {"start": start, "end": end, "id": point_id}).fetchone()
     if not point:
         raise HTTPException(status_code=404, detail="not_found")
-    u = usage(conn, point_id, start, end)
+    evidence = Evidence(conn, [point_id], start, end)
+    u = usage(conn, point_id, start, end, evidence=evidence)
     numbers = {r["meter_id"]: r["meter_number"] for r in conn.execute(
         "SELECT DISTINCT ON (meter_id) meter_id, meter_number FROM registry.meter_custody WHERE meter_id = ANY(%s) "
         "ORDER BY meter_id, lower(valid_during) DESC", ([s.meter_id for s in u.segments],))}
@@ -107,7 +110,7 @@ def point_consumption(point_id: uuid.UUID, conn=Depends(tenant_tx), first: dt.da
         while midnight(day) < end:
             stop = min(end, midnight(day + dt.timedelta(days=1)))
             daily.append({"day": day, "partial_day": stop < midnight(day + dt.timedelta(days=1)),
-                          **_value(usage(conn, point_id, midnight(day), stop))})
+                          **_value(usage(conn, point_id, midnight(day), stop, evidence=evidence))})
             day += dt.timedelta(days=1)
     return {"point": point, "first": first, "last": last, "start": start, "end": end, "usage": _value(u),
             "segments": segments, "daily": daily}

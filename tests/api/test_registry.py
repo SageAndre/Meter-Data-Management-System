@@ -157,6 +157,9 @@ def test_message_explorer_shows_the_evidence_chain(admin, world, site):
     assert known["payload_hex"] == sent.hex().upper()
     only = admin.get("/api/messages", params={"integration_id": site["integration"], "outcome": "unresolved"}).json()
     assert [m["id"] for m in only["messages"]] == [unknown["id"]]
+    for params in ({}, {"outcome": "resolved"}):
+        mine = admin.get("/api/messages", params={"meter_id": str(site["meter_id"]), **params}).json()
+        assert [m["id"] for m in mine["messages"]] == [known["id"]]
     # pagination
     first = admin.get("/api/messages", params={"integration_id": site["integration"], "limit": 1}).json()
     second = admin.get("/api/messages", params={"integration_id": site["integration"], "limit": 1,

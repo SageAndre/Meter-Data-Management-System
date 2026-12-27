@@ -23,6 +23,10 @@ Rules, in order:
    places (possible only after interpolation) is reported as an exact fraction, with no decimal
    value and the ``inexact_decimal`` flag: nothing is rounded (DF-A1).
 
+Screens work out many usages at once: every meter of a client, or every day of a month. ``Evidence`` reads what
+they need together (installations, registers and readings), so the number of queries doesn't grow with the
+number of meters or days. The rules above are the same with or without it.
+
 Nothing here knows any manufacturer, meter model or client type.
 """
 
@@ -30,6 +34,7 @@ from __future__ import annotations
 
 import datetime as dt
 import re
+from bisect import bisect_left
 from dataclasses import dataclass, field
 from decimal import Decimal
 from fractions import Fraction
@@ -180,22 +185,85 @@ def _covered(times, start, end, tolerance) -> dt.timedelta:
     return total
 
 
-def usage(conn, measurement_point_id, start: dt.datetime, end: dt.datetime, unit: str = "m3") -> Usage:
+def _overlaps(period, start: dt.datetime, end: dt.datetime) -> bool:
+    """Whether a half-open period (as every one stored here is) shares time with [start, end)."""
+    return (period.lower is None or period.lower < end) and (period.upper is None or period.upper > start)
+
+
+class Evidence:
+    """What usage is worked out from, for some measurement points between two times, read in one go: the
+    installations, the forward registers of their meters, and the register readings in the period and
+    ``SEARCH_BEYOND_PERIOD`` either side. It decides nothing; ``usage`` applies the rules."""
+
+    def __init__(self, conn, measurement_point_ids, start: dt.datetime, end: dt.datetime):
+        self.conn, self.points, self.start, self.end = conn, set(measurement_point_ids), start, end
+        self.conversions: dict = {}
+        self._policies: dict = {}
+        self._installations: dict = {}
+        self._registers: dict = {}
+        self._readings: dict = {}
+        for r in conn.execute(
+                "SELECT p.measurement_point_id, i.id, i.meter_id, i.installed_earliest, i.installed_latest, i.removed_earliest, "
+                "i.removed_latest, i.occupancy FROM client.meter_installation i JOIN client.meter_position p ON p.id = i.meter_position_id "
+                "WHERE p.measurement_point_id = ANY(%s) AND i.superseded_by IS NULL "
+                "AND i.occupancy && tstzrange(%s, %s, '[)') ORDER BY i.installed_earliest",
+                (list(self.points), start, end)):
+            self._installations.setdefault(r["measurement_point_id"], []).append(r)
+        meters = list({i["meter_id"] for rows in self._installations.values() for i in rows})
+        if not meters:
+            return
+        for r in conn.execute(
+                "SELECT mr.id, mr.meter_id, mr.valid_during, mr.multiplier::text AS multiplier, mmr.id AS model_register_id, mmr.unit, "
+                "mmr.rollover_value::text AS rollover FROM registry.meter_register mr "
+                "JOIN catalog.meter_model_register mmr ON mmr.id = mr.meter_model_register_id "
+                "WHERE mr.meter_id = ANY(%s) AND mmr.flow_direction = 'forward' "
+                "AND mr.valid_during && tstzrange(%s, %s, '[)')", (meters, start, end)):
+            self._registers.setdefault(r["meter_id"], []).append(r)
+        registers = [r["id"] for rows in self._registers.values() for r in rows]
+        for r in conn.execute(
+                "SELECT meter_id, meter_register_id, measured_at, value::text AS value, unit, quality_status, measured_at_basis "
+                "FROM observation.meter_reading WHERE meter_id = ANY(%s) AND meter_register_id = ANY(%s) "
+                "AND superseded_by IS NULL AND quality_status <> 'rejected' "
+                "AND measured_at >= %s AND measured_at < %s ORDER BY measured_at, received_at",
+                (meters, registers, start - SEARCH_BEYOND_PERIOD, end + SEARCH_BEYOND_PERIOD)):
+            r["value"] = Fraction(Decimal(r["value"]))
+            self._readings.setdefault(r["meter_id"], []).append(r)
+
+    def covers(self, measurement_point_id, start: dt.datetime, end: dt.datetime) -> bool:
+        return measurement_point_id in self.points and self.start <= start and end <= self.end
+
+    def policy(self, at: dt.datetime) -> dict:
+        if at not in self._policies:
+            self._policies[at] = self.conn.execute("SELECT client.policy_parameters('usage', %s) AS p", (at,)).fetchone()["p"]
+        return self._policies[at]
+
+    def installations(self, measurement_point_id, start: dt.datetime, end: dt.datetime) -> list[dict]:
+        return [i for i in self._installations.get(measurement_point_id, []) if _overlaps(i["occupancy"], start, end)]
+
+    def registers(self, meter_id, start: dt.datetime, end: dt.datetime) -> list[dict]:
+        return [r for r in self._registers.get(meter_id, []) if _overlaps(r["valid_during"], start, end)]
+
+    def readings(self, meter_id, registers: list[dict], start: dt.datetime, end: dt.datetime) -> list[dict]:
+        rows, ids = self._readings.get(meter_id, []), {r["id"] for r in registers}
+        at = lambda r: r["measured_at"]  # noqa: E731
+        return [r for r in rows[bisect_left(rows, start, key=at):bisect_left(rows, end, key=at)] if r["meter_register_id"] in ids]
+
+
+def usage(conn, measurement_point_id, start: dt.datetime, end: dt.datetime, unit: str = "m3",
+          evidence: Evidence | None = None) -> Usage:
+    """Usage at one point over [start, end). Give ``evidence`` when working out several: it must cover them all."""
     if not (start.tzinfo and end.tzinfo) or end <= start:
         raise ValueError("start and end must be aware datetimes with start < end")
-    policy = conn.execute("SELECT client.policy_parameters('usage', %s) AS p", (end,)).fetchone()["p"]
+    if evidence is None:
+        evidence = Evidence(conn, [measurement_point_id], start, end)
+    elif not evidence.covers(measurement_point_id, start, end):
+        raise ValueError("the evidence given was not read for this point and period")
+    policy = evidence.policy(end)
     include_suspect = bool(policy.get("include_suspect", True))
     boundary_tol = _duration(policy.get("boundary_tolerance"), dt.timedelta(hours=2))
     gap_tol = _duration(policy.get("missing_uplink_tolerance"), dt.timedelta(hours=26))
     min_cov = Fraction(Decimal(str(policy["minimum_coverage"]))) if "minimum_coverage" in policy else DEFAULT_MINIMUM_COVERAGE
-    conv_cache: dict = {}
-
-    installations = conn.execute(
-        "SELECT i.id, i.meter_id, i.installed_earliest, i.installed_latest, i.removed_earliest, i.removed_latest "
-        "FROM client.meter_installation i JOIN client.meter_position p ON p.id = i.meter_position_id "
-        "WHERE p.measurement_point_id = %s AND i.superseded_by IS NULL "
-        "AND i.occupancy && tstzrange(%s, %s, '[)') ORDER BY i.installed_earliest",
-        (measurement_point_id, start, end)).fetchall()
+    installations = evidence.installations(measurement_point_id, start, end)
 
     flags: set[str] = set()
     segments: list[Segment] = []
@@ -214,7 +282,7 @@ def usage(conn, measurement_point_id, start: dt.datetime, end: dt.datetime, unit
         segments.append(seg)
         if seg.end <= seg.start:
             continue
-        _segment_usage(conn, seg, inst, unit, include_suspect, boundary_tol, gap_tol, conv_cache)
+        _segment_usage(evidence, seg, inst, unit, include_suspect, boundary_tol, gap_tol)
 
     covered = sum((s.covered for s in segments), dt.timedelta(0))
     coverage = Fraction(_us(covered), _us(end - start))
@@ -241,13 +309,9 @@ def usage(conn, measurement_point_id, start: dt.datetime, end: dt.datetime, unit
                  sum(s.readings_used for s in segments), ordered, segments, policy)
 
 
-def _segment_usage(conn, seg: Segment, inst, unit, include_suspect, boundary_tol, gap_tol, conv_cache) -> None:
-    registers = conn.execute(
-        "SELECT mr.id, mr.multiplier::text AS multiplier, mmr.id AS model_register_id, mmr.unit, "
-        "mmr.rollover_value::text AS rollover FROM registry.meter_register mr "
-        "JOIN catalog.meter_model_register mmr ON mmr.id = mr.meter_model_register_id "
-        "WHERE mr.meter_id = %s AND mmr.flow_direction = 'forward' "
-        "AND mr.valid_during && tstzrange(%s, %s, '[)')", (inst["meter_id"], seg.start, seg.end)).fetchall()
+def _segment_usage(evidence: Evidence, seg: Segment, inst, unit, include_suspect, boundary_tol, gap_tol) -> None:
+    conn, conv_cache = evidence.conn, evidence.conversions
+    registers = evidence.registers(inst["meter_id"], seg.start, seg.end)
     if not registers or len({r["model_register_id"] for r in registers}) != 1:
         seg.flags.add("register_ambiguous")
         return
@@ -266,11 +330,7 @@ def _segment_usage(conn, seg: Segment, inst, unit, include_suspect, boundary_tol
 
     lo = max(inst["installed_latest"], seg.start - SEARCH_BEYOND_PERIOD)
     hi = min(inst["removed_earliest"] or dt.datetime.max.replace(tzinfo=dt.timezone.utc), seg.end + SEARCH_BEYOND_PERIOD)
-    rows = conn.execute(
-        "SELECT measured_at, value::text AS value, unit, quality_status, measured_at_basis FROM observation.meter_reading "
-        "WHERE meter_id = %s AND meter_register_id = ANY(%s) AND superseded_by IS NULL AND quality_status <> 'rejected' "
-        "AND measured_at >= %s AND measured_at < %s ORDER BY measured_at, received_at",
-        (inst["meter_id"], [r["id"] for r in registers], lo, hi)).fetchall()
+    rows = evidence.readings(inst["meter_id"], registers, lo, hi)
 
     # One value per instant (repeats of the same measurement carry the same value).
     points: list[tuple[dt.datetime, Fraction, dict]] = []
@@ -281,7 +341,7 @@ def _segment_usage(conn, seg: Segment, inst, unit, include_suspect, boundary_tol
         if to_reg is None:
             seg.flags.add("unit_not_convertible")
             return
-        v = Fraction(Decimal(r["value"])) * to_reg
+        v = r["value"] * to_reg
         if points and points[-1][0] == r["measured_at"]:
             if points[-1][1] != v:
                 seg.flags.add("conflicting_readings")
@@ -357,10 +417,11 @@ def meter_summary_with_usage(conn, customer_id, unit: str = "m3", now: dt.dateti
     month = today.replace(day=1)
     rows = conn.execute("SELECT * FROM client.meter_summary WHERE customer_id = %s ORDER BY site_name, measurement_point_name",
                         (customer_id,)).fetchall()
+    evidence = Evidence(conn, {r["measurement_point_id"] for r in rows}, month, now) if month < now else None
     out = []
     for r in rows:
         r = dict(r)
         for key, start in (("usage_today", today), ("usage_month_to_date", month)):
-            r[key] = usage(conn, r["measurement_point_id"], start, now, unit).as_dict() if start < now else None
+            r[key] = usage(conn, r["measurement_point_id"], start, now, unit, evidence).as_dict() if start < now else None
         out.append(r)
     return out

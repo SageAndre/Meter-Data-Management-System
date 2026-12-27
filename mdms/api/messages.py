@@ -53,6 +53,20 @@ def list_messages(conn=Depends(tenant_tx),
         except ValueError:
             raise HTTPException(status_code=422, detail="invalid_cursor") from None
         where.append("(m.received_at, m.id) < (%(b_ts)s, %(b_id)s)")
+    # The page is picked first and everything else is looked up for its rows only, so the time does not grow with
+    # the history. One meter's messages come from its own resolutions, never by walking everyone's messages.
+    of_meter, resolution = "", ""
+    if meter_id:
+        of_meter = """WITH r AS MATERIALIZED (
+            SELECT id, raw_message_id, raw_message_received_at, meter_id, outcome FROM ingest.message_resolution
+             WHERE meter_id = %(meter)s AND superseded_by IS NULL)"""
+        resolution = "JOIN r ON r.raw_message_id = m.id AND r.raw_message_received_at = m.received_at"
+    elif outcome:
+        resolution = """LEFT JOIN ingest.message_resolution r
+            ON r.raw_message_id = m.id AND r.raw_message_received_at = m.received_at AND r.superseded_by IS NULL"""
+    page = f"""({of_meter} SELECT m.* FROM ingest.raw_message m {resolution}
+                 WHERE {' AND '.join(where)}
+                 ORDER BY m.received_at DESC, m.id DESC LIMIT %(limit)s) m"""
     rows = conn.execute(f"""
         SELECT m.id, m.received_at, m.integration_id, i.name AS integration, m.external_device_ref, m.fport,
                m.payload_status, m.payload_length, m.payload, m.frame_counter,
@@ -62,7 +76,7 @@ def list_messages(conn=Depends(tenant_tx),
                  WHERE g.raw_message_id = m.id AND g.raw_message_received_at = m.received_at) AS first_gateway_time,
                r.outcome AS resolution, r.meter_id, c.meter_number,
                d.outcome AS decoding, o.correlation_status AS correlation
-          FROM ingest.raw_message m
+          FROM {page}
           JOIN ingest.integration i ON i.id = m.integration_id
           LEFT JOIN ingest.message_resolution r ON r.raw_message_id = m.id AND r.raw_message_received_at = m.received_at
                                                AND r.superseded_by IS NULL
@@ -71,9 +85,7 @@ def list_messages(conn=Depends(tenant_tx),
                                               AND d.is_current
           LEFT JOIN ingest.transmission_observation o ON o.raw_message_id = m.id AND o.raw_message_received_at = m.received_at
                                                      AND o.superseded_by IS NULL
-         WHERE {' AND '.join(where)}
-         ORDER BY m.received_at DESC, m.id DESC
-         LIMIT %(limit)s""", p).fetchall()
+         ORDER BY m.received_at DESC, m.id DESC""", p).fetchall()
     more = len(rows) > limit
     rows = rows[:limit]
     for r in rows:

@@ -139,23 +139,34 @@ def _latest_values(conn, meter_ids: list) -> dict:
     out: dict = {m: {"last_readings": [], "latest_measurements": []} for m in meter_ids}
     if not meter_ids:
         return out
+    # One index lookup per meter and register (or type), so the time doesn't grow with the history.
     for r in conn.execute("""
-        SELECT DISTINCT ON (r.meter_id, r.meter_register_id) r.meter_id, mr.register_code AS register,
-               r.value::text AS value, r.unit, r.measured_at, r.quality_status,
-               (SELECT d.raw_message_id FROM decoding.decoded_message d WHERE d.id = r.decoded_message_id) AS raw_message_id
-          FROM observation.meter_reading r
-          JOIN registry.meter_register reg ON reg.id = r.meter_register_id
+        SELECT reg.meter_id, mr.register_code AS register, r.value::text AS value, r.unit, r.measured_at, r.quality_status,
+               (SELECT d.raw_message_id FROM decoding.decoded_message d
+                 WHERE d.id = r.decoded_message_id AND d.raw_message_received_at = r.decoded_received_at) AS raw_message_id
+          FROM registry.meter_register reg
           JOIN catalog.meter_model_register mr ON mr.id = reg.meter_model_register_id
-         WHERE r.meter_id = ANY(%s) AND r.superseded_by IS NULL
-         ORDER BY r.meter_id, r.meter_register_id, r.measured_at DESC, r.received_at DESC""", (meter_ids,)):
+          CROSS JOIN LATERAL (
+            SELECT x.value, x.unit, x.measured_at, x.quality_status, x.decoded_message_id, x.decoded_received_at
+              FROM observation.meter_reading x
+             WHERE x.organization_id = (SELECT tenancy.current_org()) AND x.meter_register_id = reg.id AND x.superseded_by IS NULL
+             ORDER BY x.measured_at DESC, x.received_at DESC LIMIT 1) r
+         WHERE reg.meter_id = ANY(%s)
+         ORDER BY reg.meter_id, reg.id""", (meter_ids,)):
         out[r.pop("meter_id")]["last_readings"].append(r)
     for r in conn.execute("""
-        SELECT DISTINCT ON (x.meter_id, x.measurement_type_id) x.meter_id, t.code AS type, t.category,
+        SELECT m.id AS meter_id, t.code AS type, t.category,
                coalesce(x.value_numeric::text, x.value_text, x.value_bool::text) AS value, x.unit, x.measured_at,
-               (SELECT d.raw_message_id FROM decoding.decoded_message d WHERE d.id = x.decoded_message_id) AS raw_message_id
-          FROM observation.measurement x JOIN catalog.measurement_type t ON t.id = x.measurement_type_id
-         WHERE x.meter_id = ANY(%s) AND x.superseded_by IS NULL AND t.category IN ('diagnostic','status','signal')
-         ORDER BY x.meter_id, x.measurement_type_id, x.measured_at DESC, x.received_at DESC""", (meter_ids,)):
+               (SELECT d.raw_message_id FROM decoding.decoded_message d
+                 WHERE d.id = x.decoded_message_id AND d.raw_message_received_at = x.decoded_received_at) AS raw_message_id
+          FROM unnest(%s::uuid[]) AS m(id)
+          JOIN catalog.measurement_type t ON t.category IN ('diagnostic','status','signal')
+          CROSS JOIN LATERAL (
+            SELECT v.* FROM observation.measurement v
+             WHERE v.organization_id = (SELECT tenancy.current_org()) AND v.meter_id = m.id
+               AND v.measurement_type_id = t.id AND v.superseded_by IS NULL
+             ORDER BY v.measured_at DESC, v.received_at DESC LIMIT 1) x
+         ORDER BY m.id, t.id""", (meter_ids,)):
         out[r.pop("meter_id")]["latest_measurements"].append(r)
     return out
 

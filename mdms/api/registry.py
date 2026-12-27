@@ -50,8 +50,8 @@ def identity_namespaces(conn=Depends(tenant_tx)) -> dict:
 _METER_LIST = """
     SELECT m.id, c.meter_number, m.manufacturer_serial_as_printed AS serial, mm.model_code AS model,
            p.legal_name AS manufacturer, lower(c.valid_during) AS custody_since,
-           u.uplink_at AS last_uplink_at, u.uplink_at_basis AS last_uplink_basis, u.rssi, u.snr::text AS snr, u.gateway_ref AS best_gateway,
-           u.gateway_count, coalesce(mc.communication_state, 'unknown') AS communication_state,
+           mc.last_uplink_at, mc.last_uplink_basis, mc.rssi, mc.snr::text AS snr, mc.best_gateway,
+           mc.gateway_count, coalesce(mc.communication_state, 'unknown') AS communication_state,
            mc.reporting_profile_id, mc.reporting_profile_name, mc.reporting_profile_source, mc.reporting_profile_basis,
            extract(epoch FROM mc.expected_interval)::bigint AS expected_seconds,
            extract(epoch FROM mc.offline_after)::bigint AS offline_after_seconds,
@@ -67,7 +67,6 @@ _METER_LIST = """
       JOIN catalog.meter_model mm ON mm.id = m.model_id
       JOIN catalog.manufacturer mf ON mf.id = mm.manufacturer_id
       JOIN tenancy.party p ON p.id = mf.party_id
-      LEFT JOIN client.meter_last_uplink u ON u.meter_id = m.id
       LEFT JOIN client.meter_communication mc ON mc.meter_id = m.id
      WHERE c.valid_during @> now()
 """
@@ -128,7 +127,7 @@ def meter_detail(meter_id: uuid.UUID, conn=Depends(tenant_tx)) -> dict:
           JOIN catalog.meter_model_register mr ON mr.id = reg.meter_model_register_id
           JOIN decoding.decoded_message dm ON dm.id = r.decoded_message_id AND dm.raw_message_received_at = r.decoded_received_at
          WHERE r.meter_id = %s AND r.superseded_by IS NULL
-         ORDER BY r.measured_at DESC LIMIT 50""", (meter_id,)).fetchall()
+         ORDER BY r.measured_at DESC, r.received_at DESC, r.id LIMIT 50""", (meter_id,)).fetchall()
     return {"meter": meter, "registers": registers, "custody": custody, "devices": devices, "recent_readings": readings}
 
 
