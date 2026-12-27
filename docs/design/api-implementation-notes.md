@@ -262,4 +262,5 @@ The message chain (raw message, decoding with byte-level evidence, readings) and
 - **The uplink time is stored** on `ingest.message_resolution` (`uplink_at`, `uplink_at_basis`). A trigger works it out from the receptions, by the same rule as before (earliest gateway time, else received time); a caller can't set it. Receptions are written with their message and never change, so it can't go out of date.
 - **The view takes one index entry per meter.** Keep it that way: a view used in a list must not sort or group a whole evidence table.
 - **Usage for many points reads its evidence once.** `usage()` takes an optional `Evidence`, which loads installations, registers and readings for all points together. Pass it wherever usage is worked out in a loop. The calculation is unchanged.
+- **The messages list picks its page first**, then looks up resolution, decoding and gateways for those rows only (`raw_message_newest`).
 - **Tests** in `tests/db/test_fast_reads.py` check the answers against the old definitions.

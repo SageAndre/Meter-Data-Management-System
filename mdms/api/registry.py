@@ -127,7 +127,7 @@ def meter_detail(meter_id: uuid.UUID, conn=Depends(tenant_tx)) -> dict:
           JOIN catalog.meter_model_register mr ON mr.id = reg.meter_model_register_id
           JOIN decoding.decoded_message dm ON dm.id = r.decoded_message_id AND dm.raw_message_received_at = r.decoded_received_at
          WHERE r.meter_id = %s AND r.superseded_by IS NULL
-         ORDER BY r.measured_at DESC LIMIT 50""", (meter_id,)).fetchall()
+         ORDER BY r.measured_at DESC, r.received_at DESC, r.id LIMIT 50""", (meter_id,)).fetchall()
     return {"meter": meter, "registers": registers, "custody": custody, "devices": devices, "recent_readings": readings}
 
 

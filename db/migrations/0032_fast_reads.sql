@@ -47,11 +47,12 @@ ALTER TABLE ingest.message_resolution ENABLE TRIGGER USER;
 ALTER TABLE ingest.message_resolution ALTER COLUMN uplink_at SET NOT NULL, ALTER COLUMN uplink_at_basis SET NOT NULL;
 
 -- ---------------------------------------------------------------------------
--- 2. Indexes for "the latest of a meter".
+-- 2. Indexes for "the latest of a meter" and "the latest messages".
 -- ---------------------------------------------------------------------------
 CREATE INDEX message_resolution_last_uplink ON ingest.message_resolution
   (organization_id, meter_id, uplink_at DESC, raw_message_received_at DESC)
   WHERE superseded_by IS NULL AND outcome = 'resolved';
+CREATE INDEX raw_message_newest ON ingest.raw_message (organization_id, received_at DESC, id DESC);
 CREATE INDEX meter_reading_last_received ON observation.meter_reading
   (organization_id, meter_id, received_at DESC, measured_at DESC) WHERE superseded_by IS NULL;
 CREATE INDEX meter_event_last ON observation.meter_event
