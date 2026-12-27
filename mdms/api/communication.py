@@ -13,6 +13,7 @@ from __future__ import annotations
 import datetime as dt
 import json
 import uuid
+from collections import Counter
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -86,16 +87,17 @@ def profiles(conn=Depends(tenant_tx)) -> dict:
          WHERE a.valid_during @> now()
          ORDER BY CASE a.scope WHEN 'organization' THEN 1 WHEN 'meter_model' THEN 2 ELSE 3 END,
                   mm.model_code, cu.meter_number""").fetchall()
-    counts = {r["reporting_profile_id"]: r["meters"] for r in conn.execute(
-        "SELECT reporting_profile_id, count(*) AS meters FROM client.meter_communication GROUP BY 1").fetchall()}
-    states = {r["communication_state"]: r["meters"] for r in conn.execute(
-        "SELECT communication_state, count(*) AS meters FROM client.meter_communication GROUP BY 1").fetchall()}
+    counts, states = Counter(), Counter()
+    for r in conn.execute("SELECT reporting_profile_id, communication_state, count(*) AS meters "
+                          "FROM client.meter_communication GROUP BY 1, 2"):
+        counts[r["reporting_profile_id"]] += r["meters"]
+        states[r["communication_state"]] += r["meters"]
     models = conn.execute("""
         SELECT DISTINCT mm.id, mm.model_code, pa.legal_name AS manufacturer
-          FROM client.meter_communication mc JOIN registry.meter m ON m.id = mc.meter_id
+          FROM registry.meter_custody c JOIN registry.meter m ON m.id = c.meter_id
           JOIN catalog.meter_model mm ON mm.id = m.model_id
           JOIN catalog.manufacturer mf ON mf.id = mm.manufacturer_id JOIN tenancy.party pa ON pa.id = mf.party_id
-         ORDER BY mm.model_code""").fetchall()
+         WHERE c.valid_during @> now() ORDER BY mm.model_code""").fetchall()
     for r in rows:
         r["meters"] = counts.get(r["id"], 0)
     return {"profiles": rows, "assignments": assignments, "meter_models": models,
