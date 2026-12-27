@@ -255,3 +255,11 @@ The message chain (raw message, decoding with byte-level evidence, readings) and
 - **The event log** asks for new messages every ten seconds while it is open. It shows stored messages; the app still has no address where a network server delivers messages live.
 - **Export** is CSV in the organization's time zone. Text that a spreadsheet would run as a formula is escaped.
 - **Left out on purpose:** cost, credit, tokens and sales (tariffs and prepaid aren't designed), a usage forecast (no method agreed), valve commands and the queue of messages to the meter (remote commands need their own design), printing a code, and sign-in for customers.
+
+## Fast reads (`0032`, `mdms/client/usage.py`)
+
+- **What was slow.** `client.meter_last_uplink` worked out every meter's last message from every stored message and its receptions. Every page that shows a communication state reads it: dashboard, clients, meters, map, exceptions, reporting profiles. The time grew with the history, and for some plans PostgreSQL repeated the whole calculation once per meter.
+- **The uplink time is stored** on `ingest.message_resolution` (`uplink_at`, `uplink_at_basis`). A trigger works it out from the receptions, by the same rule as before (earliest gateway time, else received time); a caller can't set it. Receptions are written with their message and never change, so it can't go out of date.
+- **The view takes one index entry per meter.** Keep it that way: a view used in a list must not sort or group a whole evidence table.
+- **Usage for many points reads its evidence once.** `usage()` takes an optional `Evidence`, which loads installations, registers and readings for all points together. Pass it wherever usage is worked out in a loop. The calculation is unchanged.
+- **Tests** in `tests/db/test_fast_reads.py` check the answers against the old definitions.
