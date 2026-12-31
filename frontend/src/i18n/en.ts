@@ -86,6 +86,7 @@ export const en = {
   "siteList.note.site_from_row": "Read as a site of its own. Rename it to join another site.",
   "siteList.note.number_repeated": "This number is in the list more than once.",
   "siteList.note.looks_bulk": "Numbered like the bulk meters but not marked bulk.",
+  "siteList.note.number_prefix_removed": "The letters in front of the number were left out: the meter number is the digits.",
   "siteList.note.place_repeated": "This place is in the site more than once. Give it its own name.",
   "siteList.done": "Saved: {sites_added} new sites, {places_added} new places, {installed} meters installed ({meters_registered} of them newly registered), {already_there} already in place.",
   "siteList.leftOver": "Not complete",

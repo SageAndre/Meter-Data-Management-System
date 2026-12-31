@@ -22,6 +22,7 @@ import psycopg
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 from pydantic import BaseModel, Field
 
+from mdms import meter_numbers
 from mdms.api import layouts, registry
 from mdms.api.deps import tenant_tx
 from mdms.api.errors import classify
@@ -110,7 +111,7 @@ def save_list(client_id: uuid.UUID, body: SiteList, conn=Depends(tenant_tx)) -> 
     site_ids: dict[str, uuid.UUID] = {r["name"].casefold(): r["id"] for r in conn.execute("""
         SELECT s.id, s.name FROM client.customer_site cs JOIN client.site s ON s.id = cs.site_id
          WHERE cs.customer_id = %s AND cs.valid_during @> now() ORDER BY s.created_at DESC""", (client_id,))}
-    known = _known(conn, [r.meter_number for r in body.rows if r.meter_number])
+    known = _known(conn, [meter_numbers.meter_number(r.meter_number) for r in body.rows if r.meter_number])
     results, counts = [], {"sites_added": 0, "places_added": 0, "meters_registered": 0, "installed": 0,
                            "already_there": 0, "place_only": 0, "refused": 0}
     for row in body.rows:
@@ -157,7 +158,7 @@ def _places(conn, client_id) -> dict:
 
 
 def _meter(conn, body: SiteList, start: dt.datetime, row: ListRow, position_id, known: dict, result: dict, counts: dict) -> None:
-    number = row.meter_number
+    number = meter_numbers.meter_number(row.meter_number)    # D-91: letters in front are not the number
     if not number:
         result.update(outcome="place_only", reason="no_number")
         return

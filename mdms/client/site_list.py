@@ -8,7 +8,8 @@ to a client or a supplier. How a row is read:
   site and a place column are named, each row says its own site, or repeats the one above when left empty.
 - Otherwise a row holding a single text is a site heading, and the rows below it are that site's meters.
 - A meter number is a cell of at least six digits, possibly with letters in front. Only digits and letters
-  are kept: a stray apostrophe from a spreadsheet goes.
+  are kept: a stray apostrophe from a spreadsheet goes. Letters in front of the digits are not part of the
+  meter number (D-91): the digits are proposed, with a note.
 - "Bulk" beside a number marks the site's bulk meter.
 - A row that names itself and is set apart (after an empty row, marked bulk next to its own name, or ending
   in the same word as a site heading) is taken as a site of its own, with a note asking to check it.
@@ -24,6 +25,8 @@ import re
 import xml.etree.ElementTree as ET
 import zipfile
 from dataclasses import asdict, dataclass, field
+
+from mdms.meter_numbers import digits_of
 
 MAX_BYTES = 5 * 1024 * 1024
 MAX_XML_BYTES = 50 * 1024 * 1024
@@ -171,7 +174,10 @@ def interpret(tables: list[list[list[str]]]) -> list[Row]:
                 headings.add(site.split()[-1].casefold())
                 continue
 
-            row = Row(line=line, site=site, place="", meter_number=_number(cells[number_at]) or "" if number_at is not None else "")
+            written = _number(cells[number_at]) or "" if number_at is not None else ""
+            row = Row(line=line, site=site, place="", meter_number=digits_of(written) or written)
+            if row.meter_number != written:
+                row.notes.append("number_prefix_removed")      # D-91: the letters in front are not the number
             rest: list[str] = []
             for i, cell in enumerate(cells):
                 if not cell or i == number_at:

@@ -41,14 +41,15 @@ def default_perspective(conn) -> dict:
     return {"perspective": row["perspective"], "source": row["source"]}
 
 
-def _states(conn) -> dict:
-    r = conn.execute("""
-        SELECT coalesce(sum(meters_installed), 0) AS installed, coalesce(sum(meters_online), 0) AS online,
-               coalesce(sum(meters_delayed), 0) AS delayed, coalesce(sum(meters_offline), 0) AS offline,
-               coalesce(sum(meters_unknown), 0) AS unknown
-          FROM client.client_overview""").fetchone()
+_OVERVIEW = ("SELECT customer_id AS id, name, meters_installed, meters_online, meters_delayed, meters_offline, "
+             "meters_unknown FROM client.client_overview")
+
+
+def _states(conn, overview: list[dict]) -> dict:
+    """Totals over the clients' overview rows (read once per request: the overview is the costly part)."""
+    totals = {k: sum(int(c[f"meters_{k}"]) for c in overview) for k in ("installed", "online", "delayed", "offline", "unknown")}
     registered = conn.execute("SELECT count(*) AS n FROM registry.meter").fetchone()["n"]
-    return {k: int(v) for k, v in r.items()} | {"registered": registered}
+    return totals | {"registered": registered}
 
 
 def _exceptions(conn, focus: tuple[str, ...]) -> dict:
@@ -77,12 +78,11 @@ def _exceptions(conn, focus: tuple[str, ...]) -> dict:
             "top": top}
 
 
-def _clients_needing_attention(conn) -> list[dict]:
-    return conn.execute("""
-        SELECT customer_id AS id, name, meters_installed, meters_online, meters_delayed, meters_offline, meters_unknown
-          FROM client.client_overview
-         WHERE meters_offline > 0 OR meters_delayed > 0
-         ORDER BY meters_offline DESC, meters_delayed DESC, name LIMIT 10""").fetchall()
+def _clients_needing_attention(overview: list[dict]) -> list[dict]:
+    rows = [c for c in overview if c["meters_offline"] > 0 or c["meters_delayed"] > 0]
+    rows.sort(key=lambda c: c["name"])
+    rows.sort(key=lambda c: (c["meters_offline"], c["meters_delayed"]), reverse=True)
+    return rows[:10]
 
 
 def _messages(conn) -> dict:
@@ -118,17 +118,22 @@ def _client_figures(conn, unit: str = "m3") -> list[dict]:
     also measured for the same client, so nested meters are never added to the meters that feed them."""
     now = conn.execute("SELECT now() AS n").fetchone()["n"]
     start = _month_start(conn, now)
-    rows = conn.execute("""
-        SELECT s.customer_id, s.measurement_point_id, s.measurement_point_name
-          FROM client.meter_summary s
-         WHERE NOT EXISTS (
-                 SELECT 1 FROM client.point_relationship pr
-                   JOIN client.meter_summary up ON up.measurement_point_id = pr.upstream_point_id
-                                               AND up.customer_id = s.customer_id
-                  WHERE pr.downstream_point_id = s.measurement_point_id AND pr.valid_during @> now())""").fetchall()
+    # The summary is read once; a point is top-level unless a current upstream point is measured for the
+    # same client (worked out here rather than with the summary joined to itself, which reads it per row).
+    rows = conn.execute("SELECT customer_id, measurement_point_id, measurement_point_name "
+                        "FROM client.meter_summary").fetchall()
+    measured = {(r["customer_id"], r["measurement_point_id"]) for r in rows}
+    upstream: dict = {}
+    for r in conn.execute("SELECT downstream_point_id, upstream_point_id FROM client.point_relationship "
+                          "WHERE valid_during @> now()").fetchall():
+        upstream.setdefault(r["downstream_point_id"], []).append(r["upstream_point_id"])
     points: dict = {}
+    installed: dict = {}
     for r in rows:
-        points.setdefault(r["customer_id"], {})[r["measurement_point_id"]] = r["measurement_point_name"]
+        cid = r["customer_id"]
+        installed[cid] = installed.get(cid, 0) + 1
+        if not any((cid, up) in measured for up in upstream.get(r["measurement_point_id"], ())):
+            points.setdefault(cid, {})[r["measurement_point_id"]] = r["measurement_point_name"]
     runs = {r["customer_id"]: r for r in conn.execute("""
         SELECT DISTINCT ON (t.customer_id) t.customer_id, t.name AS template, run.id AS run_id,
                lower(run.period) AS period_start, upper(run.period) AS period_end, run.unit,
@@ -140,7 +145,7 @@ def _client_figures(conn, unit: str = "m3") -> list[dict]:
          WHERE run.status = 'final'
          ORDER BY t.customer_id, upper(run.period) DESC, run.finalized_at DESC""").fetchall()}
     out = []
-    for c in conn.execute("SELECT customer_id, name, meters_installed FROM client.client_overview ORDER BY name").fetchall():
+    for c in conn.execute("SELECT id AS customer_id, name FROM client.customer ORDER BY name").fetchall():
         cid = c["customer_id"]
         total, statuses, lower_bound, used = Fraction(0), set(), False, []
         for pid, name in points.get(cid, {}).items():
@@ -155,7 +160,7 @@ def _client_figures(conn, unit: str = "m3") -> list[dict]:
         status = ("insufficient" if not used or statuses == {"insufficient"}
                   else "partial" if statuses & {"partial", "insufficient"}
                   else "complete_with_flags" if "complete_with_flags" in statuses else "complete")
-        out.append({"id": cid, "name": c["name"], "meters_installed": c["meters_installed"],
+        out.append({"id": cid, "name": c["name"], "meters_installed": installed.get(cid, 0),
                     "usage_month_to_date": {"start": start.isoformat(), "end": now.isoformat(), "unit": unit,
                                             "value": fraction_to_decimal(total) if used and status != "insufficient" else None,
                                             "status": status, "lower_bound": lower_bound, "points": used},
@@ -168,9 +173,11 @@ def home(perspective: Perspective | None = None, conn=Depends(tenant_tx)) -> dic
     """The home page for a perspective (the user's default when none is given)."""
     default = default_perspective(conn)
     p = perspective or default["perspective"]
-    body = {"perspective": p, "default": default, "states": _states(conn), "exceptions": _exceptions(conn, _FOCUS[p])}
+    overview = conn.execute(_OVERVIEW).fetchall()
+    body = {"perspective": p, "default": default, "states": _states(conn, overview),
+            "exceptions": _exceptions(conn, _FOCUS[p])}
     if p == "operations":
-        body["clients_needing_attention"] = _clients_needing_attention(conn)
+        body["clients_needing_attention"] = _clients_needing_attention(overview)
     elif p == "technical":
         body["messages"] = _messages(conn)
     else:

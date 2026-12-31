@@ -12,7 +12,6 @@ from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 
-from mdms.api.clients import _latest_values
 from mdms.api.communication import meter_communication
 from mdms.api.exceptions import open_exceptions_for_meter
 from mdms.api.gateways import meter_reception_history
@@ -20,6 +19,7 @@ from mdms.api.deps import tenant_tx
 from mdms.api.geo import base_map
 from mdms.api.layouts import LOCATION_JSON
 from mdms.api.registry import _METER_LIST
+from mdms.client.latest import LatestValues
 from mdms.client.usage import usage
 
 router = APIRouter(prefix="/api/meters/{meter_id}", tags=["meter profile"])
@@ -79,7 +79,7 @@ def overview(meter_id: uuid.UUID, request: Request, conn=Depends(tenant_tx), day
           FROM observation.meter_event e JOIN catalog.measurement_type t ON t.id = e.event_type_id
          WHERE e.meter_id = %s AND e.superseded_by IS NULL
          ORDER BY t.code, e.occurred_at DESC, e.received_at DESC""", (meter_id,)).fetchall()
-    latest = _latest_values(conn, [meter_id])[meter_id]
+    latest = LatestValues(conn, [meter_id]).by_meter()[meter_id]
 
     daily, month = [], None
     if installation:

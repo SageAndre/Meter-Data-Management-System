@@ -60,3 +60,17 @@ Findings for I3:
 - **List beside detail:** imports with file, integration, status, lines, rejected and upload time; sortable; it refreshes while any import is processing.
 - **Upload:** choose an active integration and a file; the same file again opens its earlier import with a note. Nothing is processed until Process is pressed.
 - **Detail:** status, progress bar and counts (accepted, already received, rejected, not processed yet), polled every 2 s while processing; Process, or Continue processing when it stopped part way. What became of the accepted uplinks (meter match and decoding outcome), with a link to those uplinks in Messages. Rejected lines with their reason and the start of the line, by reason and paged.
+
+## Sample history imported (2026-12-23)
+
+All distilled sample files were imported into `mdms_dev` with the command, using the decoders as they are (Family A 0.2.0 without the protocol 6 totalisers, DF-P8; Family B 0.1.0).
+
+- **Files:** 310, all `complete` (151 ChirpStack v3, 159 ChirpStack v4).
+- **Lines:** 319,129 (282,535 v3, 36,594 v4): 316,631 accepted, 2,498 duplicates (an envelope already delivered to the integration), none rejected.
+- **Uplinks:** 316,631 messages from 2022-06-12 to 2026-11-29, all resolved to their meter at event time.
+- **Decoding:** 304,844 decoded, 42 decoded with warnings, 11,062 no frame, 683 payload invalid.
+  - No frame: 10,994 are Family B fPort 2 frames of 56 bytes, which the 0.1.0 definition does not describe; 68 are fPort 37 frames of 29 bytes, not yet looked at.
+  - Payload invalid: all 683 are fPort 0 messages with no payload (MAC-only uplinks).
+- **Observations:** 993,554 measurements and 47 register readings from 4 meters. That matches the history: only 47 uplinks carry a reading the definitions approve for register output. There were no meter events.
+
+These figures are from the decoder versions in use at the time, before D-86 (2026-12-23) made each meter's total volume its register reading in Family A 0.2.1 and Family B 0.1.1 (readings marked `suspect`, the fields stay `inferred`). Reprocessing the history with those versions turns most of these uplinks into register readings.

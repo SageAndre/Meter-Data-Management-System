@@ -2,6 +2,7 @@
 
 import datetime as dt
 import json
+import uuid
 
 import psycopg
 import pytest
@@ -160,3 +161,58 @@ def test_policy_defaults_and_organization_override(world):
         assert p["missing_uplink_tolerance"] == "PT2H" and p["include_suspect"] is True
     with as_app(world, world.b.tokens["admin"]) as c:
         assert c.execute("SELECT client.policy_parameters('usage') AS p").fetchone()["p"]["missing_uplink_tolerance"] == "PT26H"
+
+
+def test_last_uplink_is_latest_gateway_time_not_latest_received_or_meter_clock(world, decoder):  # noqa: F811
+    # 0032 (D-93): the last uplink is worked out per meter, most recently received first. A message received
+    # earlier can still be the last uplink when its gateway time is later; a meter clock never decides it.
+    s = installed_site(world, decoder)
+    now = NOW()
+    future_wall = now.replace(tzinfo=None, microsecond=0) + dt.timedelta(days=30)
+    later = ingest(world, s["integration"], envelope(s["eui"], payload(total=1), fcnt=11, gw_time=now - dt.timedelta(minutes=30)),
+                   received=now - dt.timedelta(hours=1))
+    ingest(world, s["integration"], envelope(s["eui"], payload(total=2, wall=future_wall), fcnt=12,
+                                             gw_time=now - dt.timedelta(hours=2)), received=now)
+    with as_app(world, world.a.tokens["admin"]) as c:
+        last = c.execute("SELECT * FROM client.meter_last_uplink WHERE meter_id = %s", (s["meter_id"],)).fetchall()
+        comm = c.execute("SELECT * FROM client.meter_communication WHERE meter_id = %s", (s["meter_id"],)).fetchone()
+    assert len(last) == 1 and last[0]["raw_message_id"] == later.raw_message_id
+    assert abs((last[0]["uplink_at"] - (now - dt.timedelta(minutes=30))).total_seconds()) < 1
+    assert last[0]["uplink_at_basis"] == "gateway_time" and last[0]["gateway_count"] == 1
+    assert comm["last_raw_message_id"] == later.raw_message_id
+    assert summary(world, s["meter_id"])["last_uplink_at"] == last[0]["uplink_at"]
+    # Another organization sees nothing of it.
+    with as_app(world, world.b.tokens["admin"]) as c:
+        assert c.execute("SELECT count(*) AS n FROM client.meter_last_uplink WHERE meter_id = %s",
+                         (s["meter_id"],)).fetchone()["n"] == 0
+
+
+def test_statistics_refresh_analyzes_partitioned_tables(world):
+    from mdms.db.statistics import refresh
+    done = refresh(world.dsn)
+    assert "ingest.raw_message" in done and "observation.meter_reading" in done
+    with psycopg.connect(world.dsn) as c:
+        assert c.execute("SELECT reltuples FROM pg_class WHERE oid = 'ingest.raw_message'::regclass").fetchone()[0] >= 0
+
+
+def test_latest_values_are_the_latest_measured_with_their_message(world, decoder):  # noqa: F811
+    # The latest value is the one measured last, not the one received last, and it names the message it came from.
+    from mdms.client.latest import LatestValues
+    s, silent = installed_site(world, decoder), installed_site(world, decoder)
+    now = NOW()
+    wall = lambda t: t.replace(tzinfo=None, microsecond=0) + dt.timedelta(hours=2)  # noqa: E731
+    newest, older = now - dt.timedelta(minutes=30), now - dt.timedelta(hours=3)
+    first = ingest(world, s["integration"], envelope(s["eui"], payload(total=2000, battery=3500, wall=wall(newest)), fcnt=22, gw_time=newest),
+                   received=now - dt.timedelta(minutes=29))
+    ingest(world, s["integration"], envelope(s["eui"], payload(total=1000, battery=3600, wall=wall(older)), fcnt=21, gw_time=older), received=now)
+    ids = meter, quiet = uuid.UUID(str(s["meter_id"])), uuid.UUID(str(silent["meter_id"]))
+    with as_app(world, world.a.tokens["admin"]) as c:
+        got = LatestValues(c, ids).by_meter()
+        assert LatestValues(c, []).by_meter() == {}
+    reading, = got[meter]["last_readings"]
+    battery, = got[meter]["latest_measurements"]
+    assert (reading["register"], reading["value"], reading["raw_message_id"]) == ("fwd", "2", first.raw_message_id)
+    assert (battery["type"], battery["value"], battery["raw_message_id"]) == ("battery_voltage", "3500", first.raw_message_id)
+    assert got[quiet] == {"last_readings": [], "latest_measurements": []}
+    with as_app(world, world.b.tokens["admin"]) as c:                    # another organization sees nothing of it
+        assert LatestValues(c, ids).by_meter()[meter] == {"last_readings": [], "latest_measurements": []}

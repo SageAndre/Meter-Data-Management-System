@@ -32,7 +32,7 @@ Uploaded meters belong to no client or site. Installing them stays a separate, d
 
 - Files: one JSON list, or one JSON object per line; UTF-8; up to 64 MB. MongoDB type wrappers are removed; ChirpStack v3 and v4 messages may be mixed in one file (`mdms/intake/distill.py`).
 - Permissions: `import.run`, `meter.register` and `integration.manage` together; adding a model needs `catalog.manage`.
-- Messages of a model without a decoder are kept and give no readings. After a decoder is approved and assigned, **Continue** reads them. Messages that were decoded by an earlier decoder version are not decoded again; that is reprocessing, which is not built.
+- Messages of a model without a decoder are kept and give no readings. After a decoder is approved and assigned, **Continue** reads them. Messages that were decoded by an earlier decoder version are not decoded again; that is reprocessing (D-92, `python -m mdms.intake.reprocess`).
 - Messages go to the active integration of their format, or to one made for uploads when there is none or more than one.
 - A run lives in the API process and in the requester's session. When either ends, **Continue** takes up what is left; nothing is counted twice.
 - Tables: `ingest.history_upload`, `history_upload_part`, `history_upload_device`, `history_upload_gateway`, `device_kind` (`db/migrations/0030_history_uploads.sql`). Code: `mdms/intake/uploads.py`, `mdms/api/uploads.py`, `frontend/src/screens/Uploads.tsx`.
