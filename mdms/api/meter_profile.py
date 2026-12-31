@@ -20,7 +20,7 @@ from mdms.api.geo import base_map
 from mdms.api.layouts import LOCATION_JSON
 from mdms.api.registry import _METER_LIST
 from mdms.client.latest import LatestValues
-from mdms.client.usage import usage
+from mdms.client.usage import UsageCalculator
 
 router = APIRouter(prefix="/api/meters/{meter_id}", tags=["meter profile"])
 
@@ -86,14 +86,17 @@ def overview(meter_id: uuid.UUID, request: Request, conn=Depends(tenant_tx), day
         tz = _org_zone(conn)
         now = conn.execute("SELECT now() AS n").fetchone()["n"]
         today = now.astimezone(tz).replace(hour=0, minute=0, second=0, microsecond=0)
+        point, calculator = installation["measurement_point_id"], UsageCalculator(conn)
         if today.replace(day=1) < now:
-            u = usage(conn, installation["measurement_point_id"], today.replace(day=1), now)
+            u, = calculator.calculate([(point, today.replace(day=1), now)])
             month = {"value": u.value_decimal, "approximate": u.approximate, "unit": u.unit, "status": u.status, "lower_bound": u.is_lower_bound}
+        periods = []
         for i in range(days - 1, -1, -1):
             start = today - dt.timedelta(days=i)
             # A local calendar day, built on the date so daylight-saving changes give 23 or 25 hours.
             end = min(now, (start.replace(tzinfo=None) + dt.timedelta(days=1)).replace(tzinfo=tz))
-            u = usage(conn, installation["measurement_point_id"], start, end)
+            periods.append((start, end))
+        for (start, end), u in zip(periods, calculator.calculate([(point, *p) for p in periods])):
             daily.append({"day": start.date().isoformat(), "value": u.value_decimal, "approximate": u.approximate, "unit": u.unit, "status": u.status,
                           "lower_bound": u.is_lower_bound, "flags": u.flags, "partial_day": end == now})
     stock = conn.execute("""SELECT s.state, l.name AS location, s.note FROM ops.meter_stock s LEFT JOIN ops.stock_location l ON l.id = s.location_id

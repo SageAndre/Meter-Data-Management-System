@@ -25,7 +25,7 @@ from pydantic import BaseModel
 
 from mdms.api.deps import tenant_tx
 from mdms.api.exceptions import CATEGORIES, SEVERITIES, _SEVERITY_ORDER
-from mdms.client.usage import fraction_to_decimal, usage
+from mdms.client.usage import UsageCalculator, fraction_to_decimal
 
 router = APIRouter(prefix="/api", tags=["home"])
 
@@ -144,12 +144,14 @@ def _client_figures(conn, unit: str = "m3") -> list[dict]:
           JOIN client.reconciliation_template t ON t.id = v.template_id
          WHERE run.status = 'final'
          ORDER BY t.customer_id, upper(run.period) DESC, run.finalized_at DESC""").fetchall()}
+    wanted = [(cid, pid) for cid, names in points.items() for pid in names] if start < now else []
+    worked_out = dict(zip(wanted, UsageCalculator(conn, unit).calculate([(pid, start, now) for _, pid in wanted])))
     out = []
     for c in conn.execute("SELECT id AS customer_id, name FROM client.customer ORDER BY name").fetchall():
         cid = c["customer_id"]
         total, statuses, lower_bound, used = Fraction(0), set(), False, []
         for pid, name in points.get(cid, {}).items():
-            u = usage(conn, pid, start, now, unit) if start < now else None
+            u = worked_out.get((cid, pid))
             if u is None:
                 continue
             statuses.add(u.status)

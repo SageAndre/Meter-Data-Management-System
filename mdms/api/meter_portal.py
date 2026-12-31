@@ -27,7 +27,7 @@ from mdms.api.layouts import Location, NewInstallation, Removal, _require, insta
 from mdms.api.meter_profile import _org_zone, _visible
 from mdms.api.utility import MAX_BYTES, _store, sniff
 from mdms.client.hourly import hourly
-from mdms.client.usage import usage
+from mdms.client.usage import UsageCalculator
 
 router = APIRouter(prefix="/api", tags=["meter portal"])
 
@@ -262,12 +262,14 @@ def export(meter_id: uuid.UUID, conn=Depends(tenant_tx), kind: Literal["readings
         rows = []
         point = conn.execute("SELECT measurement_point_id AS id FROM client.meter_assignment WHERE meter_id = %s AND possible_during @> now() "
                              "AND site_owned_during @> now()", (meter_id,)).fetchone()
-        day = first
+        days, day = [], first
         while point and midnight(day) < end:
-            u = usage(conn, point["id"], midnight(day), min(end, midnight(day + dt.timedelta(days=1))))
+            days.append(day)
+            day += dt.timedelta(days=1)
+        for day, u in zip(days, UsageCalculator(conn).calculate(
+                [(point["id"], midnight(d), min(end, midnight(d + dt.timedelta(days=1)))) for d in days])):
             rows.append({"day": day, "usage": u.value_decimal or u.approximate, "unit": u.unit, "status": u.status,
                          "at_least": u.is_lower_bound, "approximate": u.approximate is not None})
-            day += dt.timedelta(days=1)
     else:
         rows = conn.execute(_EXPORTS[kind], {"meter": meter_id, "start": start, "end": midnight(last + dt.timedelta(days=1))})
     tz, out = _org_zone(conn), io.StringIO()

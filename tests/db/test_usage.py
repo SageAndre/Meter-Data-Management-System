@@ -5,7 +5,7 @@ from fractions import Fraction
 
 import pytest
 
-from mdms.client.usage import meter_summary_with_usage, usage
+from mdms.client.usage import UsageCalculator, meter_summary_with_usage, usage
 
 from .conftest import as_app
 from .test_clients import client_permissions, make_layout  # noqa: F401
@@ -112,3 +112,32 @@ def test_meter_summary_carries_usage_today_and_month_to_date(world, site):
     today, month = rows[0]["usage_today"], rows[0]["usage_month_to_date"]
     assert today["unit"] == "m3" and today["status"] in ("complete_with_flags", "partial", "complete")
     assert month is not None
+
+
+def test_many_points_and_periods_together_equal_one_at_a_time(world, decoder):  # noqa: F811
+    sites = [installed_site(world, decoder) for _ in range(3)]
+    feed(world, sites[0], [(BASE + 6 * i * H, 100 * i) for i in range(9)])
+    feed(world, sites[1], [(BASE + 5 * H, 0), (BASE + 29 * H, 2400), (BASE + 40 * H, 100)])    # a decrease, and gaps
+    periods = [(BASE, BASE + 24 * H), (BASE + 3 * H, BASE + 45 * H), (BASE + 24 * H, BASE + 30 * H), (BASE - 48 * H, BASE - 24 * H)]
+    wanted = [(s["point"], *p) for s in sites for p in periods]
+
+    class Counting:
+        queries = 0
+
+        def __init__(self, conn):
+            self.conn = conn
+
+        def execute(self, *a):
+            self.queries += 1
+            return self.conn.execute(*a)
+
+    with as_app(world, world.a.tokens["admin"]) as c:
+        alone = [usage(c, *w) for w in wanted]
+        few, many = Counting(c), Counting(c)
+        UsageCalculator(few).calculate(wanted[:4])
+        together = UsageCalculator(many).calculate(wanted)
+        assert UsageCalculator(c).calculate([]) == []
+        with pytest.raises(ValueError):
+            UsageCalculator(c).calculate([wanted[0], (sites[1]["point"], BASE, BASE)])
+    assert together == alone and any(u.value is not None for u in together)
+    assert many.queries == few.queries                      # more points do not mean more queries
