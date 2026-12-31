@@ -15,6 +15,7 @@ from pydantic import BaseModel, Field
 
 from mdms.api.communication import communication_of
 from mdms.api.deps import tenant_tx
+from mdms.client.latest import LatestValues
 from mdms.client.usage import meter_summary_with_usage
 
 router = APIRouter(prefix="/api", tags=["clients"])
@@ -123,7 +124,7 @@ def client_detail(client_id: uuid.UUID, conn=Depends(tenant_tx)) -> dict:
          WHERE cs.customer_id = %s AND cs.valid_during @> now() ORDER BY s.name""", (client_id,)).fetchall()
     meters = meter_summary_with_usage(conn, client_id)
     ids = [m["meter_id"] for m in meters]
-    latest = _latest_values(conn, ids)
+    latest = LatestValues(conn, ids).by_meter()
     for m in meters:
         m.update(latest.get(m["meter_id"], {"last_readings": [], "latest_measurements": []}))
         m["snr"] = None if m.get("snr") is None else str(m["snr"])
@@ -131,33 +132,6 @@ def client_detail(client_id: uuid.UUID, conn=Depends(tenant_tx)) -> dict:
         for k in ("expected_interval", "offline_after"):
             m.pop(k, None)
     return {"client": client, "sites": sites, "meters": meters}
-
-
-def _latest_values(conn, meter_ids: list) -> dict:
-    """For each meter: the latest current reading per register, and the latest diagnostic, status or
-    signal measurement per type (battery, temperature, ...: whatever its decoder produces)."""
-    out: dict = {m: {"last_readings": [], "latest_measurements": []} for m in meter_ids}
-    if not meter_ids:
-        return out
-    for r in conn.execute("""
-        SELECT DISTINCT ON (r.meter_id, r.meter_register_id) r.meter_id, mr.register_code AS register,
-               r.value::text AS value, r.unit, r.measured_at, r.quality_status,
-               (SELECT d.raw_message_id FROM decoding.decoded_message d WHERE d.id = r.decoded_message_id) AS raw_message_id
-          FROM observation.meter_reading r
-          JOIN registry.meter_register reg ON reg.id = r.meter_register_id
-          JOIN catalog.meter_model_register mr ON mr.id = reg.meter_model_register_id
-         WHERE r.meter_id = ANY(%s) AND r.superseded_by IS NULL
-         ORDER BY r.meter_id, r.meter_register_id, r.measured_at DESC, r.received_at DESC""", (meter_ids,)):
-        out[r.pop("meter_id")]["last_readings"].append(r)
-    for r in conn.execute("""
-        SELECT DISTINCT ON (x.meter_id, x.measurement_type_id) x.meter_id, t.code AS type, t.category,
-               coalesce(x.value_numeric::text, x.value_text, x.value_bool::text) AS value, x.unit, x.measured_at,
-               (SELECT d.raw_message_id FROM decoding.decoded_message d WHERE d.id = x.decoded_message_id) AS raw_message_id
-          FROM observation.measurement x JOIN catalog.measurement_type t ON t.id = x.measurement_type_id
-         WHERE x.meter_id = ANY(%s) AND x.superseded_by IS NULL AND t.category IN ('diagnostic','status','signal')
-         ORDER BY x.meter_id, x.measurement_type_id, x.measured_at DESC, x.received_at DESC""", (meter_ids,)):
-        out[r.pop("meter_id")]["latest_measurements"].append(r)
-    return out
 
 
 class NewClient(BaseModel):
