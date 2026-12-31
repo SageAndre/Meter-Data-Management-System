@@ -7,7 +7,7 @@ Status meanings:
 - **Rejected:** considered and replaced; kept so the reasoning isn't lost.
 - **Unresolved:** needs evidence or a stakeholder decision, named below.
 
-Last updated: 2026-12-23 (up to D-93; D-88 and D-89 unused).
+Last updated: 2026-12-31 (up to D-93; D-88 and D-89 unused).
 
 This register is the authoritative record of product-owner decisions. Recommendations from discussion are not decisions until recorded here as approved.
 
@@ -152,8 +152,8 @@ This register is the authoritative record of product-owner decisions. Recommenda
 | F-02 | Alarms, prepaid, commands, tariffs | Later phases |
 | F-03 | Native partitioning vs TimescaleDB | When measured ingestion volume is known |
 | F-04 | Multiple communication channels per meter in practice | When a real dual-radio meter appears |
-| F-05 | Reconciliation screens (A8) and the tariff and bill design that comparison 2 of D-81 needs. The database and calculation from client view step 6 stay as built. | When the product owner has real utility bills and the tariff sheet (deferred 2026-12-22) |
 | F-05 | Cross-tenant transmission correlation (two tenants' network servers hearing one device) | Only if a real deployment needs it |
+| F-06 | Reconciliation screens (A8) and the tariff and bill design that comparison 2 of D-81 needs. The database and calculation from client view step 6 stay as built. | When the product owner has real utility bills and the tariff sheet (deferred 2026-12-22; numbered F-05 until 2026-12-31, a number already in use) |
 
 ## Rejected
 
