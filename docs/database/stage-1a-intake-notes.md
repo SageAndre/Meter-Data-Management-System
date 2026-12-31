@@ -1,6 +1,6 @@
 # Stage 1a intake: implementation notes
 
-How a network-server message becomes evidence, decoded output and observations. Code: `mdms/intake/adapters.py` (layer 1) and `mdms/intake/processing.py` (the worker). Tests: `tests/db/test_intake.py`.
+How a network-server message becomes evidence, decoded output and observations. Code: `mdms/intake/adapters.py` (layer 1) and `mdms/intake/processing.py` (the worker, `MessageProcessor`, which runs one class per step: `MeterResolver`, `DuplicateCorrelator`, `MessageDecoder`, `ObservationRecorder`, each in its own file). Tests: `tests/db/test_intake.py`.
 
 ## Flow
 

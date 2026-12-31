@@ -33,10 +33,11 @@ from typing import Callable
 import psycopg
 from psycopg.rows import dict_row
 
-from mdms.decoding.selection import choose_assignment
+from mdms.intake.duplicate_correlator import DuplicateCorrelator
 from mdms.intake.imports import OpenTx, _open_session, _session_tx, reuse_plans
-from mdms.intake.processing import (Lookups, Result, _assignments, _selection_inputs, decode_message,
-                                    record_observations)
+from mdms.intake.message import Lookups, Message, Result
+from mdms.intake.message_decoder import MessageDecoder
+from mdms.intake.observation_recorder import ObservationRecorder
 
 BATCH = 200
 # Outcomes a decoder version cannot change: there is no payload to decode, or no meter to choose a version for.
@@ -65,16 +66,6 @@ class Run:
         return dict(out, batch_id=str(self.batch_id), chosen_at=self.chosen_at.isoformat())
 
 
-def _correlation(conn, raw: dict) -> str | None:
-    """The duplicate status recorded for this message when it came in, in the worker's terms."""
-    row = conn.execute("SELECT correlation_status, is_representative FROM ingest.transmission_observation "
-                       "WHERE raw_message_id = %s AND raw_message_received_at = %s AND superseded_by IS NULL",
-                       (raw["id"], raw["received_at"])).fetchone()
-    if row is None:
-        return None
-    return "first" if row["is_representative"] else row["correlation_status"]
-
-
 def reprocess_message(conn, current: dict, run: Run, look: Lookups) -> None:
     """Reprocess one message whose current decoding is ``current``, inside the caller's savepoint."""
     raw = conn.execute("SELECT * FROM ingest.raw_message WHERE id = %s AND received_at = %s",
@@ -84,23 +75,21 @@ def reprocess_message(conn, current: dict, run: Run, look: Lookups) -> None:
     if raw is None or resolution is None or resolution["outcome"] != "resolved":
         run.unchanged += 1
         return
-    at = resolution["event_time"] or resolution["event_time_latest"]
-    inputs, _ = _selection_inputs(look, raw, resolution, at)
-    choice = choose_assignment(_assignments(look, run.chosen_at), inputs, event_time=run.chosen_at,
-                               organization_id=str(resolution["organization_id"]), meter_id=str(resolution["meter_id"]))
+    result = Result(raw["id"])
+    msg = Message(raw, look.one("SELECT * FROM ingest.integration WHERE id = %s", raw["integration_id"]), result, resolution)
+    decoder = MessageDecoder(conn, look)
+    choice, _ = decoder.choose(msg, run.chosen_at)
     if choice.outcome != "selected":
         run.no_version_now += 1
         return
     if choice.assignment.decoder_version_id == str(current["decoder_version_id"]):
         run.unchanged += 1
         return
-    result = Result(raw["id"])
-    output, decoded_id = decode_message(conn, raw, resolution, result, look, select_at=run.chosen_at,
-                                        reprocess_batch_id=run.batch_id)
+    output, decoded_id = decoder.decode(msg, select_at=run.chosen_at, reprocess_batch_id=run.batch_id)
     run.superseded += conn.execute("SELECT observation.supersede_decoding(%s, %s) AS n",
                                    (current["id"], current["raw_message_received_at"])).fetchone()["n"]
-    integration = look.one("SELECT * FROM ingest.integration WHERE id = %s", raw["integration_id"])
-    record_observations(conn, raw, resolution, output, decoded_id, _correlation(conn, raw), integration, result, look)
+    msg.correlation = DuplicateCorrelator(conn).recorded(msg)
+    ObservationRecorder(conn, look).record(msg, output, decoded_id)
     run.reprocessed += 1
     run.readings += result.readings
     run.measurements += result.measurements

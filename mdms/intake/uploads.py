@@ -26,7 +26,8 @@ import psycopg
 from psycopg.types.json import Jsonb
 
 from mdms.intake import adapters, distill, imports
-from mdms.intake.processing import Lookups, process
+from mdms.intake.message import Lookups
+from mdms.intake.processing import process
 
 NAMESPACE = "lorawan_dev_eui"
 MAX_BYTES = imports.MAX_BYTES
