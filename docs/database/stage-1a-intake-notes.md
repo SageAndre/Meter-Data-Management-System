@@ -4,7 +4,7 @@ How a network-server message becomes evidence, decoded output and observations. 
 
 ## Flow
 
-1. **Adapter** (one per envelope format, D-34): `chirpstack_v3` and `chirpstack_v4` turn one envelope into the arguments of `ingest.record_delivery`, which runs as `mdms_ingest` and takes the organization from the integration. The full envelope bytes are kept as received. Unreadable envelopes are still stored (`not_json`, `malformed`). The network server's decoded `object` is never read.
+1. **Adapter** (one per envelope format, D-34): `ChirpStackV3Adapter` and `ChirpStackV4Adapter` turn one envelope into the arguments of `ingest.record_delivery`, which runs as `mdms_ingest` and takes the organization from the integration. The full envelope bytes are kept as received. Unreadable envelopes are still stored (`not_json`, `malformed`). The network server's decoded `object` is never read.
 2. **Worker** (`process`): runs as `mdms_app` in a verified session for exactly one organization (spec v0.2 §2.2), inside the caller's transaction:
    resolution → duplicate correlation → decoder selection and decoding → timestamp normalization → observations.
 

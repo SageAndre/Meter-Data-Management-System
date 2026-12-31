@@ -31,7 +31,6 @@ from mdms.intake.processing import process
 
 NAMESPACE = "lorawan_dev_eui"
 MAX_BYTES = imports.MAX_BYTES
-FORMAT_NAMES = {"chirpstack_v3": "Uploaded history (ChirpStack v3)", "chirpstack_v4": "Uploaded history (ChirpStack v4)"}
 BATCH = 200
 _EUI = re.compile(r"^[0-9A-F]{16}$")
 
@@ -107,7 +106,7 @@ def read(data: bytes) -> dict:
             problems["no_time"] += 1
             continue
         parts[fmt].append((at, line))
-        info = envelope.get("deviceInfo") or {} if fmt == "chirpstack_v4" else envelope
+        info = adapters.adapter_for(fmt).device_info(envelope)
         d = devices.setdefault(ref, {"name": None, "group": "", "formats": {}, "named_at": None})
         f = d["formats"].setdefault(fmt, {"messages": 0, "first": at, "last": at})
         f["messages"] += 1
@@ -144,7 +143,7 @@ def _integration(conn, fmt: str):
     if made or len(rows) == 1:
         return (made or rows)[0]["id"]
     return conn.execute("SELECT ingest.create_integration(%s, %s, %s) AS id",
-                        (fmt, FORMAT_NAMES[fmt], Jsonb({"history_uploads": True, "duplicate_correlation": True}))).fetchone()["id"]
+                        (fmt, f"Uploaded history ({adapters.adapter_for(fmt).label})", Jsonb({"history_uploads": True, "duplicate_correlation": True}))).fetchone()["id"]
 
 
 def allowed(conn) -> bool:

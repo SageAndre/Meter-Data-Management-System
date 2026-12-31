@@ -1,6 +1,6 @@
 """Network-server envelope adapters (spec layer 1).
 
-One adapter per envelope format (D-34). An adapter stores nothing itself: it turns one envelope
+One adapter class per envelope format (D-34). An adapter stores nothing itself: it turns one envelope
 into the arguments of ingest.record_delivery. It extracts payload bytes, fPort, device identity,
 frame counter, gateway receptions and network times. It never interprets payload bytes and never
 uses the network server's own decoded `object` as evidence (the full envelope is kept as received).
@@ -15,7 +15,7 @@ import hashlib
 import itertools
 import json
 from dataclasses import dataclass, field
-from typing import Any, Callable
+from typing import Any
 
 MAX_PAYLOAD = 512
 
@@ -112,97 +112,141 @@ def _payload(data: Any) -> dict:
     return {"payload_status": "normal", "payload_hex": raw.hex()}
 
 
-def _reception(rx: dict, gateway_key: tuple[str, ...], time_key: tuple[str, ...],
-               snr_key: tuple[str, ...], frequency: int | None, data_rate: str | None) -> dict:
-    def first(keys):
-        return next((rx[k] for k in keys if rx.get(k) not in (None, "")), None)
+class NetworkServerAdapter:
+    """Reads one network server's uplink envelopes. A new format is a new subclass, listed in ``ADAPTERS``: it names
+    the format and says where that format keeps each fact; reading and checking the values is shared."""
 
-    return {
-        "gateway_ref": str(first(gateway_key) or "unknown"),
-        "gateway_time": _instant(first(time_key)),
-        "rssi": _int(rx.get("rssi")),
-        "snr": _number_text(first(snr_key)),
-        "frequency_hz": frequency,
-        "data_rate": data_rate,
-        "channel": _int(rx.get("channel")),
-    }
+    format: str                          # the integration type, also stored as the envelope format
+    label: str                           # the format's name for people
+    version = "1.0.0"
+    gateway_keys: tuple[str, ...]        # where a reception keeps its gateway, time and signal: the first present counts
+    time_keys: tuple[str, ...]
+    snr_keys: tuple[str, ...]
+
+    def parse(self, envelope_raw: bytes) -> Delivery:
+        """Turn raw envelope bytes into a Delivery. Unreadable envelopes are still stored."""
+        try:
+            body = json.loads(envelope_raw.decode("utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            return Delivery(envelope_raw, self.format, None, "not_json", None, [], ["envelope is not JSON"])
+        if not isinstance(body, dict):
+            return Delivery(envelope_raw, self.format, body, "malformed", None, [], ["envelope is not an object"])
+        message = self._message(body)
+        problems = [message["adapter_note"]] if message.get("adapter_note") else []
+        return Delivery(envelope_raw, self.format, body, "ok", self.transport_id(body), [message], problems)
+
+    # What each format says differently.
+
+    def device_info(self, body: dict) -> dict:
+        """The part of the envelope that describes the device (its identity, name and application)."""
+        raise NotImplementedError
+
+    def device_ref(self, body: dict) -> str | None:
+        raise NotImplementedError
+
+    def data_rate(self, body: dict, tx: dict) -> str | None:
+        raise NotImplementedError
+
+    def transport_id(self, body: dict) -> str | None:
+        """The network server's own id for this uplink, if it gives one."""
+        return None
+
+    def network_time(self, body: dict) -> str | None:
+        """The network server's own time for this uplink, if it gives one."""
+        return None
+
+    # Shared.
+
+    def _message(self, body: dict) -> dict:
+        tx = body.get("txInfo") or {}
+        frequency, data_rate = _int(tx.get("frequency")), self.data_rate(body, tx)
+        device = self.device_ref(body)
+        msg = {
+            "ordinal": 0,
+            "external_device_ref": device or "unknown",
+            "fport": _int(body.get("fPort")),
+            "frame_counter": _int(body.get("fCnt")),
+            "network_time": self.network_time(body),
+            "confirmed_uplink": body.get("confirmed") if isinstance(body.get("confirmed"), bool) else None,
+            "adapter_version": f"{self.format}/{self.version}",
+            "receptions": [self._reception(rx, frequency, data_rate) for rx in body.get("rxInfo") or []
+                           if isinstance(rx, dict)],
+        }
+        msg.update(_payload(body.get("data")))
+        if device is None:
+            msg["adapter_note"] = "device identity missing or unreadable in the envelope"
+        return msg
+
+    def _reception(self, rx: dict, frequency: int | None, data_rate: str | None) -> dict:
+        def first(keys):
+            return next((rx[k] for k in keys if rx.get(k) not in (None, "")), None)
+
+        return {
+            "gateway_ref": str(first(self.gateway_keys) or "unknown"),
+            "gateway_time": _instant(first(self.time_keys)),
+            "rssi": _int(rx.get("rssi")),
+            "snr": _number_text(first(self.snr_keys)),
+            "frequency_hz": frequency,
+            "data_rate": data_rate,
+            "channel": _int(rx.get("channel")),
+        }
 
 
-def _message(adapter: str, version: str, device: str | None, body: dict, receptions: list[dict],
-             network_time: str | None) -> dict:
-    msg = {
-        "ordinal": 0,
-        "external_device_ref": device or "unknown",
-        "fport": _int(body.get("fPort")),
-        "frame_counter": _int(body.get("fCnt")),
-        "network_time": network_time,
-        "confirmed_uplink": body.get("confirmed") if isinstance(body.get("confirmed"), bool) else None,
-        "adapter_version": f"{adapter}/{version}",
-        "receptions": receptions,
-    }
-    msg.update(_payload(body.get("data")))
-    if device is None:
-        msg["adapter_note"] = "device identity missing or unreadable in the envelope"
-    return msg
+class ChirpStackV3Adapter(NetworkServerAdapter):
+    """ChirpStack v3 application-server uplink event. It carries no network-server time of its own and no
+    per-uplink transport id."""
+
+    format, label = "chirpstack_v3", "ChirpStack v3"
+    gateway_keys, time_keys, snr_keys = ("gatewayID",), ("time",), ("loRaSNR",)
+
+    def device_info(self, body: dict) -> dict:
+        return body
+
+    def device_ref(self, body: dict) -> str | None:
+        return _dev_eui(body.get("devEUI"))
+
+    def data_rate(self, body: dict, tx: dict) -> str | None:
+        return None if tx.get("dr") is None else f"DR{tx['dr']}"
 
 
-ADAPTER_VERSION = "1.0.0"
-
-
-def chirpstack_v3(body: dict) -> tuple[str | None, list[dict]]:
-    """ChirpStack v3 application-server uplink event."""
-    tx = body.get("txInfo") or {}
-    frequency = _int(tx.get("frequency"))
-    dr = tx.get("dr")
-    data_rate = None if dr is None else f"DR{dr}"
-    receptions = [
-        _reception(rx, ("gatewayID",), ("time",), ("loRaSNR",), frequency, data_rate)
-        for rx in body.get("rxInfo") or [] if isinstance(rx, dict)
-    ]
-    device = _dev_eui(body.get("devEUI"))
-    # v3 events carry no network-server time of their own and no per-uplink transport id.
-    return None, [_message("chirpstack_v3", ADAPTER_VERSION, device, body, receptions, None)]
-
-
-def chirpstack_v4(body: dict) -> tuple[str | None, list[dict]]:
+class ChirpStackV4Adapter(NetworkServerAdapter):
     """ChirpStack v4 integration uplink event."""
-    tx = body.get("txInfo") or {}
-    frequency = _int(tx.get("frequency"))
-    lora = ((tx.get("modulation") or {}).get("lora")) or {}
-    if lora:
-        data_rate = f"SF{lora.get('spreadingFactor')}BW{(_int(lora.get('bandwidth')) or 0) // 1000}"
-    else:
-        data_rate = None if body.get("dr") is None else f"DR{body.get('dr')}"
-    receptions = [
-        _reception(rx, ("gatewayId",), ("gwTime", "time"), ("snr",), frequency, data_rate)
-        for rx in body.get("rxInfo") or [] if isinstance(rx, dict)
-    ]
-    device = _dev_eui((body.get("deviceInfo") or {}).get("devEui"))
-    transport = body.get("deduplicationId")
-    msg = _message("chirpstack_v4", ADAPTER_VERSION, device, body, receptions, _instant(body.get("time")))
-    return (str(transport) if transport else None), [msg]
+
+    format, label = "chirpstack_v4", "ChirpStack v4"
+    gateway_keys, time_keys, snr_keys = ("gatewayId",), ("gwTime", "time"), ("snr",)
+
+    def device_info(self, body: dict) -> dict:
+        return body.get("deviceInfo") or {}
+
+    def device_ref(self, body: dict) -> str | None:
+        return _dev_eui(self.device_info(body).get("devEui"))
+
+    def data_rate(self, body: dict, tx: dict) -> str | None:
+        lora = ((tx.get("modulation") or {}).get("lora")) or {}
+        if lora:
+            return f"SF{lora.get('spreadingFactor')}BW{(_int(lora.get('bandwidth')) or 0) // 1000}"
+        return None if body.get("dr") is None else f"DR{body.get('dr')}"
+
+    def transport_id(self, body: dict) -> str | None:
+        return str(body["deduplicationId"]) if body.get("deduplicationId") else None
+
+    def network_time(self, body: dict) -> str | None:
+        return _instant(body.get("time"))
 
 
-ADAPTERS: dict[str, Callable[[dict], tuple[str | None, list[dict]]]] = {
-    "chirpstack_v3": chirpstack_v3,
-    "chirpstack_v4": chirpstack_v4,
-}
+ADAPTERS: dict[str, NetworkServerAdapter] = {a.format: a for a in (ChirpStackV3Adapter(), ChirpStackV4Adapter())}
 
 
-def parse(integration_type: str, envelope_raw: bytes) -> Delivery:
-    """Turn raw envelope bytes into a Delivery. Unreadable envelopes are still stored."""
+def adapter_for(integration_type: str) -> NetworkServerAdapter:
     adapter = ADAPTERS.get(integration_type)
     if adapter is None:
         raise EnvelopeError(f"no adapter for integration type {integration_type!r}")
-    try:
-        body = json.loads(envelope_raw.decode("utf-8"))
-    except (UnicodeDecodeError, json.JSONDecodeError):
-        return Delivery(envelope_raw, integration_type, None, "not_json", None, [], ["envelope is not JSON"])
-    if not isinstance(body, dict):
-        return Delivery(envelope_raw, integration_type, body, "malformed", None, [], ["envelope is not an object"])
-    transport, messages = adapter(body)
-    problems = [m["adapter_note"] for m in messages if m.get("adapter_note")]
-    return Delivery(envelope_raw, integration_type, body, "ok", transport, messages, problems)
+    return adapter
+
+
+def parse(integration_type: str, envelope_raw: bytes) -> Delivery:
+    """Turn raw envelope bytes into a Delivery with the adapter of this integration type."""
+    return adapter_for(integration_type).parse(envelope_raw)
 
 
 def record(conn, integration_id, received_at: dt.datetime, delivery: Delivery, import_record_id=None):
