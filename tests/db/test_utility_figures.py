@@ -104,7 +104,7 @@ def test_values_are_immutable_and_corrections_supersede(world, point):
 
 def test_shape_rules(world, point):
     for kind, kw in (("billed_volume", {"at": D(2026, 3, 1)}),                       # volume needs a period
-                     ("billed_reading", {"period": "[2026-01-01,2026-02-01)"}),       # reading needs a time
+                     ("billed_reading", {"period": "[2026-01-01 00:00+00,2026-02-01 00:00+00)"}),       # reading needs a time
                      ("billed_reading", {"at": D(2026, 3, 1), "source": "manual"})):   # billed figures come from bills
         with pytest.raises(psycopg.errors.CheckViolation):
             with as_app(world, world.a.tokens["admin"]) as c:
@@ -126,8 +126,8 @@ def test_permission_and_tenant_isolation(world, point):
 
 def test_usage_from_billed_volumes_with_proration(world, point):
     with as_app(world, world.a.tokens["admin"]) as c:
-        jan = figure(c, world, point, "billed_volume", "310", period="[2026-01-01,2026-02-01)")
-        feb = figure(c, world, point, "billed_volume", "28000", unit="L", period="[2026-02-01,2026-03-01)")
+        jan = figure(c, world, point, "billed_volume", "310", period="[2026-01-01 00:00+00,2026-02-01 00:00+00)")
+        feb = figure(c, world, point, "billed_volume", "28000", unit="L", period="[2026-02-01 00:00+00,2026-03-01 00:00+00)")
     verify(world, jan)
     verify(world, feb)
     with as_app(world, world.a.tokens["admin"]) as c:

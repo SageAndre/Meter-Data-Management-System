@@ -24,7 +24,7 @@ def _types(r):
 def test_search_finds_each_entity_type_by_its_identifier(client, world, decoder):  # noqa: ARG001
     s = make_site(world)
     eui = s["eui"]
-    tag = uuid.uuid4().hex[:6]
+    tag = uuid.uuid4().hex[:5] + "x"               # never all digits: those read as a meter number (D-91)
     with as_app(world, world.a.tokens["admin"]) as c:
         c.execute("INSERT INTO client.customer (organization_id, name, customer_type, reference) VALUES (%s,%s,'school',%s)",
                   (world.a.org_id, f"Hill School {tag}", f"REF-{tag}"))
