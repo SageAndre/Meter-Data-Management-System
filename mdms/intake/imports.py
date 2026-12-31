@@ -38,7 +38,8 @@ from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
 from mdms.intake import adapters
-from mdms.intake.processing import Lookups, process
+from mdms.intake.message import Lookups
+from mdms.intake.processing import process
 
 MAX_BYTES = 64 * 1024 * 1024
 BATCH = 100

@@ -22,7 +22,7 @@ from zoneinfo import ZoneInfo
 
 from mdms.client.usage import _conversion, approximate, fraction_to_decimal
 from mdms.decoding.timestamps import _fixed_offset, wall_to_utc
-from mdms.intake.processing import _convention
+from mdms.intake.message_decoder import engine_convention
 
 UTC = dt.timezone.utc
 HOUR = dt.timedelta(hours=1)
@@ -87,7 +87,7 @@ def reported(conn, meter_id, start: dt.datetime, end: dt.datetime) -> list[dict]
         if interval.get("anchor") == "midnight_before_reception":
             key = (r["communication_device_id"], r["sent_at"].date())
             if key not in conventions:
-                conventions[key] = _convention(conn.execute(
+                conventions[key] = engine_convention(conn.execute(
                     "SELECT * FROM catalog.resolve_clock_convention(tenancy.current_org(), 'meter', %s, %s, %s)",
                     (r["meter_id"], r["communication_device_id"], r["sent_at"])).fetchone())
             midnight = midnight_before(r["sent_at"], conventions[key])
